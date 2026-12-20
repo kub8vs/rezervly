@@ -1,0 +1,28 @@
+// Role w panelu. Każdy widzi tylko to, czego potrzebuje (zasada z 2Real: recepcja nie widzi finansów).
+export type Role = "OWNER" | "RECEPTION" | "STAFF" | "ACCOUNTING";
+export const ROLES: Role[] = ["OWNER", "RECEPTION", "STAFF", "ACCOUNTING"];
+export const ROLE_LABEL: Record<Role, string> = { OWNER: "Szef", RECEPTION: "Recepcja", STAFF: "Pracownik", ACCOUNTING: "Księgowość" };
+export const ROLE_HINT: Record<Role, string> = {
+  OWNER: "Wszystko, także ustawienia, raporty i zespół.",
+  RECEPTION: "Kalendarz, rezerwacje, klienci, bony i blokady. Bez finansów i ustawień.",
+  STAFF: "Tylko swój grafik na dziś i kolejne dni.",
+  ACCOUNTING: "Tylko raporty i eksport do Excela.",
+};
+
+const ACCESS = {
+  today: ["OWNER", "RECEPTION", "STAFF"],
+  bookings: ["OWNER", "RECEPTION"],
+  book: ["OWNER", "RECEPTION"], // dodawanie, odwoływanie, obecność
+  customers: ["OWNER", "RECEPTION"],
+  vouchers: ["OWNER", "RECEPTION"],
+  blocks: ["OWNER", "RECEPTION"],
+  codes: ["OWNER"],
+  reports: ["OWNER", "ACCOUNTING"],
+  refunds: ["OWNER"],
+  settings: ["OWNER"],
+  team: ["OWNER"],
+} as const satisfies Record<string, readonly Role[]>;
+
+export type Area = keyof typeof ACCESS;
+export const can = (role: string, area: Area) => (ACCESS[area] as readonly string[]).includes(role);
+export const homeFor = (role: string) => (role === "ACCOUNTING" ? "/panel/raporty" : "/panel");

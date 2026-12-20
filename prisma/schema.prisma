@@ -1,0 +1,272 @@
+// Rezervly: jeden silnik rezerwacji dla wielu firm (multi-tenant). Każda tabela z danymi firmy ma businessId.
+// Silnik wyrósł z systemu 2Real Simracing: płatności Tpay, bony, kody rabatowe, blokady, przerwy, raporty, role.
+// Podwójnej rezerwacji pilnuje baza: constraint booking_no_overlap (jeśli baza ma btree_gist)
+// oraz blokada pg_advisory_xact_lock na stanowisku przy każdej rezerwacji (działa na każdym Postgresie).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Business {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  name            String
+  industry        String    @default("inne")
+  phone           String?
+  email           String
+  address         String?
+  timezone        String    @default("Europe/Warsaw")
+  // Wygląd marki klienta: kolor przycisków i logo na stronie rezerwacji (system przyjmuje wygląd firmy)
+  accent          String    @default("#101820")
+  logoUrl         String?
+  // 7 dni (0 = niedziela): {"open":"10:00","close":"20:00"} albo null = zamknięte
+  hours           Json
+  slotStepMin     Int       @default(15)
+  bufferMin       Int       @default(0) // domyślna przerwa po wizycie; usługa może mieć własną (Service.breakAfterMin)
+  minLeadMin      Int       @default(60)
+  maxDaysAhead    Int       @default(60)
+  cancelHours     Int       @default(12)
+  resourceLabel   String    @default("Stanowisko")
+  welcome         String?
+  setupDone       Boolean   @default(false)
+  connectedHost   String?
+  connectedAt     DateTime?
+  plan            String    @default("TRIAL")
+  // Płatności: ONSITE = na miejscu, ONLINE = z góry przez Tpay, BOTH = klient wybiera
+  payMode         String    @default("ONSITE")
+  holdMin         Int       @default(10) // ile minut termin czeka na płatność online
+  tpayClientId    String?
+  tpaySecret      String? // zaszyfrowane (AES-GCM, klucz z AUTH_SECRET)
+  tpaySecurity    String? // zaszyfrowane
+  tpaySandbox     Boolean   @default(false)
+  vatRate         Int       @default(23)
+  vouchersOn      Boolean   @default(true)
+  voucherMonths   Int       @default(12)
+  createdAt       DateTime  @default(now())
+  users           User[]
+  resources       Resource[]
+  services        Service[]
+  bookings        Booking[]
+  closures        Closure[]
+  customers       Customer[]
+  discountCodes   DiscountCode[]
+  vouchers        Voucher[]
+  blocks          ResourceBlock[]
+  audit           AuditLog[]
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String?
+  // OWNER = szef (wszystko) · RECEPTION = recepcja · STAFF = pracownik (swój grafik) · ACCOUNTING = księgowość (raporty)
+  role         String    @default("OWNER")
+  resourceId   String? // pracownik przypisany do stanowiska / osoby z grafiku
+  active       Boolean   @default(true)
+  businessId   String
+  business     Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt    DateTime  @default(now())
+}
+
+model Resource {
+  id         String          @id @default(cuid())
+  businessId String
+  business   Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name       String
+  active     Boolean         @default(true)
+  sort       Int             @default(0)
+  bookings   Booking[]
+  blocks     ResourceBlock[]
+
+  @@index([businessId])
+}
+
+model Service {
+  id            String    @id @default(cuid())
+  businessId    String
+  business      Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name          String
+  description   String?
+  durationMin   Int
+  price         Int // grosze brutto
+  breakAfterMin Int? // przerwa po tej usłudze (null = przerwa firmy)
+  active        Boolean   @default(true)
+  sort          Int       @default(0)
+  bookings      Booking[]
+  vouchers      Voucher[]
+
+  @@index([businessId])
+}
+
+model Customer {
+  id               String    @id @default(cuid())
+  businessId       String
+  business         Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name             String
+  phone            String // tylko cyfry, z 48 na początku
+  email            String?
+  note             String? // notatka recepcji
+  marketingConsent Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  bookings         Booking[]
+
+  @@unique([businessId, phone])
+  @@index([businessId, name])
+}
+
+model Booking {
+  id              String    @id @default(cuid())
+  code            String    @unique
+  businessId      String
+  business        Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  serviceId       String
+  service         Service   @relation(fields: [serviceId], references: [id])
+  resourceId      String
+  resource        Resource  @relation(fields: [resourceId], references: [id])
+  customerId      String?
+  customer        Customer? @relation(fields: [customerId], references: [id])
+  start           DateTime
+  end             DateTime
+  blockEnd        DateTime // koniec + przerwa; tego pilnuje constraint
+  name            String
+  phone           String
+  email           String?
+  note            String?
+  listPrice       Int       @default(0) // cena z cennika
+  discountCode    String?
+  discountAmount  Int       @default(0)
+  voucherCode     String?
+  voucherAmount   Int       @default(0) // ile pokrył bon
+  price           Int // do zapłaty (po rabacie i bonie)
+  // PENDING = czeka na płatność online · CONFIRMED = potwierdzona, płatna na miejscu · PAID = opłacona online
+  // COMPLETED · NO_SHOW · CANCELLED · EXPIRED (nieopłacona w czasie)
+  status          String    @default("CONFIRMED")
+  source          String    @default("ONLINE") // ONLINE | PANEL
+  token           String
+  holdExpiresAt   DateTime?
+  paymentProvider String? // tpay | test | onsite | voucher
+  paymentRef      String?
+  paymentUrl      String?
+  paymentMethod   String?
+  paidAt          DateTime?
+  refundAmount    Int       @default(0)
+  checkedInAt     DateTime?
+  createdBy       String?
+  remindedAt      DateTime?
+  cancelledAt     DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([businessId, start])
+  @@index([status])
+  @@index([customerId])
+  @@index([paymentRef])
+}
+
+model Closure {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  date       String // YYYY-MM-DD, firma zamknięta cały dzień
+  note       String?
+
+  @@unique([businessId, date])
+}
+
+/// Blokada: stanowisko (albo wszystkie, gdy resourceId = null) wyłączone w danych godzinach (event, serwis, impreza).
+model ResourceBlock {
+  id         String    @id @default(cuid())
+  businessId String
+  business   Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  resourceId String?
+  resource   Resource? @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  start      DateTime
+  end        DateTime
+  note       String?
+  createdBy  String?
+  createdAt  DateTime  @default(now())
+
+  @@index([businessId, end])
+}
+
+model DiscountCode {
+  id         String    @id @default(cuid())
+  businessId String
+  business   Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  code       String
+  percent    Int?
+  amountOff  Int? // grosze
+  validFrom  DateTime?
+  validTo    DateTime?
+  maxUses    Int?
+  uses       Int       @default(0)
+  active     Boolean   @default(true)
+  panelOnly  Boolean   @default(false) // działa tylko w panelu (telefon, na miejscu)
+  createdAt  DateTime  @default(now())
+
+  @@unique([businessId, code])
+}
+
+/// Bon podarunkowy: na kwotę albo na konkretną usługę. Kod wpisuje się przy rezerwacji (to samo pole co kod rabatowy).
+model Voucher {
+  id              String       @id @default(cuid())
+  businessId      String
+  business        Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  code            String       @unique
+  kind            String // AMOUNT | SERVICE
+  serviceId       String?
+  service         Service?     @relation(fields: [serviceId], references: [id])
+  value           Int // grosze
+  balance         Int
+  price           Int // ile zapłacił kupujący
+  recipient       String?
+  message         String?
+  buyerName       String
+  buyerEmail      String?
+  buyerPhone      String?
+  status          String       @default("PENDING") // PENDING | ACTIVE | USED | CANCELLED
+  source          String       @default("ONLINE") // ONLINE | PANEL
+  validUntil      DateTime
+  paidAt          DateTime?
+  paymentProvider String?
+  paymentRef      String?
+  paymentMethod   String?
+  createdBy       String?
+  createdAt       DateTime     @default(now())
+  uses            VoucherUse[]
+
+  @@index([businessId, status])
+  @@index([paymentRef])
+}
+
+model VoucherUse {
+  id        String   @id @default(cuid())
+  voucherId String
+  voucher   Voucher  @relation(fields: [voucherId], references: [id], onDelete: Cascade)
+  bookingId String?
+  amount    Int // zdjęte z bonu (ujemne = zwrot na bon)
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([voucherId])
+  @@index([bookingId])
+}
+
+/// Historia zmian w panelu: kto, co, kiedy.
+model AuditLog {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  actor      String
+  action     String
+  bookingId  String?
+  details    String?
+  createdAt  DateTime @default(now())
+
+  @@index([businessId, createdAt])
+}

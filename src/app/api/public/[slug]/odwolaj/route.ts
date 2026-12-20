@@ -1,0 +1,20 @@
+import { z } from "zod";
+import { cancelBooking } from "@/lib/bookings";
+import { prisma } from "@/lib/db";
+import { body, fail, handle, ok } from "@/lib/http";
+import { MIN } from "@/lib/time";
+
+const Schema = z.object({ code: z.string(), token: z.string() });
+
+/** Klient odwołuje sam (link z SMS-a / maila). W czasie: opłacona online wraca w całości, bon wraca na saldo. */
+export function POST(req: Request, { params }: { params: { slug: string } }) {
+  return handle(async () => {
+    const d = await body(req, Schema);
+    const b = await prisma.booking.findFirst({ where: { code: d.code, token: d.token, business: { slug: params.slug } }, include: { business: true } });
+    if (!b) return fail("Nie znaleziono rezerwacji", 404);
+    if (!["CONFIRMED", "PAID", "PENDING"].includes(b.status)) return fail("Ta rezerwacja jest już nieaktywna.");
+    if (b.status !== "PENDING" && b.start.getTime() - Date.now() < b.business.cancelHours * 60 * MIN) return fail(`Odwołać online można najpóźniej ${b.business.cancelHours} h przed wizytą. Zadzwoń do nas.`);
+    await cancelBooking(b.id, { actor: `klient ${b.phone}`, byOwner: false });
+    return ok();
+  });
+}
