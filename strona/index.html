@@ -440,6 +440,29 @@ body.lock{overflow:hidden}
 .tier.on li.new{color:#fff}
 .tier.on li::before,.tier.on li.new::before{background:var(--mist)}
 .tier.on .rd{box-shadow:inset 0 0 0 5px var(--mist)}
+.tiers{align-items:start}
+.usp{margin-top:16px;border-radius:12px;padding:14px 16px;background:linear-gradient(135deg,rgba(184,208,222,.45),rgba(240,245,247,.6));box-shadow:inset 0 0 0 1px rgba(115,148,172,.35)}
+.usp b{display:block;font-weight:600;font-size:14.5px;letter-spacing:-.01em;color:var(--ink)}
+.usp p{font-size:13.5px;color:var(--deep);margin-top:4px;line-height:1.45}
+.tier.on .usp{background:rgba(184,208,222,.14);box-shadow:inset 0 0 0 1px rgba(184,208,222,.35)}
+.tier.on .usp b{color:#fff}.tier.on .usp p{color:rgba(240,245,247,.8)}
+.more{margin-top:16px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.tier.on .more{box-shadow:inset 0 0 0 1px rgba(240,245,247,.18)}
+.mbtn{all:unset;box-sizing:border-box;width:100%;cursor:pointer;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:500;line-height:1.3}
+.mbtn:focus-visible{outline:2px solid var(--hl);outline-offset:-2px}
+.mbtn i{font-style:normal;width:24px;height:24px;flex:none;border-radius:50%;background:var(--mist);color:var(--ink);display:flex;align-items:center;justify-content:center;transition:transform .3s}
+.more.op .mbtn i{transform:rotate(45deg)}
+.mw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.7,.2,1)}
+.more.op .mw{grid-template-rows:1fr}
+.mw>div{overflow:hidden}
+.more ol{list-style:none;margin:0;padding:0 14px;counter-reset:m}
+.more ol li{counter-increment:m;padding:10px 0 10px 28px;border-top:1px solid var(--line);font-size:13px;line-height:1.45;color:var(--fg2);position:relative}
+.more ol li::before{content:counter(m,decimal-leading-zero);position:absolute;left:0;top:11px;font-size:11px;color:var(--hl)}
+.more ol li b{display:block;font-weight:500;font-size:14px;color:var(--fg)}
+.tier.on .more ol li{border-color:rgba(240,245,247,.12);color:rgba(240,245,247,.72)}
+.tier.on .more ol li b{color:#fff}.tier.on .more ol li::before{color:var(--mist)}
+.mnote{padding:10px 14px 14px;font-size:12.5px;color:var(--mute)}
+.tier.on .mnote{color:rgba(240,245,247,.55)}
 .fstep2,.after{margin-top:12px;background:var(--card);border-radius:var(--R);padding:34px 36px}
 .fh{display:flex;gap:22px;align-items:flex-start;margin-bottom:24px}
 .fh>span{font-size:13px;letter-spacing:.06em;color:#fff;background:var(--ink);border-radius:999px;padding:6px 12px;flex:none}
@@ -1274,13 +1297,22 @@ const CENY={
 
 const WERSJE=[
  {id:'Start',what:'System w Twojej stronie',cena:'pakiet1',
-  li:['Rezerwacje i płatności na Twojej stronie','Panel dla szefa i recepcji','Kalendarz, klienci, blokady i przerwy','Rabaty i bony podarunkowe','Raporty do Excela, SMS-y i maile','Hosting i poprawki na bieżąco']},
+  li:['Rezerwacje na Twojej stronie','Płatność online przy rezerwacji','Panel i kalendarz','Przypomnienia SMS dla klientów','Hosting i poprawki na bieżąco'],
+  usp:['Klient zostaje Twój','W Booksy płacisz do 45% za nowego klienta, a obok Twojego profilu widzi konkurencję. U nas rezerwuje na Twojej stronie, pod Twoją marką, a prowizja wynosi 0 zł.']},
  {id:'Plus',tag:'Najczęściej',what:'System + aplikacja z Twoim logo',cena:'pakiet2',
   li:['Wszystko ze Start','Aplikacja na telefon z jednego linku','Osobne widoki: szef, recepcja, pracownik','Powiadomienia o rezerwacjach','Bez App Store i pobierania'],nw:[1,2,3,4]},
  {id:'Pro',what:'System + aplikacja + asystent AI',cena:'komplet',
   li:['Wszystko z Plus','Czat 24/7 na stronie, który rezerwuje','AI w panelu: polecenia głosem lub tekstem','Raporty w kilka sekund: „pokaż styczeń”','Zawsze „Potwierdź”, historia i „Cofnij”'],nw:[1,2,3,4]},
  {id:'Na wymiar',what:'Pro + rozwiązania pod Twoją firmę',cena:null,
-  li:['Wszystko z Pro','Funkcje dopisane pod Twój proces','Integracje z Twoimi narzędziami','Wdrożenie i szkolenie całego zespołu','Wycena po rozmowie'],nw:[1,2,3]}
+  li:['Wszystko z Pro','Funkcje dopisane pod Twój proces','Integracje z Twoimi narzędziami','Wdrożenie i szkolenie całego zespołu','Wycena po rozmowie'],nw:[1,2,3],
+  more:[['Lista oczekujących','Ktoś odwołał? Termin sam trafia do pierwszej osoby z listy, która dostaje SMS z linkiem.'],
+   ['Odzyskiwanie klientów','Kto nie był od 60 dni, dostaje wiadomość z kodem rabatowym. Widzisz, ilu wróciło.'],
+   ['Karnety i pakiety wejść','Klient kupuje 5 albo 10 wizyt, a system sam odlicza każdą rezerwację.'],
+   ['Program lojalnościowy','Punkty za wizyty i nagrody, bez plastikowych kart.'],
+   ['Prośba o opinię Google','Po wizycie klient dostaje link do opinii. Niezadowolony trafia najpierw do Ciebie.'],
+   ['Grafik i rozliczenie pracowników','Kto ile pracował, ile obsłużył i ile mu się należy, policzone na koniec miesiąca.'],
+   ['Eventy i rezerwacje firmowe','Wynajem całego lokalu z zaliczką, umową i fakturą w jednym miejscu.'],
+   ['Kasa fiskalna i księgowość','Paragony i faktury trafiają do kasy i do księgowej bez przepisywania.']]}
 ];
 const WDROZ=[
  {id:'my',nm:'Wdrożymy za Ciebie',p:'Zakładamy system na Twojej stronie, ustawiamy kolory marki, usługi i ceny, przenosimy klientów z Booksy. Ty tylko odbierasz rezerwacje.',cena:'wdrozenie',sub:'jednorazowo, ze szkoleniem'},
@@ -1326,14 +1358,16 @@ $$('.mod').forEach(m=>{m.addEventListener('click',()=>modOn(m));m.addEventListen
  addEventListener('scroll',f,{passive:true});f()}
 
 /* ---------- OFERTA (lejek) ---------- */
-let wer='Plus',wdr='my',touched=0;
+let wer='Plus',wdr='my',touched=0,moreOpen=false;
 const WER=()=>WERSJE.find(w=>w.id===wer);
 function renderOffer(){
- $('#tiers').innerHTML=WERSJE.map(w=>`<button type="button" role="radio" aria-checked="${w.id===wer}" class="tier ${w.id===wer?'on':''}" data-w="${w.id}">
+ $('#tiers').innerHTML=WERSJE.map(w=>`<div role="radio" tabindex="0" aria-checked="${w.id===wer}" class="tier ${w.id===wer?'on':''}" data-w="${w.id}">
   <div class="tp"><span class="rd"></span>${w.tag?`<b>${w.tag}</b>`:''}</div>
   <h3>${w.id}</h3><div class="what">${w.what}</div>
   ${w.cena?`<div class="pr">${nz(perMonth(w.cena))} <small>zł netto / mies.</small></div>`:`<div class="pr tx">Wycena<br>po rozmowie</div>`}
-  <ul>${w.li.map((l,i)=>`<li class="${(w.nw||[]).includes(i)?'new':''}">${l}</li>`).join('')}</ul></button>`).join('');
+  <ul>${w.li.map((l,i)=>`<li class="${(w.nw||[]).includes(i)?'new':''}">${l}</li>`).join('')}</ul>
+  ${w.usp?`<div class="usp"><b>${w.usp[0]}</b><p>${w.usp[1]}</p></div>`:''}
+  ${w.more?`<div class="more ${moreOpen?'op':''}"><button type="button" class="mbtn" aria-expanded="${moreOpen}">Co jeszcze możemy wdrożyć w Twoim panelu<i>+</i></button><div class="mw"><div><ol>${w.more.map(m=>`<li><b>${m[0]}</b>${m[1]}</li>`).join('')}</ol><p class="mnote">Nie widzisz swojego pomysłu? Powiedz na rozmowie, dopiszemy.</p></div></div></div>`:''}</div>`).join('');
  const custom=!WER().cena;if(custom)wdr='my';
  $('#impls').innerHTML=WDROZ.map(d=>{const off=custom&&d.id==='sam',c=CENY[d.cena];
   return `<button type="button" role="radio" aria-checked="${d.id===wdr}" aria-disabled="${off}" class="impl ${d.id===wdr?'on':''}" data-d="${d.id}">
@@ -1348,7 +1382,8 @@ function renderOffer(){
  $('#roadImpl').textContent=wdr==='sam'?'Dostajesz pliki i instrukcję. Wklejasz jedną linijkę, a my sprawdzamy, czy wszystko działa.':'Zakładamy system na Twojej stronie, w Twoich kolorach. Przenosimy klientów z Booksy.';
  $$('#fsteps li').forEach(li=>{const s=+li.dataset.s,cur=touched>=2?3:touched?2:1;li.classList.toggle('done',s<cur);li.classList.toggle('now',s===cur)});
  $('#terms').innerHTML=[[`${CENY.gratisMies} mies. gratis`,'przy płatności za rok z góry'],[`od ${CENY.minMies} mies.`,'minimalna umowa'],['0 zł','prowizji od rezerwacji'],['Gratis','migracja klientów z Booksy'],['Instrukcja','i procedury w każdej wersji']].map(t=>`<div><b>${t[0]}</b>${t[1]}</div>`).join('');
- $$('.tier').forEach(t=>t.onclick=()=>{wer=t.dataset.w;touched=Math.max(touched,1);renderOffer()});
+ $$('.tier').forEach(t=>{t.onclick=()=>{wer=t.dataset.w;touched=Math.max(touched,1);renderOffer()};t.onkeydown=e=>{if(e.target===t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}}});
+ $$('.mbtn').forEach(b=>b.onclick=e=>{e.stopPropagation();moreOpen=!moreOpen;const m=b.parentElement;m.classList.toggle('op',moreOpen);b.setAttribute('aria-expanded',moreOpen)});
  $$('.impl').forEach(t=>t.onclick=()=>{if(t.getAttribute('aria-disabled')==='true')return;wdr=t.dataset.d;touched=2;renderOffer()});
 }
 $('#sumGo').addEventListener('click',()=>{const r=document.getElementById({'Start':'p_1','Plus':'p_2','Pro':'p_k','Na wymiar':'p_c'}[wer]);if(r)r.checked=true;const s=document.getElementById(wdr==='sam'?'w_sam':'w_my');if(s)s.checked=true;$$('#fsteps li').forEach(li=>{li.classList.toggle('done',li.dataset.s<3);li.classList.toggle('now',li.dataset.s==3)})});
