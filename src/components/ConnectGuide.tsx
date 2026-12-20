@@ -79,9 +79,9 @@ export function ConnectGuide({ slug, appUrl, initialHost, qr }: { slug: string; 
 
   return (
     <div>
-      <div className={`band`} style={{ background: host ? "var(--ok)" : "var(--ink)" }}>
+      <div className={`band`} style={host ? { background: "#E3F1EA", borderColor: "#BFE0CC" } : undefined}>
         {host ? (
-          <div><strong style={{ fontSize: 20 }}>Połączono ✓ Rezerwacje działają na {host}</strong><p style={{ color: "#dff5e7" }}>Każda rezerwacja pojawi się w zakładce Dziś i przyjdzie do Ciebie mailem.</p></div>
+          <div><strong style={{ fontSize: 20 }}>Połączono ✓ Rezerwacje działają na {host}</strong><p>Każda rezerwacja pojawi się w zakładce Dziś i przyjdzie do Ciebie mailem.</p></div>
         ) : (
           <div><strong style={{ fontSize: 20 }}><span className="dot pulse" style={{ marginRight: 10 }} />Czekam na Twoją stronę…</strong><p>Wklej kod według kroków poniżej i odśwież swoją stronę. Ten pasek sam zmieni się na zielony.</p></div>
         )}

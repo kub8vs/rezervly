@@ -66,9 +66,9 @@ export default function Home() {
 
       <section className="lp-dark">
         <div className="wrap">
-          <p className="eyebrow" style={{ color: "#999" }}>Sprawdzone w boju</p>
+          <p className="eyebrow" >Sprawdzone w boju</p>
           <h2>Ten silnik obsługuje rezerwacje <em>2Real Simracing</em> w Warszawie.</h2>
-          <p style={{ color: "#bbb", maxWidth: 620 }}>Płatności, przypomnienia SMS, recepcja, raporty. Teraz w wersji, którą każda firma podłączy sama.</p>
+          <p className="mute" style={{ maxWidth: 620 }}>Płatności, przypomnienia SMS, recepcja, raporty. Teraz w wersji, którą każda firma podłączy sama.</p>
         </div>
       </section>
 
