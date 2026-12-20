@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { appUrl } from "@/lib/notify";
 
 // Widget na stronie klienta melduje się tutaj. Dzięki temu panel pokazuje „Połączono z twojastrona.pl”.
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
@@ -13,7 +14,7 @@ export async function POST(req: Request, { params }: { params: { slug: string } 
   try {
     host = String(JSON.parse(raw).host ?? "").toLowerCase().slice(0, 120);
   } catch {}
-  const appHost = new URL(process.env.APP_URL || req.url).host;
+  const appHost = new URL(process.env.APP_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL ? appUrl() : req.url).host;
   if (host && /^[a-z0-9.:-]+$/.test(host) && host !== appHost && !host.startsWith("localhost")) {
     await prisma.business.updateMany({ where: { slug: params.slug }, data: { connectedHost: host, connectedAt: new Date() } }).catch(() => {});
   }

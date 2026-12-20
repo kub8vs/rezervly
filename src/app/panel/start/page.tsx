@@ -1,5 +1,6 @@
 import { Wizard } from "@/components/Wizard";
 import { requireUser } from "@/lib/auth";
+import { appUrl } from "@/lib/notify";
 import { prisma } from "@/lib/db";
 import type { Hours } from "@/lib/templates";
 
@@ -10,7 +11,7 @@ export default async function Page() {
     prisma.service.findMany({ where: { businessId: b.id, active: true }, orderBy: { sort: "asc" } }),
     prisma.resource.findMany({ where: { businessId: b.id, active: true }, orderBy: { sort: "asc" } }),
   ]);
-  const appHost = new URL(process.env.APP_URL || "http://localhost:3200").host;
+  const appHost = new URL(appUrl()).host;
   return (
     <div style={{ maxWidth: 760 }}>
       <Wizard

@@ -4,7 +4,9 @@ import type { Booking, Business, Resource, Service, Voucher } from "@prisma/clie
 import { fmtLong, zl } from "./time";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-export const appUrl = () => process.env.APP_URL || "http://localhost:3200";
+/** Adres aplikacji: APP_URL, a bez niego domena produkcyjna z Vercela. */
+export const appUrl = () =>
+  process.env.APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3200");
 
 export async function sendEmail(to: string, subject: string, html: string, replyTo?: string) {
   const key = process.env.RESEND_API_KEY;
