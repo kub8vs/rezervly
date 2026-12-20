@@ -1622,15 +1622,15 @@ $$('.qi button').forEach(b=>b.onclick=()=>{const q=b.parentElement,on=!q.classLi
 $('#cform').onsubmit=e=>{e.preventDefault();if(!/\S+@\S+\.\S+/.test($('#f_mail').value)){toast('Wpisz poprawny adres e-mail');$('#f_mail').focus();return}toast('Demo: formularz jeszcze nic nie wysyła. Podłączymy go przed startem.')};
 
 /* ---------- KROPKI W HERO: rosną za kursorem ---------- */
-{const cv=$('#hdots'),hero=$('.hero'),cx=cv.getContext('2d'),G=22,RAD=170;
+{const cv=$('#hdots'),hero=$('.hero'),cx=cv.getContext('2d'),G=22,RAD=300;
  let W=0,H=0,dpr=1,tx=-9999,ty=-9999,mx=-9999,my=-9999,run=false,vis=true;
  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  function size(){dpr=Math.min(devicePixelRatio||1,2);W=hero.clientWidth;H=hero.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);draw()}
  function draw(){cx.clearRect(0,0,W,H);
   for(let y=G/2;y<H;y+=G){const fy=Math.max(0,(y/H-.35)/.65);
-   for(let x=G/2;x<W;x+=G){const d=Math.hypot(x-mx,y-my),f=d<RAD?(1-d/RAD)**2:0;
-    const a=.07+fy*.16+f*.75;if(a<.03)continue;
-    cx.fillStyle=`rgba(184,208,222,${a.toFixed(3)})`;cx.beginPath();cx.arc(x,y,1+f*3.4,0,6.283);cx.fill()}}}
+   for(let x=G/2;x<W;x+=G){const d=Math.hypot(x-mx,y-my),f=d<RAD?(1-d/RAD)**1.4:0;
+    const a=.07+fy*.16+f*.9;if(a<.03)continue;
+    cx.fillStyle=`rgba(184,208,222,${a.toFixed(3)})`;cx.beginPath();cx.arc(x,y,1+f*3.6,0,6.283);cx.fill()}}}
  function loop(){mx+=(tx-mx)*.14;my+=(ty-my)*.14;draw();
   if(Math.abs(tx-mx)+Math.abs(ty-my)>.5&&vis)requestAnimationFrame(loop);else run=false}
  const kick=()=>{if(!run&&!still){run=true;requestAnimationFrame(loop)}};
