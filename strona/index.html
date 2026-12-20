@@ -89,6 +89,7 @@ body.lock{overflow:hidden}
 .dots.a{right:9%;top:24%;width:300px;height:300px;-webkit-mask:radial-gradient(circle at 40% 40%,#000 10%,transparent 68%);mask:radial-gradient(circle at 40% 40%,#000 10%,transparent 68%);animation:float 9s ease-in-out infinite}
 .dots.b{left:0;right:0;bottom:0;height:42%;-webkit-mask:radial-gradient(70% 100% at 50% 100%,rgba(0,0,0,.55),transparent 75%);mask:radial-gradient(70% 100% at 50% 100%,rgba(0,0,0,.55),transparent 75%)}
 @keyframes float{50%{transform:translateY(-18px)}}
+#hdots{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .hero .txt{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:140px 24px 60px}
 .hero .tag{display:inline-flex;gap:10px;align-items:center;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg2);margin-bottom:26px}
 .hero .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mist);box-shadow:0 0 0 5px rgba(184,208,222,.18)}
@@ -395,7 +396,6 @@ body.lock{overflow:hidden}
 .bill{display:flex;padding:4px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);width:max-content;max-width:100%;flex-wrap:wrap}
 .bill button{background:none;border:0;padding:10px 18px;border-radius:999px;cursor:pointer;color:var(--mute);font-size:14px}
 .bill button.on{background:var(--ink);color:#fff}
-.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .plan{border-radius:18px;padding:30px 28px 28px;display:flex;flex-direction:column;background:linear-gradient(170deg,#1b2b3b,#101820 70%);position:relative;overflow:hidden}
 .plan.hl{background:radial-gradient(80% 50% at 100% 0%,rgba(184,208,222,.35),transparent 70%),linear-gradient(170deg,#2a4157,#101820 75%);box-shadow:inset 0 0 0 1px rgba(184,208,222,.35)}
 .plan .tp{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mist);display:flex;justify-content:space-between;gap:10px}
@@ -409,14 +409,85 @@ body.lock{overflow:hidden}
 .plan li{padding:10px 0 10px 20px;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--fg2);position:relative}
 .plan li::before{content:"";position:absolute;left:0;top:18px;width:8px;height:1px;background:var(--mist)}
 .plan .pill{margin-top:auto;justify-content:space-between}
-.combo{margin-top:12px;border-radius:var(--R);background:var(--card);padding:44px 44px 0;position:relative;overflow:hidden}
-.combo .row{display:flex;justify-content:space-between;align-items:flex-start;gap:30px;flex-wrap:wrap;position:relative;z-index:2}
-.combo h3{font-size:26px;font-weight:500;letter-spacing:-.03em}
-.combo p{color:var(--fg2);max-width:460px;margin-top:6px}
-.combo .pr2{font-size:52px;font-weight:500;letter-spacing:-.05em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
-.combo .pr2 small{font-size:14px;color:var(--mute);letter-spacing:0;font-weight:400}
-.combo .giant{font-size:clamp(90px,19vw,300px);font-weight:500;letter-spacing:-.065em;line-height:.78;margin:30px -10px -2px;white-space:nowrap;background:linear-gradient(90deg,#101820,#354B60 45%,#7394AC 75%,#B8D0DE);-webkit-background-clip:text;background-clip:text;color:transparent;transform:translateX(18%);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
-.combo.in .giant{transform:none}
+.fsteps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 14px;padding:6px;background:var(--card);border-radius:999px;box-shadow:inset 0 0 0 1px var(--line)}
+.fsteps li{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;font-size:14px;color:var(--mute);transition:background .35s,color .35s}
+.fsteps li span{font-size:12px;letter-spacing:.06em;color:var(--hl)}
+.fsteps li.done{color:var(--fg)}
+.fsteps li.now{background:var(--ink);color:#fff}
+.fsteps li.now span{color:var(--mist)}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tier{all:unset;box-sizing:border-box;cursor:pointer;border-radius:18px;padding:26px 24px 24px;display:flex;flex-direction:column;background:#fff;box-shadow:inset 0 0 0 1px var(--line);position:relative;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,background .35s;color:var(--fg)}
+.tier:hover{transform:translateY(-3px)}
+.tier:focus-visible{outline:2px solid var(--hl);outline-offset:3px}
+.tier .tp{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.tier .tp b{font-weight:500;background:var(--mist);color:var(--ink);padding:3px 9px;border-radius:999px;letter-spacing:.04em}
+.tier .rd{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--hl);flex:none}
+.tier h3{font-size:28px;font-weight:500;letter-spacing:-.035em;margin-top:22px}
+.tier .what{color:var(--fg2);font-size:14.5px;margin-top:4px;min-height:44px}
+.tier .pr{font-weight:500;letter-spacing:-.05em;font-size:44px;line-height:1;margin:20px 0 4px;font-variant-numeric:tabular-nums}
+.tier .pr small{font-size:13px;font-weight:400;color:var(--mute);letter-spacing:0}
+.tier .pr.tx{font-size:28px;letter-spacing:-.03em;line-height:1.1}
+.tier ul{list-style:none;margin:18px 0 0;border-top:1px solid var(--line)}
+.tier li{padding:9px 0 9px 18px;border-bottom:1px solid var(--line);font-size:14px;color:var(--fg2);position:relative}
+.tier li::before{content:"";position:absolute;left:0;top:17px;width:8px;height:1px;background:var(--hl)}
+.tier li.new{color:var(--fg)}
+.tier li.new::before{background:var(--deep);height:2px;top:16px}
+.tier.on{background:radial-gradient(80% 50% at 100% 0%,rgba(184,208,222,.33),transparent 70%),linear-gradient(170deg,#2a4157,#101820 75%);color:#F0F5F7;box-shadow:0 30px 70px rgba(16,24,32,.22)}
+.tier.on .what,.tier.on li{color:rgba(240,245,247,.78)}
+.tier.on li{border-color:rgba(240,245,247,.12)}
+.tier.on ul{border-color:rgba(240,245,247,.12)}
+.tier.on .tp,.tier.on .pr small{color:rgba(240,245,247,.55)}
+.tier.on li.new{color:#fff}
+.tier.on li::before,.tier.on li.new::before{background:var(--mist)}
+.tier.on .rd{box-shadow:inset 0 0 0 5px var(--mist)}
+.fstep2,.after{margin-top:12px;background:var(--card);border-radius:var(--R);padding:34px 36px}
+.fh{display:flex;gap:22px;align-items:flex-start;margin-bottom:24px}
+.fh>span{font-size:13px;letter-spacing:.06em;color:#fff;background:var(--ink);border-radius:999px;padding:6px 12px;flex:none}
+.fh h3{font-size:24px;font-weight:500;letter-spacing:-.03em}
+.fh p{color:var(--fg2);margin-top:4px;max-width:640px}
+.impls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.impl{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border-radius:16px;padding:22px 24px;box-shadow:inset 0 0 0 1px var(--line);display:grid;grid-template-columns:18px 1fr auto;gap:16px;align-items:start;transition:box-shadow .3s,opacity .3s;color:var(--fg)}
+.impl:focus-visible{outline:2px solid var(--hl);outline-offset:3px}
+.impl .rd{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--hl);margin-top:3px}
+.impl b{font-weight:500;font-size:18px;letter-spacing:-.02em;display:block}
+.impl p{color:var(--fg2);font-size:14.5px;margin-top:4px}
+.impl .ip{font-weight:500;font-size:20px;letter-spacing:-.03em;white-space:nowrap;text-align:right}
+.impl .ip small{display:block;font-size:12px;font-weight:400;color:var(--mute);letter-spacing:0}
+.impl.on{box-shadow:inset 0 0 0 2px var(--deep)}
+.impl.on .rd{box-shadow:inset 0 0 0 5px var(--deep)}
+.impl[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.sumbar{margin-top:12px;border-radius:var(--R);background:linear-gradient(120deg,#101820,#24384b 60%,#354B60);color:#F0F5F7;padding:34px 36px 0;position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.sumbar .sk{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mist)}
+.sumbar .sv{font-size:24px;font-weight:500;letter-spacing:-.03em;margin-top:6px}
+.sumbar .sp{color:rgba(240,245,247,.7);margin-top:4px;font-variant-numeric:tabular-nums}
+.sumbar .pill{position:relative;z-index:2}
+.sumbar .giant{grid-column:1/-1;font-size:clamp(90px,17vw,260px);font-weight:500;letter-spacing:-.065em;line-height:.78;margin:18px -8px -2px;white-space:nowrap;background:linear-gradient(90deg,#F0F5F7,#B8D0DE 40%,#7394AC 80%,rgba(115,148,172,.2));-webkit-background-clip:text;background-clip:text;color:transparent;transform:translateX(14%);opacity:.95;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.sumbar.in .giant{transform:none}
+.sumbar .giant.lg{font-size:clamp(60px,11vw,200px)}
+.sumbar .giant.sw{animation:gsw .6s cubic-bezier(.2,.7,.2,1)}
+@keyframes gsw{from{transform:translateY(30%);opacity:0}to{transform:none;opacity:.95}}
+.road4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.road4>div{background:#fff;border-radius:16px;padding:20px 22px;box-shadow:inset 0 0 0 1px var(--line);position:relative}
+.road4>div::after{content:"→";position:absolute;right:-11px;top:22px;width:22px;height:22px;border-radius:50%;background:var(--snow);color:var(--hl);font-size:12px;display:flex;align-items:center;justify-content:center;z-index:2}
+.road4>div:last-child::after{display:none}
+.road4 b{font-weight:500;font-size:17px;letter-spacing:-.02em}
+.road4 p{color:var(--fg2);font-size:14px;margin-top:6px}
+.ifs{margin-top:12px;background:#fff;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.ifh{padding:16px 22px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line)}
+.ifh b{color:var(--fg);font-weight:500}
+.ifq{border-bottom:1px solid var(--line)}
+.ifq:last-child{border-bottom:0}
+.ifq button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;padding:15px 22px;display:flex;justify-content:space-between;gap:16px;font-size:15.5px}
+.ifq button:focus-visible{outline:2px solid var(--hl);outline-offset:-2px}
+.ifq button i{font-style:normal;color:var(--hl);transition:transform .3s}
+.ifq.on button i{transform:rotate(45deg)}
+.ifq .ia{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s}
+.ifq.on .ia{grid-template-rows:1fr}
+.ifq .ia>div{overflow:hidden}
+.ifq ol{margin:0 22px 16px 40px;color:var(--fg2);font-size:14.5px}
+.ifq li{padding:2px 0}
+@media(max-width:1000px){.tiers{grid-template-columns:1fr 1fr}.road4{grid-template-columns:1fr 1fr}.road4>div::after{display:none}}
+@media(max-width:640px){.terms{grid-template-columns:1fr 1fr!important}.terms div:last-child{grid-column:1/-1}.tiers,.impls,.road4{grid-template-columns:1fr}.fsteps{grid-template-columns:1fr 1fr;border-radius:18px}.fsteps li{padding:8px 12px;font-size:13px}.fstep2,.after{padding:24px 18px}.sumbar{padding:26px 20px 0;grid-template-columns:1fr}.impl{grid-template-columns:18px 1fr}.impl .ip{grid-column:2;text-align:left}.fh{gap:14px}}
 .terms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:12px}
 .terms div{background:var(--card);border-radius:var(--r);padding:18px 20px;font-size:13.5px;color:var(--fg2)}
 .terms b{display:block;color:var(--fg);font-weight:500;font-size:20px;letter-spacing:-.02em;margin-bottom:4px}
@@ -717,19 +788,19 @@ footer.pan{padding:70px 50px 30px}
 <nav class="top dk" id="nav">
  <div class="in">
   <a href="#" class="logo">rezervly<i></i></a>
-  <div class="links"><a href="#system">Demo</a><a href="#klienci">Klienci</a><a href="#moduly">Moduły</a><a href="#pakiety">Pakiety</a><a href="#ai">AI</a><a href="#faq">FAQ</a></div>
+  <div class="links"><a href="#system">Demo</a><a href="#klienci">Klienci</a><a href="#moduly">Moduły</a><a href="#oferta">Oferta</a><a href="#ai">AI</a><a href="#faq">FAQ</a></div>
   <a href="#kontakt" class="pill sm">Umów rozmowę<i>→</i></a>
  </div>
 </nav>
 
 <!-- HERO -->
 <header class="pan hero dk">
- <div class="dots a"></div><div class="dots b"></div>
+ <canvas id="hdots" aria-hidden="true"></canvas><div class="dots a"></div>
  <div class="txt">
   <div class="tag">Rezerwacje · płatności · panel · AI</div>
   <h1><span class="ln">Rezerwacje</span><span class="ln"><em>w Twojej</em> stronie<span class="pt">.</span></span></h1>
   <p class="sub">Klient rezerwuje i płaci u Ciebie, nie na cudzej platformie. Ty i recepcja macie panel, aplikację na telefon i asystenta AI. Bez prowizji od rezerwacji.</p>
-  <div class="cta"><a href="#system" class="pill">Zobacz demo<i>↓</i></a><a href="#pakiety" class="pill ghost">Pakiety i ceny<i>→</i></a></div>
+  <div class="cta"><a href="#system" class="pill">Zobacz demo<i>↓</i></a><a href="#oferta" class="pill ghost">Oferta i ceny<i>→</i></a></div>
  </div>
  <div class="hstats">
   <div><b>24/7</b><span>rezerwacje i płatności online</span></div>
@@ -924,21 +995,52 @@ footer.pan{padding:70px 50px 30px}
 
 
 
-<!-- PAKIETY -->
-<section id="pakiety" class="sec">
+<!-- OFERTA (lejek) -->
+<section id="oferta" class="sec">
  <div class="wrap">
   <div class="sec-head">
-   <div class="rv"><div class="eyebrow">Pakiety</div><h2 class="d h2">Stała cena<span class="pt">.</span><br><span class="g">Zero prowizji<span class="pt">.</span></span></h2></div>
+   <div class="rv"><div class="eyebrow">Oferta</div><h2 class="d h2">Wybierz wersję<span class="pt">.</span><br><span class="g">Resztę zrobimy razem<span class="pt">.</span></span></h2></div>
    <div class="rv"><div class="bill" id="bill"><button class="on" data-b="m">Miesięcznie</button><button data-b="y">Rok z góry, 2 miesiące gratis</button></div></div>
   </div>
-  <div class="plans rv" id="plans"></div>
-  <div class="combo rv" id="combo">
-   <div class="row">
-    <div><h3>Komplet: Pakiet 2 + AI</h3><p>Strona, panel, aplikacja i asystent AI w jednym abonamencie. Najprościej i najtaniej.</p></div>
-    <div><div class="pr2" id="komplet"></div><a href="#kontakt" class="pill" data-plan="Komplet" style="margin-top:16px">Chcę komplet<i>→</i></a></div>
-   </div>
-   <div class="giant">Komplet</div>
+
+  <ol class="fsteps rv" id="fsteps">
+   <li data-s="1"><span>01</span>Wersja</li>
+   <li data-s="2"><span>02</span>Wdrożenie</li>
+   <li data-s="3"><span>03</span>Rozmowa i wprowadzenie</li>
+   <li data-s="4"><span>04</span>Start</li>
+  </ol>
+
+  <div class="tiers rv" id="tiers" role="radiogroup" aria-label="Wersja systemu"></div>
+
+  <div class="fstep2 rv" id="impl">
+   <div class="fh"><span>02</span><div><h3>Jak wdrażamy?</h3><p id="implNote">Wybierz, kto wstawia system na Twoją stronę.</p></div></div>
+   <div class="impls" id="impls" role="radiogroup" aria-label="Sposób wdrożenia"></div>
   </div>
+
+  <div class="sumbar rv" id="sumbar">
+   <div class="sl">
+    <div class="sk">Twój wybór</div>
+    <div class="sv" id="sumTxt"></div>
+    <div class="sp" id="sumPr"></div>
+   </div>
+   <a href="#kontakt" class="pill" id="sumGo">Umów rozmowę<i>→</i></a>
+   <div class="giant" id="sumGiant">Plus</div>
+  </div>
+
+  <div class="after rv">
+   <div class="fh"><span>03</span><div><h3>Po wyborze: rozmowa i wprowadzenie w system</h3><p>Nie zostawiamy Cię z linkiem i fakturą. Każde wdrożenie kończy się tym, że Ty i recepcja wiecie, co klikać.</p></div></div>
+   <div class="road4">
+    <div><b>Rozmowa</b><p>Poznajemy Twoją firmę: usługi, stanowiska, godziny, ceny. W wersji Na wymiar ustalamy zakres i wycenę.</p></div>
+    <div><b>Wdrożenie</b><p id="roadImpl">Zakładamy system na Twojej stronie, w Twoich kolorach. Przenosimy klientów z Booksy.</p></div>
+    <div><b>Wprowadzenie</b><p>Pokazuję panel krok po kroku Tobie i recepcji. Robimy razem pierwsze rezerwacje.</p></div>
+    <div><b>Instrukcja</b><p>Dostajesz pełną instrukcję i procedury „Co zrobić, jeżeli…”, żeby nikt nie musiał dzwonić z pytaniem.</p></div>
+   </div>
+   <div class="ifs">
+    <div class="ifh">Z instrukcji: <b>Co zrobić, jeżeli…</b></div>
+    <div class="ifl" id="ifl"></div>
+   </div>
+  </div>
+
   <div class="terms rv" id="terms"></div>
  </div>
 </section>
@@ -947,7 +1049,7 @@ footer.pan{padding:70px 50px 30px}
 <section id="aplikacja"><div class="pan sky">
  <div class="wrap appgrid">
   <div class="rv">
-   <div class="eyebrow">Aplikacja · Pakiet 2</div>
+   <div class="eyebrow">Aplikacja · od wersji Plus</div>
    <h2 class="d h2">Aplikacja z Twoim logo.<br><span class="g">Bez App Store.</span></h2>
    <p class="lead" style="margin-top:22px">Wysyłamy zespołowi jeden link. Każdy dodaje go do ekranu głównego i po zalogowaniu widzi swoją wersję: szef, recepcja albo pracownik.</p>
    <div class="steps3">
@@ -979,7 +1081,7 @@ footer.pan{padding:70px 50px 30px}
 <section id="ai"><div class="pan navy dk">
  <div class="wrap">
   <div class="sec-head">
-   <div class="rv"><div class="eyebrow">Dodatek AI</div><h2 class="d h2">Odpowiada klientom.<br><span class="g">Słucha Twoich poleceń.</span></h2></div>
+   <div class="rv"><div class="eyebrow">Asystent AI · wersja Pro</div><h2 class="d h2">Odpowiada klientom.<br><span class="g">Słucha Twoich poleceń.</span></h2></div>
    <p class="lead rv">Dwa narzędzia w jednym dodatku: czat 24/7 na Twojej stronie i asystent w panelu dla szefa i recepcji. Liczby zawsze liczy system, AI tylko rozumie i opisuje.</p>
   </div>
   <div class="aigrid">
@@ -1114,10 +1216,15 @@ footer.pan{padding:70px 50px 30px}
   </div>
   <form class="rv" id="cform" novalidate>
    <div class="seg" role="radiogroup" aria-label="Pakiet">
-    <label><input type="radio" name="plan" id="p_1" value="Pakiet 1"><span>Pakiet 1</span></label>
-    <label><input type="radio" name="plan" id="p_2" value="Pakiet 2"><span>Pakiet 2</span></label>
-    <label><input type="radio" name="plan" id="p_k" value="Komplet"><span>Komplet z AI</span></label>
+    <label><input type="radio" name="plan" id="p_1" value="Start"><span>Start</span></label>
+    <label><input type="radio" name="plan" id="p_2" value="Plus"><span>Plus</span></label>
+    <label><input type="radio" name="plan" id="p_k" value="Pro"><span>Pro z AI</span></label>
+    <label><input type="radio" name="plan" id="p_c" value="Na wymiar"><span>Na wymiar</span></label>
     <label><input type="radio" name="plan" id="p_0" value="Nie wiem" checked><span>Jeszcze nie wiem</span></label>
+   </div>
+   <div class="seg" role="radiogroup" aria-label="Wdrożenie" style="margin-top:8px">
+    <label><input type="radio" name="wdr" id="w_my" value="Przez Was" checked><span>Wdrożycie za mnie</span></label>
+    <label><input type="radio" name="wdr" id="w_sam" value="Samodzielnie"><span>Wdrożę sam</span></label>
    </div>
    <div class="fg">
     <div class="f"><label for="f_name">Imię</label><input id="f_name" placeholder="Jan" autocomplete="given-name"></div>
@@ -1139,7 +1246,7 @@ footer.pan{padding:70px 50px 30px}
  <div class="ftop">
   <div><h3>Rezerwacje, płatności i aplikacja pod Twoją marką<span class="pt">.</span></h3><a href="#kontakt" class="pill">Umów rozmowę<i>→</i></a></div>
   <div class="fcols">
-   <div><h5>Produkt</h5><ul><li><a href="#system">Demo</a></li><li><a href="#moduly">Moduły</a></li><li><a href="#pakiety">Pakiety</a></li><li><a href="#ai">Dodatek AI</a></li></ul></div>
+   <div><h5>Produkt</h5><ul><li><a href="#system">Demo</a></li><li><a href="#moduly">Moduły</a></li><li><a href="#oferta">Oferta</a></li><li><a href="#ai">Asystent AI</a></li></ul></div>
    <div><h5>Firma</h5><ul><li><a href="#klienci">Klienci</a></li><li><a href="#faq">FAQ</a></li><li><a href="#kontakt">Kontakt</a></li></ul></div>
    <div><h5>Prawne</h5><ul><li><a href="#">Polityka prywatności</a></li><li><a href="#">Regulamin</a></li><li><a href="#">RODO</a></li></ul></div>
   </div>
@@ -1159,18 +1266,31 @@ const CENY={
  pakiet1:590,         // System w stronie / mies.
  pakiet2:790,         // System + aplikacja / mies.
  ai:290,              // Dodatek AI / mies.
- komplet:990,         // Pakiet 2 + AI / mies.
+ komplet:990,         // Pakiet 2 + AI / mies. (wersja Pro)
+ samodzielne:0,       // wdrożenie samodzielne: jednorazowo (0 = bez opłaty)
  gratisMies:2,        // płatność za rok z góry = tyle miesięcy gratis
  minMies:6            // minimalna umowa
 };
 
-const PAKIETY=[
- {id:'Pakiet 1',nm:'Pakiet 1',tag:'',what:'System w stronie',cena:'pakiet1',
-  li:['Rezerwacje i płatności na Twojej stronie','Panel z logowaniem dla szefa i recepcji','Kalendarz, klienci, blokady i przerwy','Rabaty i bony podarunkowe','Raporty do Excela','SMS-y i maile do klientów','Hosting i poprawki na bieżąco']},
- {id:'Pakiet 2',nm:'Pakiet 2',tag:'Najczęściej',hl:1,what:'System + aplikacja z Twoim logo',cena:'pakiet2',
-  li:['Wszystko z Pakietu 1','Aplikacja na telefon z Twoim logo, z jednego linku','Osobne widoki: szef, recepcja, pracownik','Powiadomienia o rezerwacjach na telefon','Bez App Store i bez pobierania']},
- {id:'Dodatek AI',nm:'Dodatek AI',tag:'Do każdego pakietu',what:'Czat 24/7 i asystent w panelu',cena:'ai',plus:1,
-  li:['Czat „Napisz do nas” na stronie, 24/7','Odpowiada klientom i rezerwuje w rozmowie','Asystent w panelu wykonuje polecenia','Zawsze karta „Potwierdź”, historia i „Cofnij”','Nie zmienia strony, nie robi zwrotów, nie usuwa danych']}
+const WERSJE=[
+ {id:'Start',what:'System w Twojej stronie',cena:'pakiet1',
+  li:['Rezerwacje i płatności na Twojej stronie','Panel dla szefa i recepcji','Kalendarz, klienci, blokady i przerwy','Rabaty i bony podarunkowe','Raporty do Excela, SMS-y i maile','Hosting i poprawki na bieżąco']},
+ {id:'Plus',tag:'Najczęściej',what:'System + aplikacja z Twoim logo',cena:'pakiet2',
+  li:['Wszystko ze Start','Aplikacja na telefon z jednego linku','Osobne widoki: szef, recepcja, pracownik','Powiadomienia o rezerwacjach','Bez App Store i pobierania'],nw:[1,2,3,4]},
+ {id:'Pro',what:'System + aplikacja + asystent AI',cena:'komplet',
+  li:['Wszystko z Plus','Czat 24/7 na stronie, który rezerwuje','AI w panelu: polecenia głosem lub tekstem','Raporty w kilka sekund: „pokaż styczeń”','Zawsze „Potwierdź”, historia i „Cofnij”'],nw:[1,2,3,4]},
+ {id:'Na wymiar',what:'Pro + rozwiązania pod Twoją firmę',cena:null,
+  li:['Wszystko z Pro','Funkcje dopisane pod Twój proces','Integracje z Twoimi narzędziami','Wdrożenie i szkolenie całego zespołu','Wycena po rozmowie'],nw:[1,2,3]}
+];
+const WDROZ=[
+ {id:'my',nm:'Wdrożymy za Ciebie',p:'Zakładamy system na Twojej stronie, ustawiamy kolory marki, usługi i ceny, przenosimy klientów z Booksy. Ty tylko odbierasz rezerwacje.',cena:'wdrozenie',sub:'jednorazowo, ze szkoleniem'},
+ {id:'sam',nm:'Wdrażasz samodzielnie',p:'Wysyłamy pliki, jedną linijkę kodu do wklejenia i instrukcję krok po kroku. Dla firm, które mają swojego informatyka.',cena:'samodzielne',sub:'jednorazowo, pliki i instrukcja'}
+];
+const JEZELI=[
+ ['Klient nie przyszedł na rezerwację',['Otwórz rezerwację w kalendarzu i oznacz „Nie przyszedł”.','Przedpłata zostaje u Ciebie zgodnie z regulaminem.','System zapamięta to przy kliencie, recepcja zobaczy znacznik przy kolejnej rezerwacji.']],
+ ['Klient chce przenieść termin',['Przeciągnij rezerwację w kalendarzu na nowy termin albo użyj „Przenieś”.','System sprawdzi, czy termin jest wolny, i wyśle klientowi SMS z nową godziną.']],
+ ['Płatność nie przeszła',['Rezerwacja czeka 15 minut jako „Nieopłacona” i blokuje termin.','Klient dostaje link, żeby zapłacić jeszcze raz. Jeśli nie zapłaci, termin sam się zwalnia.']],
+ ['Recepcjonistka jest chora',['Szef albo inny pracownik loguje się na swoje konto, widzi tablicę dnia i przyjmuje gości.','Nie trzeba nikomu przekazywać haseł.']]
 ];
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1205,22 +1325,37 @@ $$('.mod').forEach(m=>{m.addEventListener('click',()=>modOn(m));m.addEventListen
  const f=()=>{const r=st.getBoundingClientRect(),vh=innerHeight,p=Math.min(1,Math.max(0,(vh*.85-r.top)/(r.height+vh*.3))),n=Math.round(p*sw.length);sw.forEach((s,i)=>s.classList.toggle('on',i<n))};
  addEventListener('scroll',f,{passive:true});f()}
 
-/* ---------- PAKIETY ---------- */
-function renderPlans(){
- $('#plans').innerHTML=PAKIETY.map(p=>`<div class="plan dk ${p.hl?'hl':''}">
-  <div class="tp"><span>${p.plus?'Dodatek':'Pakiet'}</span>${p.tag?`<b>${p.tag}</b>`:''}</div>
-  <h3>${p.nm}</h3><div class="what">${p.what}</div>
-  <div class="pr">${p.plus?'+':''}${nz(perMonth(p.cena))} <small>zł netto / mies.</small></div>
-  <div class="setup">${p.plus?'Dokładasz do Pakietu 1 albo 2':`Wdrożenie ze szkoleniem ${nz(CENY.wdrozenie)} zł`}${yearly?' · rok z góry':''}</div>
-  <ul>${p.li.map(l=>`<li>${l}</li>`).join('')}</ul>
-  <a href="#kontakt" class="pill ${p.hl?'':'ghost'}" data-plan="${p.id==='Dodatek AI'?'Komplet':p.id}">${p.id==='Dodatek AI'?'Dodaj AI':'Wybieram '+p.nm}<i>→</i></a></div>`).join('');
- $('#komplet').innerHTML=`${nz(perMonth('komplet'))} <small>zł netto / mies.</small>`;
- const sep=CENY.pakiet2+CENY.ai-CENY.komplet;
- $('#terms').innerHTML=[[`${nz(CENY.wdrozenie)} zł`,'wdrożenie ze szkoleniem, jednorazowo'],[`${CENY.gratisMies} mies. gratis`,'przy płatności za rok z góry'],[`od ${CENY.minMies} mies.`,'minimalna umowa'],['0 zł','migracja z Booksy i prowizje'],[sep>0?`−${nz(sep)} zł`:'Komplet',sep>0?'miesięcznie w Komplecie zamiast osobno':'Pakiet 2 z AI w jednym']].map(t=>`<div><b>${t[0]}</b>${t[1]}</div>`).join('');
- $$('[data-plan]').forEach(a=>a.onclick=()=>{const map={'Pakiet 1':'p_1','Pakiet 2':'p_2','Komplet':'p_k'};const r=document.getElementById(map[a.dataset.plan]);if(r)r.checked=true});
+/* ---------- OFERTA (lejek) ---------- */
+let wer='Plus',wdr='my',touched=0;
+const WER=()=>WERSJE.find(w=>w.id===wer);
+function renderOffer(){
+ $('#tiers').innerHTML=WERSJE.map(w=>`<button type="button" role="radio" aria-checked="${w.id===wer}" class="tier ${w.id===wer?'on':''}" data-w="${w.id}">
+  <div class="tp"><span class="rd"></span>${w.tag?`<b>${w.tag}</b>`:''}</div>
+  <h3>${w.id}</h3><div class="what">${w.what}</div>
+  ${w.cena?`<div class="pr">${nz(perMonth(w.cena))} <small>zł netto / mies.</small></div>`:`<div class="pr tx">Wycena<br>po rozmowie</div>`}
+  <ul>${w.li.map((l,i)=>`<li class="${(w.nw||[]).includes(i)?'new':''}">${l}</li>`).join('')}</ul></button>`).join('');
+ const custom=!WER().cena;if(custom)wdr='my';
+ $('#impls').innerHTML=WDROZ.map(d=>{const off=custom&&d.id==='sam',c=CENY[d.cena];
+  return `<button type="button" role="radio" aria-checked="${d.id===wdr}" aria-disabled="${off}" class="impl ${d.id===wdr?'on':''}" data-d="${d.id}">
+  <span class="rd"></span><span><b>${d.nm}</b><p>${d.p}</p></span>
+  <span class="ip">${custom?'w wycenie':c?nz(c)+' zł':'0 zł'}<small>${d.sub}</small></span></button>`}).join('');
+ $('#implNote').textContent=custom?'W wersji Na wymiar wdrażamy zawsze my, bo dopisujemy funkcje pod Twoją firmę.':'Wybierz, kto wstawia system na Twoją stronę.';
+ const d=WDROZ.find(x=>x.id===wdr);
+ $('#sumTxt').textContent=`${wer} · ${d.nm}`;
+ $('#sumPr').textContent=custom?'Cena po rozmowie, zależy od zakresu':`${nz(perMonth(WER().cena))} zł netto / mies.${yearly?' (rok z góry)':''} + ${CENY[d.cena]?nz(CENY[d.cena])+' zł':'0 zł'} jednorazowo · bez prowizji`;
+ const g=$('#sumGiant');g.classList.toggle('lg',wer.length>5);if(g.textContent!==wer){g.textContent=wer;g.classList.remove('sw');void g.offsetWidth;g.classList.add('sw')}
+ $('#sumGo').firstChild.textContent=custom?'Umów rozmowę o wycenę':wdr==='sam'?'Poproś o pliki':'Umów rozmowę';
+ $('#roadImpl').textContent=wdr==='sam'?'Dostajesz pliki i instrukcję. Wklejasz jedną linijkę, a my sprawdzamy, czy wszystko działa.':'Zakładamy system na Twojej stronie, w Twoich kolorach. Przenosimy klientów z Booksy.';
+ $$('#fsteps li').forEach(li=>{const s=+li.dataset.s,cur=touched>=2?3:touched?2:1;li.classList.toggle('done',s<cur);li.classList.toggle('now',s===cur)});
+ $('#terms').innerHTML=[[`${CENY.gratisMies} mies. gratis`,'przy płatności za rok z góry'],[`od ${CENY.minMies} mies.`,'minimalna umowa'],['0 zł','prowizji od rezerwacji'],['Gratis','migracja klientów z Booksy'],['Instrukcja','i procedury w każdej wersji']].map(t=>`<div><b>${t[0]}</b>${t[1]}</div>`).join('');
+ $$('.tier').forEach(t=>t.onclick=()=>{wer=t.dataset.w;touched=Math.max(touched,1);renderOffer()});
+ $$('.impl').forEach(t=>t.onclick=()=>{if(t.getAttribute('aria-disabled')==='true')return;wdr=t.dataset.d;touched=2;renderOffer()});
 }
-$$('#bill button').forEach(b=>b.onclick=()=>{$$('#bill button').forEach(x=>x.classList.toggle('on',x===b));yearly=b.dataset.b==='y';renderPlans()});
-renderPlans();
+$('#sumGo').addEventListener('click',()=>{const r=document.getElementById({'Start':'p_1','Plus':'p_2','Pro':'p_k','Na wymiar':'p_c'}[wer]);if(r)r.checked=true;const s=document.getElementById(wdr==='sam'?'w_sam':'w_my');if(s)s.checked=true;$$('#fsteps li').forEach(li=>{li.classList.toggle('done',li.dataset.s<3);li.classList.toggle('now',li.dataset.s==3)})});
+$('#ifl').innerHTML=JEZELI.map((q,i)=>`<div class="ifq ${i?'':'on'}"><button type="button" aria-expanded="${!i}">${q[0]}<i>+</i></button><div class="ia"><div><ol>${q[1].map(x=>`<li>${x}</li>`).join('')}</ol></div></div></div>`).join('');
+$$('.ifq button').forEach(b=>b.onclick=()=>{const q=b.parentElement,on=!q.classList.contains('on');q.classList.toggle('on',on);b.setAttribute('aria-expanded',on)});
+$$('#bill button').forEach(b=>b.onclick=()=>{$$('#bill button').forEach(x=>x.classList.toggle('on',x===b));yearly=b.dataset.b==='y';renderOffer()});
+renderOffer();
 
 /* ---------- PROFILE MAREK ---------- */
 const PROFILES={
@@ -1465,7 +1600,7 @@ function calc(){
  $('#r_lines').innerHTML=[['Prowizje za nowych klientów',comm],['Abonamenty narzędzi',subs],['Nieobecności bez zapłaty',noshow],['Czas przy telefonie',phone]].map(([a,b])=>`<div><span>${a}</span><span>${zl(b)}</span></div>`).join('');
  const mx=Math.max(now,us,1);
  $('#r_bars').innerHTML=`<div class="bar"><span>Teraz</span><i style="width:${now/mx*100}%"></i><span>${zl(now)}</span></div><div class="bar us"><span>Rezervly</span><i style="width:${us/mx*100}%"></i><span>${zl(us)}</span></div>`;
- $('#r_note').textContent=`Założenia: rezerwacja przez telefon to 4 minuty pracy po 40 zł za godzinę. Przedpłata online obniża nieobecności o około 75%. Rezervly liczony jako Komplet, ${nz(CENY.komplet)} zł miesięcznie. To szacunek, nie oferta.`;
+ $('#r_note').textContent=`Założenia: rezerwacja przez telefon to 4 minuty pracy po 40 zł za godzinę. Przedpłata online obniża nieobecności o około 75%. Rezervly liczony jako wersja Pro, ${nz(CENY.komplet)} zł miesięcznie. To szacunek, nie oferta.`;
 }
 ids.forEach(k=>$('#i_'+k).addEventListener('input',calc));calc();
 
@@ -1486,6 +1621,25 @@ $$('.qi button').forEach(b=>b.onclick=()=>{const q=b.parentElement,on=!q.classLi
 /* ---------- KONTAKT ---------- */
 $('#cform').onsubmit=e=>{e.preventDefault();if(!/\S+@\S+\.\S+/.test($('#f_mail').value)){toast('Wpisz poprawny adres e-mail');$('#f_mail').focus();return}toast('Demo: formularz jeszcze nic nie wysyła. Podłączymy go przed startem.')};
 
+/* ---------- KROPKI W HERO: rosną za kursorem ---------- */
+{const cv=$('#hdots'),hero=$('.hero'),cx=cv.getContext('2d'),G=22,RAD=170;
+ let W=0,H=0,dpr=1,tx=-9999,ty=-9999,mx=-9999,my=-9999,run=false,vis=true;
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ function size(){dpr=Math.min(devicePixelRatio||1,2);W=hero.clientWidth;H=hero.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);draw()}
+ function draw(){cx.clearRect(0,0,W,H);
+  for(let y=G/2;y<H;y+=G){const fy=Math.max(0,(y/H-.35)/.65);
+   for(let x=G/2;x<W;x+=G){const d=Math.hypot(x-mx,y-my),f=d<RAD?(1-d/RAD)**2:0;
+    const a=.07+fy*.16+f*.75;if(a<.03)continue;
+    cx.fillStyle=`rgba(184,208,222,${a.toFixed(3)})`;cx.beginPath();cx.arc(x,y,1+f*3.4,0,6.283);cx.fill()}}}
+ function loop(){mx+=(tx-mx)*.14;my+=(ty-my)*.14;draw();
+  if(Math.abs(tx-mx)+Math.abs(ty-my)>.5&&vis)requestAnimationFrame(loop);else run=false}
+ const kick=()=>{if(!run&&!still){run=true;requestAnimationFrame(loop)}};
+ hero.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=hero.getBoundingClientRect();
+  if(mx<-999){mx=e.clientX-r.left;my=e.clientY-r.top}tx=e.clientX-r.left;ty=e.clientY-r.top;kick()});
+ hero.addEventListener('pointerleave',()=>{tx=tx<0?tx:(tx>W/2?W+RAD*2:-RAD*2);kick()});
+ new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(hero);
+ new ResizeObserver(size).observe(hero);}
+
 /* ---------- WEJŚCIE: kurtyna ---------- */
 $('#intro .wm').innerHTML=[...'rezervly'].map((c,i)=>`<span style="animation-delay:${(i*.045).toFixed(3)}s">${c}</span>`).join('')+'<i></i>';
 const I=$('#intro');
@@ -1497,7 +1651,7 @@ if(matchMedia('(prefers-reduced-motion:reduce)').matches){I.remove();$('.hero').
 
 /* pojawianie się */
 $$('.rv').forEach(el=>io.observe(el));
-const cio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');cio.unobserve(e.target)}}),{threshold:.3});cio.observe($('#combo'));
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');cio.unobserve(e.target)}}),{threshold:.3});cio.observe($('#sumbar'));
 
 /* ---------- PULPIT MAC ---------- */
 const mac=$('#mac');let zTop=20;const W={};$$('.win').forEach(w=>W[w.dataset.w]=w);
