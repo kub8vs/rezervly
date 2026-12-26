@@ -37,7 +37,7 @@ export default async function Page() {
       <section className="sec">
         <h2>Serwis: {b.resourceLabel.toLowerCase()} wyłączone</h2>
         <p className="mute">Awaria albo przegląd. Klienci nie zarezerwują tego stanowiska, dopóki nie włączysz go z powrotem (albo do podanej daty).</p>
-        <ServiceToggle resources={resources.map((r) => ({ id: r.id, name: r.name, note: r.serviceNote, until: r.serviceUntil?.toISOString() ?? null, on: inService(r) }))} />
+        <ServiceToggle tz={b.timezone} resources={resources.map((r) => ({ id: r.id, name: r.name, note: r.serviceNote, until: r.serviceUntil?.toISOString() ?? null, on: inService(r) }))} />
       </section>
       <section className="sec"><h2>Zamknięcia i zmiany godzin</h2><p className="mute">Urlop, święta, krótszy dzień albo przerwa w ciągu dnia. Też na zakres dat i wybrane dni tygodnia.</p><Closures initial={closures.map((c) => ({ id: c.id, kind: c.kind, date: c.date, dateTo: c.dateTo, weekdays: c.weekdays, open: c.open, close: c.close, note: c.note, message: c.message }))} /></section>
     </div>

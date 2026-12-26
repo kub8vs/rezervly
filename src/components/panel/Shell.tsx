@@ -21,6 +21,7 @@ export function Shell({ nav, business, person, role, today, cases, collapsed, ca
   const [tip, setTip] = useState<{ text: string; y: number } | null>(null);
   const [find, setFind] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
+  const tabs = useRef<HTMLElement>(null);
   const { title, back } = titleFor(path, nav);
   const item = nav.find((n) => n.tabs.some((x) => isOn(path, x.href)));
   const dayView = DAY_VIEWS.includes(path);
@@ -28,6 +29,8 @@ export function Shell({ nav, business, person, role, today, cases, collapsed, ca
   const day = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : today;
 
   useEffect(() => { menu.current?.close(); setFind(false); setTip(null); }, [path]);
+  // wybrana zakładka nie może być schowana za krawędzią telefonu
+  useEffect(() => { tabs.current?.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "center" }); }, [path]);
   // Recepcja ma otwarty panel cały dzień: nowe rezerwacje ze strony pojawiają się same, bez odświeżania.
   const live = path === "/panel" || path === "/panel/kalendarz";
   useEffect(() => {
@@ -111,7 +114,7 @@ export function Shell({ nav, business, person, role, today, cases, collapsed, ca
           {canBook && <button className="btn small pn-add" data-open="nowa" onClick={() => openNew()}><Icon name="plus" size={18} /><span><span className="pn-long">Dodaj rezerwację</span><span className="pn-short">Dodaj</span></span></button>}
         </header>
         {item && item.tabs.length > 1 && (
-          <nav className="pn-tabs" aria-label={item.label}>{item.tabs.map((t) => <Link key={t.href} href={t.href} className={isOn(path, t.href) ? "on" : ""} aria-current={isOn(path, t.href) ? "page" : undefined}>{t.label}</Link>)}</nav>
+          <nav ref={tabs} className="pn-tabs" aria-label={item.label}>{item.tabs.map((t) => <Link key={t.href} href={t.href} className={isOn(path, t.href) ? "on" : ""} aria-current={isOn(path, t.href) ? "page" : undefined}>{t.label}</Link>)}</nav>
         )}
         <main className={`pn-main${path === "/panel/kalendarz" ? " fill" : ""}`} id="tresc" tabIndex={-1}>{children}</main>
       </div>

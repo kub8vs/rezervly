@@ -98,6 +98,9 @@ export function BookingDetails({ id, action, setup, onDirty }: { id: string; act
   const vt = visitTag(me, now), pt = scope.length > 1 && owed > 0 ? { text: `Do zapłaty ${zl(owed)}`, tone: "warn" as const } : payTag(me);
   const started = Date.parse(d.start) <= now;
   const near = Date.parse(d.start) - now < 12 * 3600e3; // przyjście odhacza się w dniu wizyty (albo po niej)
+  const waiting = scope.filter((x) => x.status === "PENDING" && !x.paid && x.price + x.priceAdjust > 0);
+  // zwykle „na miejscu”; przy rezerwacji czekającej na wpłatę online recepcja może przyjąć pieniądze zamiast bramki
+  const toPay = unpaid.length ? unpaid : waiting, paySum = toPay.reduce((s, x) => s + x.price + x.priceAdjust, 0);
   const several = scope.length > 1;
   const onlinePaid = scope.filter((x) => x.paidOnline && LIVE.includes(x.status));
   const onsitePaid = scope.filter((x) => x.onsite && x.paid && LIVE.includes(x.status) && x.price > 0);
@@ -141,7 +144,7 @@ export function BookingDetails({ id, action, setup, onDirty }: { id: string; act
   const how = METHODS.find((m) => m[0] === method);
   const newPrice = grosze(price.value);
   const confirm: Partial<Record<Step, { label: string; ok: boolean; danger?: boolean; on: () => void }>> = {
-    pay: { label: how ? `Zapisz wpłatę ${zl(owed)}` : "Wybierz sposób zapłaty", ok: !!how, on: () => run(unpaid.map((x) => ({ id: x.id, data: { action: "pay", method } })), `Zapisano wpłatę ${zl(owed)} ${how?.[2]}.`) },
+    pay: { label: how ? `Zapisz wpłatę ${zl(paySum)}` : "Wybierz sposób zapłaty", ok: !!how, on: () => run(toPay.map((x) => ({ id: x.id, data: { action: "pay", method } })), `Zapisano wpłatę ${zl(paySum)} ${how?.[2]}.`) },
     unpay: { label: "Tak, cofnij wpłatę", ok: true, danger: true, on: () => run([{ id: d.id, data: { action: "unpay" } }], "Wpłata cofnięta.") },
     price: { label: "Zapisz nową cenę", ok: newPrice >= 0 && price.why.trim().length >= 2, on: () => run([{ id: d.id, data: { action: "price", price: newPrice, note: price.why } }], "Cena zmieniona.") },
     move: { label: "Przenieś i powiadom klienta", ok: /^\d{2}:\d{2}$/.test(move.time) && !!move.day && (move.day !== d.day || move.time !== d.time || move.resourceId !== d.resourceId), on: () => run([{ id: d.id, data: { action: "move", start: at(move.day, move.time, d.tz).toISOString(), resourceId: isGroup ? null : move.resourceId } }], "Termin zmieniony. Klient dostanie wiadomość.") },
@@ -193,6 +196,7 @@ export function BookingDetails({ id, action, setup, onDirty }: { id: string; act
             {(d.invoice.number || d.invoice.buyer || d.invoice.error) && <p className="sp-line">Faktura: {d.invoice.number ? <>{d.invoice.number}{d.invoice.pdf && <> · <a href={d.invoice.pdf} target="_blank" rel="noreferrer">PDF</a></>}</> : `do wystawienia dla ${d.invoice.buyer?.company ?? "firmy"}`}{d.invoice.error && <span className="err"> {d.invoice.error}</span>}</p>}
             <div className="sp-acts">
               {owed > 0 && main?.label.startsWith("Potwierdź") && <button onClick={() => go("pay")}>Przyjmij zapłatę</button>}
+              {waiting.length > 0 && <button onClick={() => go("pay")}>Płaci na miejscu</button>}
               {alive.every((x) => LIVE.includes(x.status)) && !gone(me.status) && <button onClick={() => go("move")}>Zmień termin</button>}
               {!gone(me.status) && scope.length === 1 && <button onClick={() => go("price")}>Zmień cenę</button>}
               {scope.length === 1 && me.onsite && me.paid && !gone(me.status) && <button onClick={() => go("unpay")}>Cofnij wpłatę</button>}
@@ -205,9 +209,9 @@ export function BookingDetails({ id, action, setup, onDirty }: { id: string; act
           </>
         ) : (
           <div className="sp-step" ref={stepBox} tabIndex={-1}>
-            {step === "pay" && <><h3>Ile i jak płaci klient?</h3><p className="sp-big">{zl(owed)}</p>
+            {step === "pay" && <><h3>Ile i jak płaci klient?</h3><p className="sp-big">{zl(paySum)}</p>
               <div className="sp-pick" role="group" aria-label="Sposób zapłaty">{METHODS.map(([k, l]) => <button key={k} aria-pressed={method === k} onClick={() => setMethod(k)}>{l}</button>)}</div>
-              <p className="sp-effect">{how ? `Zapiszemy wpłatę ${zl(owed)} ${how[2]}${several ? ` za stanowiska: ${unpaid.map((x) => x.resource).join(", ")}` : ""}. Kwota wejdzie do finansów z dzisiejszą datą.` : "System tylko zapisuje wpłatę. Pieniądze przyjmujesz w kasie albo na terminalu."}</p></>}
+              <p className="sp-effect">{how ? `Zapiszemy wpłatę ${zl(paySum)} ${how[2]}${several ? ` za stanowiska: ${toPay.map((x) => x.resource).join(", ")}` : ""}. Kwota wejdzie do finansów z dzisiejszą datą.${unpaid.length ? "" : " Rezerwacja będzie potwierdzona, klient nie musi już płacić online."}` : "System tylko zapisuje wpłatę. Pieniądze przyjmujesz w kasie albo na terminalu."}</p></>}
             {step === "unpay" && <><h3>Cofnąć wpłatę?</h3><p className="sp-effect">Wpłata {zl(me.price + me.priceAdjust)} zniknie z finansów, a rezerwacja znowu będzie do zapłaty. System nie oddaje pieniędzy: jeśli klient już zapłacił, oddaj mu je w kasie.</p></>}
             {step === "price" && <><h3>Nowa cena: {d.resource}</h3>
               <label className="field"><span>Cena (zł)</span><input className="input" inputMode="decimal" value={price.value} onChange={(e) => setPrice({ ...price, value: e.target.value })} /></label>

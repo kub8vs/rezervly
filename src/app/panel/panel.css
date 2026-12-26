@@ -250,10 +250,10 @@ button.dc-cell:hover, button.dc-cell:focus-visible, .dc-cell.is-on { background:
   .dc-bar { justify-content: space-between; } .dc-filter span { display: none; } .dc-print { display: none; }
   .dc[data-view="auto"] .dc-grid { display: none; } .dc[data-view="auto"] .dc-list { display: block; overflow: visible; }
   .dc[data-view="auto"] .is-grid { background: none; color: var(--navy); box-shadow: none; } .dc[data-view="auto"] .is-list { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(16,24,32,.16); }
-  .pn-main.fill { overflow: visible; } .pn-main.fill:has([data-view="siatka"]) { height: calc(100dvh - var(--demo) - 118px); overflow: hidden; } .dc-list { padding: 0 16px 40px; }
+  .pn-main.fill { overflow: visible; } .pn-main.fill:has([data-view="siatka"]) { flex: none; height: calc(100dvh - var(--demo) - 122px); overflow: hidden; } .dc-list { padding: 0 16px 40px; }
   .dc-grid { grid-template-columns: 52px repeat(var(--cols), minmax(132px, 1fr)); }
   .sp { width: auto; inset: var(--demo) 0 auto 0; height: calc(var(--vvh, 100dvh) - var(--demo)); border: 0; box-shadow: none; } .sp-in { padding: 18px 16px 28px; } .sp-foot, .sp-ask { padding-left: 16px; padding-right: 16px; } .sp-foot .btn { padding: 0 12px; }
-  .pn table.t { display: block; overflow-x: auto; } .pn .kpi b { font-size: 20px; }
+  .pn table.t { display: block; overflow-x: auto; } .pn .kpi b { font-size: 20px; } .pn-dates { flex-wrap: wrap; } .pn-dates .input { flex: 1 1 130px; min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .pn *, .pn-menu { animation: none !important; transition: none !important; } }
 @media print {

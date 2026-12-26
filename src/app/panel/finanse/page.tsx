@@ -67,7 +67,7 @@ export default async function Page(
       </p>
       <div className="chips no-print" style={{ margin: "16px 0" }}>
         {PERIODS.map(([k, l]) => <Link key={k} className={`chip ${!searchParams.od && p === k ? "on" : ""}`} href={`/panel/finanse?okres=${k}`}>{l}</Link>)}
-        <form style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+        <form className="pn-dates" style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
           <input className="input" type="date" name="od" defaultValue={r.from} style={{ width: 150 }} />–<input className="input" type="date" name="do" defaultValue={r.to} style={{ width: 150 }} />
           <button className="btn ghost small">Pokaż</button>
         </form>
