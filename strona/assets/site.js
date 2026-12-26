@@ -124,7 +124,9 @@ function applyMode(s){
   }else if(m==='WAITLIST'){txt=`<b>Founding Partners</b> · Nabór zamknięty`;link='Zapisz się na listę oczekujących';href='/#zglos'}
   bar.hidden=!txt;$('#fpbarTxt').innerHTML=txt;const a=$('#fpbarLink');a.textContent=link;a.href=href}
  // główne CTA
- const label=m==='WAITLIST'?'Zapisz się na listę':m==='PUBLIC_LAUNCH'?'Zamów wdrożenie':m?'Zgłoś firmę':'Napisz do nas';
+ // „Zamów wdrożenie” tylko gdy serwer otworzył sprzedaż (salesOpen); bez tego zapytanie, nie zamówienie
+ const sales=m==='PUBLIC_LAUNCH'&&s.salesOpen===true;
+ const label=m==='WAITLIST'?'Zapisz się na listę':m==='PUBLIC_LAUNCH'?(sales?'Zamów wdrożenie':'Zapytaj o wdrożenie'):m?'Zgłoś firmę':'Napisz do nas';
  $$('[data-cta=primary]').forEach(a=>a.textContent=label);
  // miejsca
  const box=$('#seats');
@@ -273,7 +275,7 @@ const Form=(()=>{
  }
  function setKind(k,focus){kind=k;if(k==='FOUNDING')step=Math.min(step,3);save();render();
   $('#zgKick').textContent=k==='WAITLIST'?'Lista oczekujących':k==='CONTACT'?'Kontakt':'Zgłoszenie';
-  $('#zg-h').textContent=k==='WAITLIST'?'Zapisz się na listę oczekujących':k==='CONTACT'?'Napisz do nas':mode==='PUBLIC_LAUNCH'?'Zamów wdrożenie':'Zgłoś firmę';
+  $('#zg-h').textContent=k==='WAITLIST'?'Zapisz się na listę oczekujących':k==='CONTACT'?'Napisz do nas':mode==='PUBLIC_LAUNCH'?(STATE.salesOpen===true?'Zamów wdrożenie':'Zapytaj o wdrożenie'):'Zgłoś firmę';
   $('#zgLead').textContent=k==='WAITLIST'?'Wystarczy imię i e-mail. Nie wysyłamy nic poza informacją o nowych miejscach.':k==='CONTACT'?'Masz pytanie o system albo program? Napisz, odpowiemy mailem.':'Trzy krótkie kroki, około dwóch minut. Nie potrzebujesz konta ani danych płatniczych.';
   if(focus)$('#lead input')?.focus()}
  function init(m,s){
@@ -304,7 +306,7 @@ const Form=(()=>{
  const draw=()=>{if(!room)return;const vis=all$();const mid=innerHeight*.5;let cur=0;
   vis.forEach((s,i)=>{const r=s.getBoundingClientRect();if(r.top<=mid)cur=i});
   room.querySelector('.nums').innerHTML=vis.map((_,i)=>i===cur?`<b>${i}</b>`:`<span>${i}</span>`).join('');
-  room.querySelector('.lab').innerHTML=`Sekcja <b>${vis[cur]?vis[cur].dataset.room:''}</b>`;room.classList.toggle('on',scrollY>innerHeight*.4)};
+  room.querySelector('.lab').innerHTML=`Sekcja <b>${vis[cur]?vis[cur].dataset.room:''}</b>`;room.classList.toggle('on',scrollY>innerHeight*.4&&!(vis[cur]&&vis[cur].querySelector('#formRoot')))};
  // manifest: słowa ciemnieją w trakcie przewijania (bez ruchu, gdy użytkownik go ograniczył)
  const man=document.querySelector('[data-reveal]');let words=[];
  if(man&&!matchMedia('(prefers-reduced-motion:reduce)').matches){

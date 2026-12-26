@@ -167,7 +167,7 @@
  [
   "OK",
   "Telefon: menu otwiera się, Escape zamyka, link przewija do sekcji",
-  "{\"vis\":true,\"hid\":true,\"y\":95.84375}"
+  "{\"vis\":true,\"hid\":true,\"y\":95.953125}"
  ],
  [
   "OK",
@@ -232,12 +232,17 @@
  [
   "OK",
   "WAITLIST: zapis ze zgodą, kind=WAITLIST",
-  "[{\"kind\":\"WAITLIST\",\"name\":\"Ala\",\"email\":\"ala@przyklad.pl\",\"idempotencyKey\":\"50caeafb-1115-40a5-beb8-5edeb8fa8c73\",\"utm\":{},\"source\":\"strona-glowna\",\"www\":\"\",\"company\":null,\"waitlistConsent\":true,\"noWebsite\":true}]"
+  "[{\"kind\":\"WAITLIST\",\"name\":\"Ala\",\"email\":\"ala@przyklad.pl\",\"idempotencyKey\":\"675e59f4-58bc-455b-944f-51f39fc2edce\",\"utm\":{},\"source\":\"strona-glowna\",\"www\":\"\",\"company\":null,\"waitlistConsent\":true,\"noWebsite\":true}]"
  ],
  [
   "OK",
   "PUBLIC_LAUNCH: istniejący konfigurator wraca (4 wersje, kwoty bez zmian)",
   "{\"offer\":true,\"tiers\":4,\"fp\":true,\"txt\":\"Start\\n\\nRezerwacje i panel na Twojej stronie\\n\\n590 zł netto / mies.\\nRezerwacje online na Twojej stronie\\nKilka stanowisk w jednej rezerwacji\\nPanel recepcji i kalendarz\\nPłatności online na Twoim koncie TpayWymaga konta\\nMaile i SMS-y do gościWymaga konta\\nHosting i utrzymanie\\nPlus\\n\\nStart + aplikacja z Twoim logo\\n\\n790 zł netto / mies.\\nWszystko ze Start\\nAplikacja na telefon z Twoim logoW przygotowaniu\\nPowiadomienia o rezerwacjach na telefonW przygotowaniu\\nOsobne konta: właściciel, recepcja, księgowość, pracownik\\nPro\\n\\nPlus + asystent AI\\n\\n990 zł netto / mies.\\nWszystko z Plus\\nCzat na stronie, który odpowiada i rezerwujeW przygotowaniu\\nAsystent w panelu, polecenia tekstemW przygotowaniu\\nKażda zmiana z „Potwierdź” i historiąW przygotowaniu\\nNa wymiar\\n\\nFunkcje dopisane pod Twoją firmę\\n\\nWycena indywidualna\\nWszystko, co działa w Start\\nFunkcje dopisane pod Twój sposób pracy\\nWycena indywidualna w planie wdrożenia\"}"
+ ],
+ [
+  "OK",
+  "PUBLIC_LAUNCH bez otwartej sprzedaży: nigdzie „Zamów wdrożenie”",
+  "[\"Zapytaj o wdrożenie\",\"Zapytaj o wdrożenie\",\"Zapytaj o wdrożenie\"]"
  ],
  [
   "OK",
@@ -252,7 +257,7 @@
  [
   "OK",
   "Stary link #kontakt prowadzi do #zglos",
-  "{\"h\":\"#zglos\",\"top\":93.859375}"
+  "{\"h\":\"#zglos\",\"top\":85.859375}"
  ],
  [
   "OK",
@@ -327,7 +332,7 @@
  [
   "OK",
   "Treść zgłoszenia zgodna z /api/leads",
-  "{\"kind\":\"FOUNDING\",\"name\":\"Jan\",\"email\":\"jan@przyklad.pl\",\"idempotencyKey\":\"7b540fdd-3914-4d17-a39c-bc2388aa57b6\",\"utm\":{},\"source\":\"strona-glowna\",\"www\":\"\",\"company\":\"Tor Testowy\",\"phone\":null,\"website\":null,\"noWebsite\":true,\"industry\":\"Gokarty\",\"intake\":\"Telefonicznie\",\"scale\":null,\"problem\":\"Telefony w czasie obsługi gości\",\"desiredDate\":\"W lutym 2027\",\"interviews\":true}"
+  "{\"kind\":\"FOUNDING\",\"name\":\"Jan\",\"email\":\"jan@przyklad.pl\",\"idempotencyKey\":\"35032149-d15b-4b30-9f80-2a8c10d55c60\",\"utm\":{},\"source\":\"strona-glowna\",\"www\":\"\",\"company\":\"Tor Testowy\",\"phone\":null,\"website\":null,\"noWebsite\":true,\"industry\":\"Gokarty\",\"intake\":\"Telefonicznie\",\"scale\":null,\"problem\":\"Telefony w czasie obsługi gości\",\"desiredDate\":\"W lutym 2027\",\"interviews\":true}"
  ],
  [
   "OK",
@@ -337,7 +342,7 @@
  [
   "OK",
   "Warstwa danych bez danych osobowych",
-  "[{\"event\":\"form_submit\",\"ts\":1798323656119}]"
+  "[{\"event\":\"form_submit\",\"ts\":1798324751039}]"
  ],
  [
   "OK",
@@ -347,7 +352,7 @@
  [
   "OK",
   "Kontakt ogólny niezależnie od naboru (kind=CONTACT, treść w note)",
-  "{\"kind\":\"CONTACT\",\"name\":\"Ola\",\"email\":\"ola@przyklad.pl\",\"idempotencyKey\":\"34a2984e-736e-4792-ba72-288c896ee066\",\"utm\":{},\"source\":\"strona-glowna\",\"www\":\"\",\"note\":\"Pytanie o system\",\"noWebsite\":true}"
+  "{\"kind\":\"CONTACT\",\"name\":\"Ola\",\"email\":\"ola@przyklad.pl\",\"idempotencyKey\":\"b73dc76c-7cbd-42d8-9810-594a8574d07f\",\"utm\":{},\"source\":\"strona-glowna\",\"www\":\"\",\"note\":\"Pytanie o system\",\"noWebsite\":true}"
  ],
  [
   "OK",

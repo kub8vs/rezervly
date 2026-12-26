@@ -114,7 +114,7 @@ em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.0
  .hero .labels span:nth-child(2){text-align:right}.hero .labels span:nth-child(3){display:none}
  .hero .txt{padding:28px 0 8px;max-width:680px}
  .hero .shot{display:none}
- .hero .mshot{display:block;margin:18px calc(-1 * var(--gut)) 0}
+ .hero .mshot{display:block;width:auto;margin:18px calc(-1 * var(--gut)) 0}
  .hero .mshot img{width:100%;aspect-ratio:1160/960;object-fit:cover}
  .hero .note{position:static;margin:0 calc(-1 * var(--gut));padding:14px var(--gut) 18px;background:#121c26}
 }

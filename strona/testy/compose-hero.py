@@ -26,10 +26,24 @@ for seed,shot in [((690,1600),lap),((930,2356),ph)]:
     # fill holes (anti-aliased text-free placeholder): close the mask
     M=Image.fromarray((m*255).astype('uint8')).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
     S=Image.open(shot).convert('RGB');sw,sh=S.size
+    if shot==ph:
+        # telefon: pasek pod wycięciem, żeby nagłówek nie chował się pod nim (dół przycięty o tyle samo)
+        pad=round(sh*0.065);top=S.getpixel((sw//2,2));T=Image.new('RGB',(sw,sh),top);T.paste(S.crop((0,0,sw,sh-pad)),(0,pad));S=T
     # expand quad by 2px outward so edges sit under the bezel
     cx=sum(p[0] for p in q)/4;cy=sum(p[1] for p in q)/4
     q2=[(x+(2 if x>cx else -2),y+(2 if y>cy else -2)) for x,y in q]
     warped=S.transform((W,H),Image.PERSPECTIVE,coeffs(q2,[(0,0),(sw,0),(sw,sh),(0,sh)]),Image.BICUBIC)
+    if shot==ph:
+        # telefon: gładka maska z zaokrąglonego prostokąta w układzie ekranu, przekształcona tą samą perspektywą,
+        # minus wycięcie (ciemne piksele zdjęcia w górnej części ekranu)
+        R=Image.new('L',(sw,sh),0);ImageDraw.Draw(R).rounded_rectangle((3,3,sw-4,sh-4),radius=round(sw*0.085),fill=255)
+        Rw=R.transform((W,H),Image.PERSPECTIVE,coeffs(q2,[(0,0),(sw,0),(sw,sh),(0,sh)]),Image.BICUBIC)
+        ys=[y for _,y in q];top=min(ys);hh=max(ys)-top
+        lum=np.asarray(B.convert('L')).astype(int);notch=np.zeros((H,W),bool)
+        y0,y1=int(top),int(top+hh*0.09);notch[y0:y1]=(lum[y0:y1]<58)
+        notch&=~m  # tylko to, czego wypełnienie nie objęło
+        N=Image.fromarray((notch*255).astype('uint8')).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.6))
+        M=Image.fromarray(np.clip(np.asarray(Rw).astype(int)-np.asarray(N).astype(int),0,255).astype('uint8'))
     if shot==lap:
         # laptop: maska z czworokąta ekranu (odbicie na szarym polu psuło maskę z wypełnienia)
         pm=Image.new('L',(W,H),0);ImageDraw.Draw(pm).polygon([(x+(1 if x<cx else -1),y+(1 if y<cy else -1)) for x,y in q],fill=255)

@@ -99,6 +99,9 @@ for(const [w,h] of [[360,780],[390,844],[430,932],[768,1024],[1024,768],[1366,76
  const p=await open('/');await p.waitForTimeout(400);const r=await p.evaluate(()=>({offer:!document.getElementById('oferta').hidden,tiers:document.querySelectorAll('#tiers .tier').length,fp:document.getElementById('founding-partners').hidden,txt:document.getElementById('tiers').innerText}));
  ok('PUBLIC_LAUNCH: istniejący konfigurator wraca (4 wersje, kwoty bez zmian)',r.offer&&r.tiers===4&&/590/.test(r.txt)&&/790/.test(r.txt)&&/990/.test(r.txt)&&r.fp,r);
  await shot(p,'tryb-public-1366',true);await p.context().close()}
+{API={mode:'PUBLIC_LAUNCH',seats:{total:5,taken:5,held:0,free:0},terms:null,formOpen:true,waitlistOpen:false,contactOpen:true,salesOpen:false};
+ const p=await open('/');await p.waitForTimeout(400);const r=await p.evaluate(()=>[...document.querySelectorAll('[data-cta=primary]')].map(a=>a.textContent).concat(document.getElementById('zg-h').textContent));
+ ok('PUBLIC_LAUNCH bez otwartej sprzedaży: nigdzie „Zamów wdrożenie”',r.length>2&&!r.some(t=>/Zamów/.test(t)),r);await p.context().close()}
 {API='down';const p=await open('/');const r=await p.evaluate(()=>({bar:document.getElementById('fpbar').hidden,fp:document.getElementById('founding-partners').hidden,offer:document.getElementById('oferta').hidden,form:document.getElementById('lead')?.innerText||'',demo:!document.getElementById('demo').hidden}));
  ok('Brak API: demo i kontakt zostają, nabór i ceny ukryte',r.bar&&r.fp&&r.offer&&/Wiadomość/.test(r.form)&&r.demo,r);
  await shot(p,'tryb-brak-api-1366',true);await p.context().close()}
