@@ -38,7 +38,7 @@ export default async function Page(props: { searchParams: Promise<{ dzien?: stri
         resources={[...resources, ...extra].map((r) => ({ id: r.id, name: r.name, service: day === t ? (inService(r) ? r.serviceNote : null) : inService(r, open) ? r.serviceNote : null }))}
         visits={list.map(toVisit)}
         offs={[
-          ...plan.breaks.map((x, i) => ({ id: `p${i}`, resourceId: null, resource: null, start: iso(at(day, x.from, tz)), end: iso(at(day, x.to, tz)), label: `Przerwa${x.note ? `: ${x.note}` : ""}` })),
+          ...plan.breaks.map((x, i) => ({ id: `p${i}`, resourceId: null, resource: null, start: iso(at(day, x.from, tz)), end: iso(at(day, x.to, tz)), label: x.note ? (/^przerwa/i.test(x.note) ? x.note : `Przerwa: ${x.note}`) : "Przerwa" })),
           ...blocks.map((x) => ({ id: x.id, resourceId: x.resourceId, resource: x.resource?.name ?? null, start: iso(Math.max(+x.start, from)), end: iso(Math.min(+x.end, to)), label: `Blokada${x.note ? `: ${x.note}` : ""}` })),
         ]}
       />

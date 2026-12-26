@@ -53,18 +53,20 @@ function Grid({ day, isToday, tz, from, to, openFrom, openTo, closed, now, step,
   const y = (iso: string | number) => Math.max(0, Math.min(total, ((typeof iso === "number" ? iso : Date.parse(iso)) - a) / MIN)) * px;
   const rows = useMemo(() => Array.from({ length: Math.ceil(total / 30) }, (_, i) => { const t = a + i * 30 * MIN; return { t, label: fmtTime(new Date(t), tz) }; }), [a, total, tz]);
   const [cur, setCur] = useState({ c: 0, r: 0 });
+  const [shown, setShown] = useState(false); // na telefonie siatka jest ukryta, dopóki ktoś jej nie wybierze
+  useEffect(() => { const el = box.current; if (!el) return; const o = new ResizeObserver(() => setShown(el.clientHeight > 0)); o.observe(el); return () => o.disconnect(); }, []);
   const head = 44;
 
   // Na starcie widać bieżącą godzinę; przy innym dniu pierwszą rezerwację. Późniejsze odświeżenia nie ruszają przewinięcia.
   useEffect(() => {
     const el = box.current;
-    if (!el) return;
+    if (!el || !shown) return;
     const sel = u.id && visits.find((x) => x.id === u.id);
     const goal = sel ? Date.parse(sel.start) : isToday ? Date.now() : visits.length ? Date.parse(visits[0].start) : a;
     el.scrollTop = Math.max(0, y(goal) - (sel || isToday ? 150 : 20));
     if (sel) { const col = el.querySelector<HTMLElement>(`[data-col="${sel.resourceId}"]`); if (col) el.scrollLeft = Math.max(0, col.offsetLeft - 80); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [day]);
+  }, [day, shown]);
 
   function add(e: React.MouseEvent<HTMLButtonElement>, res: string, t: number) {
     // mysz: godzina z dokładnością do kroku siatki firmy; klawiatura: początek pola
@@ -94,7 +96,7 @@ function Grid({ day, isToday, tz, from, to, openFrom, openTo, closed, now, step,
           })}
           {isToday && now > a && now < z && <div className="dc-now" style={{ top: y(now) }} />}
           {r.service && <div className="dc-off all" style={{ top: 0, height: total * px }}><span>W serwisie: {r.service}</span></div>}
-          {offs.filter((x) => !x.resourceId || x.resourceId === r.id).map((x) => <div key={x.id} className="dc-off" style={{ top: y(x.start), height: Math.max(20, y(x.end) - y(x.start)) }}><span>{x.label}</span></div>)}
+          {offs.filter((x) => !x.resourceId || x.resourceId === r.id).map((x) => <div key={x.id} className="dc-off" title={x.label} style={{ top: y(x.start), height: Math.max(20, y(x.end) - y(x.start)) }}><span>{x.label}</span></div>)}
           {visits.filter((x) => x.resourceId === r.id && x.status !== "CANCELLED").map((x) => {
             const top = y(x.start), h = Math.max(20, y(x.end) - top - 1), rest = y(x.blockEnd) - top - h - 1;
             const v = visitTag(x, now), m = payTag(x), owe = due(x);
