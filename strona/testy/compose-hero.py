@@ -1,7 +1,7 @@
 # python3 -I strona/testy/compose-hero.py base.png laptop.png phone.png outdir
 import sys,json
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageDraw
 from collections import deque
 base,lap,ph,out=sys.argv[1:5]
 B=Image.open(base).convert('RGB');im=np.asarray(B).astype(int);H,W,_=im.shape
@@ -30,6 +30,10 @@ for seed,shot in [((690,1600),lap),((930,2356),ph)]:
     cx=sum(p[0] for p in q)/4;cy=sum(p[1] for p in q)/4
     q2=[(x+(2 if x>cx else -2),y+(2 if y>cy else -2)) for x,y in q]
     warped=S.transform((W,H),Image.PERSPECTIVE,coeffs(q2,[(0,0),(sw,0),(sw,sh),(0,sh)]),Image.BICUBIC)
+    if shot==lap:
+        # laptop: maska z czworokąta ekranu (odbicie na szarym polu psuło maskę z wypełnienia)
+        pm=Image.new('L',(W,H),0);ImageDraw.Draw(pm).polygon([(x+(1 if x<cx else -1),y+(1 if y<cy else -1)) for x,y in q],fill=255)
+        M=pm.filter(ImageFilter.GaussianBlur(0.7))
     # subtle glass: keep 6% of a diagonal sheen
     sheen=np.linspace(1.0,0.0,W)[None,:]*np.linspace(1.0,0.4,H)[:,None]
     wa=np.asarray(warped).astype(float);wa=wa*0.97+255*0.035*sheen[...,None]

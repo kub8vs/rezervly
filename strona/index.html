@@ -6,6 +6,7 @@
 <title>Rezervly · rezerwacje online na Twojej stronie</title>
 <meta name="description" content="Goście wybierają wolne stanowiska i godzinę na Twojej stronie. Recepcja widzi cały grafik w jednym panelu. Rezervly by The Domain.">
 <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/hero-w-2200.webp" imagesrcset="assets/hero-w-1600.webp 1600w, assets/hero-w-2200.webp 2200w, assets/hero-w-3000.webp 3000w" imagesizes="(min-width:1400px) 150vw, 130vw" media="(min-width:1181px)">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -30,20 +31,20 @@
 </header>
 
 <main id="main">
-<section class="hero on-dark" id="hero" aria-labelledby="h1">
+<section class="hero on-dark" id="hero" aria-labelledby="h1" data-room="Start">
   <picture class="shot">
    <source type="image/webp" srcset="assets/hero-w-1600.webp 1600w, assets/hero-w-2200.webp 2200w, assets/hero-w-3000.webp 3000w" sizes="(min-width:1400px) 150vw, 130vw">
    <img src="assets/hero-w-2200.jpg" srcset="assets/hero-w-1600.jpg 1600w, assets/hero-w-2200.jpg 2200w, assets/hero-w-3000.jpg 3000w" sizes="(min-width:1400px) 150vw, 130vw" width="3000" height="1092" alt="Laptop z kalendarzem recepcji Rezervly i telefon z wyborem godziny jazdy w przykładowej firmie gokart4you" fetchpriority="high">
   </picture>
  <div class="wrap">
+  <div class="labels" aria-hidden="true"><span>Rezervly by The Domain</span><span>Rezerwacje · Kalendarz · Recepcja</span><span>Dla obiektów z rezerwacją na godzinę</span></div>
   <div class="txt">
-   <h1 id="h1">Rezerwacje online na Twojej stronie</h1>
+   <h1 id="h1">Rezerwacje online <em>na Twojej stronie</em></h1>
    <p class="lead">Goście wybierają wolne stanowiska i godzinę. Recepcja widzi cały grafik w jednym panelu. My podłączamy system do Twojej strony.</p>
    <div class="cta">
     <a class="btn" href="#demo">Wypróbuj demo</a>
     <a class="btn alt" href="#zglos" data-cta="primary">Zgłoś firmę</a>
    </div>
-   <p class="note">Na ekranach: rezerwacja dwóch gokartów w przykładowej firmie gokart4you.</p>
   </div>
 
   <picture class="mshot">
@@ -52,28 +53,43 @@
    <source type="image/webp" srcset="assets/hero-m-600.webp 600w, assets/hero-m-900.webp 900w" sizes="100vw">
    <img src="assets/hero-m-900.jpg" srcset="assets/hero-m-600.jpg 600w, assets/hero-m-900.jpg 900w" sizes="100vw" width="900" height="745" alt="Telefon z wyborem godziny jazdy i kalendarz recepcji Rezervly na laptopie" loading="lazy">
   </picture>
+  <p class="note">Na ekranach: rezerwacja dwóch gokartów w przykładowej firmie gokart4you.</p>
  </div>
 </section>
 
-<section class="sec ice" id="demo" aria-labelledby="demo-h">
+<section class="sec" id="dlaczego" aria-labelledby="man-h" data-room="Dlaczego">
  <div class="wrap">
+  <div class="shead"><span>Nº 1</span><span>Dlaczego Rezervly</span><span>Jeden grafik</span></div>
+  <h2 id="man-h" class="sr">Dlaczego Rezervly</h2>
+  <p class="manifest" data-reveal>Telefon, Messenger, zeszyt i arkusz to cztery wersje tego samego grafiku. Rezervly składa je w jeden. Gość rezerwuje na Twojej stronie, a recepcja widzi wszystko <em>w jednym kalendarzu.</em></p>
+  <div class="cols3">
+   <div><span class="mono">Na Twojej stronie</span><h3>Gość zostaje u Ciebie</h3><p>Rezerwacja działa na Twojej domenie, w kolorach Twojej marki. Obok nie ma ofert konkurencji.</p></div>
+   <div><span class="mono">Jeden kalendarz</span><h3>Recepcja widzi wszystko</h3><p>Stanowiska, godziny, przerwy techniczne i wpłaty w jednym widoku. Podwójnej rezerwacji system nie przyjmie.</p></div>
+   <div><span class="mono">Wdrażamy za Ciebie</span><h3>Nie konfigurujesz sam</h3><p>Ustawiamy system pod zasady Twojego obiektu, podłączamy go do strony i szkolimy zespół.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec ice" id="demo" aria-labelledby="demo-h" data-room="Demo">
+ <div class="wrap">
+  <div class="shead"><span>Nº 2</span><span>Demo</span><span>Dwie strony systemu</span></div>
   <div class="intro">
-   <div><div class="kick">Demo</div><h2 id="demo-h">Wypróbuj Rezervly z obu stron</h2></div>
+   <h2 id="demo-h">Wypróbuj Rezervly <em>z obu stron</em></h2>
    <p>Zarezerwuj dwa gokarty jak gość. Potem sprawdź, co widzi recepcja. Do panelu możesz też wejść od razu, bez rezerwacji.</p>
   </div>
   <div class="sides">
    <div class="side">
-    <span class="who">Strona firmy · gość</span>
+    <span class="tag">Strona firmy · gość</span>
+    <div class="scr"><img src="assets/demo-gosc.jpg" width="1200" height="750" alt="Ekran wyboru godziny w przykładowej firmie gokart4you" loading="lazy"></div>
     <h3>Zarezerwuj jak gość</h3>
     <p>Wybierasz czas jazdy, kilka gokartów i wspólną godzinę. Płatność w demo jest symulowana.</p>
-    <div class="scr"><img src="assets/demo-gosc.jpg" width="1200" height="750" alt="Ekran wyboru godziny w przykładowej firmie gokart4you" loading="lazy"></div>
     <a class="btn" data-demo="guest" href="https://gokart4you.vercel.app/demo/gosc">Zarezerwuj jako gość</a>
    </div>
    <div class="side">
-    <span class="who">Panel firmy · właściciel</span>
+    <span class="tag">Panel firmy · właściciel</span>
+    <div class="scr"><img src="assets/demo-panel.jpg" width="1200" height="750" alt="Kalendarz recepcji Rezervly z rezerwacją grupy na dwa gokarty" loading="lazy"></div>
     <h3>Otwórz panel właściciela</h3>
     <p>Widok Dzisiaj, kalendarz stanowisk, bony i rozliczenia przykładowej firmy. Bez logowania i bez hasła.</p>
-    <div class="scr"><img src="assets/demo-panel.jpg" width="1200" height="750" alt="Kalendarz recepcji Rezervly z rezerwacją grupy na dwa gokarty" loading="lazy"></div>
     <a class="btn" data-demo="owner" href="https://gokart4you.vercel.app/demo/wlasciciel">Otwórz panel właściciela</a>
    </div>
   </div>
@@ -86,19 +102,20 @@
  </div>
 </section>
 
-<section class="sec" id="jak" aria-labelledby="jak-h">
+<section class="sec" id="jak" aria-labelledby="jak-h" data-room="Wdrożenie">
  <div class="wrap">
+  <div class="shead"><span>Nº 3</span><span>Jak wdrażamy</span><span>Trzy kroki</span></div>
   <div class="intro">
-   <div><div class="kick">Jak wdrażamy</div><h2 id="jak-h">Trzy kroki do pierwszej rezerwacji</h2></div>
+   <h2 id="jak-h">Trzy kroki <em>do pierwszej rezerwacji</em></h2>
    <p>System konfigurujemy za Ciebie. Ty sprawdzasz, czy wszystko działa tak, jak pracuje Twój obiekt.</p>
   </div>
   <ol class="steps">
-   <li><span class="n">01</span><h3>Ustalamy zasady</h3><p>Stanowiska, czasy, ceny, godziny otwarcia, przerwy i to, jak długo termin czeka na płatność.</p></li>
-   <li><span class="n">02</span><h3>Konfigurujemy i podłączamy</h3><p>Wprowadzamy ustawienia do panelu i dodajemy rezerwację do Twojej strony w jej kolorach.</p></li>
-   <li><span class="n">03</span><h3>Testujemy i szkolimy</h3><p>Razem robimy próbne rezerwacje, a recepcja uczy się obsługi na Twoich danych.</p></li>
+   <li><span class="mono">Krok I</span><h3>Ustalamy zasady</h3><p>Stanowiska, czasy, ceny, godziny otwarcia, przerwy i to, jak długo termin czeka na płatność.</p></li>
+   <li><span class="mono">Krok II</span><h3>Konfigurujemy i podłączamy</h3><p>Wprowadzamy ustawienia do panelu i dodajemy rezerwację do Twojej strony w jej kolorach.</p></li>
+   <li><span class="mono">Krok III</span><h3>Testujemy i szkolimy</h3><p>Razem robimy próbne rezerwacje, a recepcja uczy się obsługi na Twoich danych.</p></li>
   </ol>
   <div class="access">
-   <h3>Czego potrzebujemy od Ciebie</h3>
+   <span class="mono">Czego potrzebujemy od Ciebie</span>
    <div>
     <p>Dostępu do edycji Twojej strony, na przykład osobnego konta redaktora, albo kontaktu do osoby, która ją prowadzi. Nie prosimy o główne hasło do strony ani do domeny.</p>
     <p>Gość rezerwuje na Twojej domenie. Przechodzi tylko na chwilę do operatora płatności, żeby potwierdzić płatność, i wraca na Twoją stronę.</p>
@@ -107,10 +124,11 @@
  </div>
 </section>
 
-<section class="sec ice" id="funkcje" aria-labelledby="fun-h">
+<section class="sec dark on-dark" id="funkcje" aria-labelledby="fun-h" data-room="W praktyce">
  <div class="wrap">
+  <div class="shead"><span>Nº 4</span><span>W praktyce</span><span>Dzień pracy recepcji</span></div>
   <div class="intro">
-   <div><div class="kick">W praktyce</div><h2 id="fun-h">Cztery sytuacje z recepcji</h2></div>
+   <h2 id="fun-h">Cztery sytuacje <em>z recepcji</em></h2>
    <p>Tak system zachowuje się w dniu pracy. Opisujemy to, co działa dziś w Rezervly.</p>
   </div>
   <div id="cases"></div>
@@ -118,13 +136,15 @@
  </div>
 </section>
 
-<section class="sec dark on-dark" id="2real" aria-labelledby="real-h">
+<section class="sec ice" id="2real" aria-labelledby="real-h" data-room="2Real">
  <div class="wrap">
+  <div class="shead"><span>Nº 5</span><span>Realizacja The Domain</span><span>Osobne wdrożenie</span></div>
   <div class="intro">
-   <div><div class="kick">Realizacja The Domain</div><h2 id="real-h">2Real Simracing. Wdrożenie, z którego wyrósł Rezervly.</h2></div>
+   <h2 id="real-h">2Real Simracing. <em>Wdrożenie, z którego wyrósł Rezervly.</em></h2>
   </div>
-  <div class="real">
+  <div class="real on-dark">
    <div>
+    <span class="mono">Realizacja</span>
     <p class="q">Salon symulatorów jazdy potrzebował strony z rezerwacjami. W trakcie projektu powstał też panel do obsługi całego salonu.</p>
     <p>Studio The Domain zbudowało dla 2Real Simracing osobny system na zamówienie. Rezervly to nowy produkt, w który przenieśliśmy doświadczenia z tego wdrożenia. Salon nie korzysta z Rezervly.</p>
     <div class="links"><a class="btn alt" href="https://2realsimracing.com" rel="noopener">Zobacz realizację: 2realsimracing.com</a></div>
@@ -133,66 +153,79 @@
     <dt>Rodzaj</dt><dd>Strona z rezerwacjami i panel na zamówienie</dd>
     <dt>Wykonawca</dt><dd>The Domain</dd>
     <dt>W panelu salonu</dt><dd>Kalendarz stanowisk, recepcja, bony i kody rabatowe, rozliczenia, historia zmian</dd>
-    <dt>Czym to nie jest</dt><dd>To nie jest demo Rezervly. Demo do wypróbowania jest w sekcji powyżej.</dd>
+    <dt>Czym to nie jest</dt><dd>To nie jest demo Rezervly. Demo do wypróbowania jest w sekcji Nº 2.</dd>
    </dl>
   </div>
   <div id="wywiad" hidden></div>
  </div>
 </section>
 
-<section class="sec" id="founding-partners" aria-labelledby="fp-h" data-mode-show="FOUNDING_PARTNERS WAITLIST">
- <div class="wrap fp">
-  <div>
-   <div class="kick">Founding Partners</div>
-   <h2 id="fp-h" class="big">Pięć firm. Wspólny start.</h2>
-   <p>To płatny pilotaż wczesnej wersji Rezervly. Wdrażamy system osobiście, szkolimy zespół i zbieramy Twoje uwagi, żeby dopracować produkt razem z pierwszymi firmami.</p>
-   <p>Zgłoszenie jest bezpłatne i niezobowiązujące. Nie gwarantuje miejsca. Koszt i zakres przedstawiamy Ci przed akceptacją.</p>
-   <div id="fpTerms"></div>
-   <p><a class="link" href="/founding-partners">Wszystkie informacje o programie</a></p>
+<section class="sec" id="founding-partners" aria-labelledby="fp-h" data-mode-show="FOUNDING_PARTNERS WAITLIST" data-room="Founding Partners">
+ <div class="wrap">
+  <div class="shead"><span>Nº 6</span><span>Founding Partners</span><span>Pierwsze firmy</span></div>
+  <div class="fp">
+   <div>
+    <h2 id="fp-h" class="big">Pięć firm. <em>Wspólny start.</em></h2>
+    <p>To płatny pilotaż wczesnej wersji Rezervly. Wdrażamy system osobiście, szkolimy zespół i zbieramy Twoje uwagi, żeby dopracować produkt razem z pierwszymi firmami.</p>
+    <p>Zgłoszenie jest bezpłatne i niezobowiązujące. Nie gwarantuje miejsca. Koszt i zakres przedstawiamy Ci przed akceptacją.</p>
+    <div id="fpTerms"></div>
+    <p><a class="link" href="/founding-partners">Wszystkie informacje o programie</a></p>
+   </div>
+   <div class="seats" id="seats" aria-live="polite"></div>
   </div>
-  <div class="seats" id="seats" aria-live="polite"></div>
  </div>
 </section>
 
-<section class="sec" id="oferta" aria-labelledby="of-h" data-mode-show="PUBLIC_LAUNCH" hidden>
+<section class="sec" id="oferta" aria-labelledby="of-h" data-mode-show="PUBLIC_LAUNCH" data-room="Oferta" hidden>
  <div class="wrap">
-  <div class="intro"><div><div class="kick">Oferta</div><h2 id="of-h">Wybierz wersję</h2></div><p>Kwoty netto. Funkcje oznaczone „W przygotowaniu” jeszcze nie działają. Ostateczny zakres i koszt dostajesz przed akceptacją.</p></div>
+  <div class="shead"><span>Nº 6</span><span>Oferta</span><span>Kwoty netto</span></div>
+  <div class="intro"><h2 id="of-h">Wybierz <em>wersję</em></h2><p>Kwoty netto. Funkcje oznaczone „W przygotowaniu” jeszcze nie działają. Ostateczny zakres i koszt dostajesz przed akceptacją.</p></div>
   <div class="bill" id="bill" role="group" aria-label="Okres rozliczeń"><button type="button" data-b="m">Miesięcznie</button><button type="button" data-b="y">Rok z góry</button></div>
   <div class="tiers" id="tiers" role="radiogroup" aria-label="Wersja systemu"></div>
   <div class="costs" id="costs"></div>
  </div>
 </section>
 
-<section class="sec ice" id="faq" aria-labelledby="faq-h">
- <div class="wrap faq">
-  <div><div class="kick">FAQ</div><h2 id="faq-h">Pytania i odpowiedzi</h2></div>
-  <div class="qa" id="qa"></div>
+<section class="sec ice" id="faq" aria-labelledby="faq-h" data-room="FAQ">
+ <div class="wrap">
+  <div class="shead"><span>Nº 7</span><span>FAQ</span><span>Pytania</span></div>
+  <div class="faq">
+   <h2 id="faq-h">Pytania <em>i odpowiedzi</em></h2>
+   <div class="qa" id="qa"></div>
+  </div>
  </div>
 </section>
 
-<section class="sec" id="zglos" aria-labelledby="zg-h">
- <div class="wrap formw">
-  <div class="aside">
-   <div class="kick" id="zgKick">Zgłoszenie</div>
-   <h2 id="zg-h">Zgłoś firmę</h2>
-   <p id="zgLead">Trzy krótkie kroki, około dwóch minut. Nie potrzebujesz konta ani danych płatniczych.</p>
+<section class="sec dark on-dark glow" id="zglos" aria-labelledby="zg-h" data-room="Zgłoszenie">
+ <div class="wrap">
+  <div class="shead"><span>Nº 8</span><span id="zgKick">Zgłoszenie</span><span>Około dwóch minut</span></div>
+  <div class="formw">
+   <div class="aside">
+    <p class="disp" aria-hidden="true">Zgłoszenie jest <em>bezpłatne.</em></p>
+    <h2 id="zg-h">Zgłoś firmę</h2>
+    <p id="zgLead">Trzy krótkie kroki, około dwóch minut. Nie potrzebujesz konta ani danych płatniczych.</p>
+   </div>
+   <div id="formRoot"></div>
   </div>
-  <div id="formRoot"></div>
  </div>
 </section>
 <span id="kontakt"></span>
 </main>
 
-<footer class="foot">
+<footer class="foot on-dark" data-room="Kontakt">
  <div class="wrap">
-  <div><a class="logo" href="/">rezervly<i></i></a><p class="by">Rezerwacje online na stronie Twojego obiektu.<br>Rezervly by The Domain</p></div>
-  <div><h4>Produkt</h4><ul><li><a href="/#demo">Demo</a></li><li><a href="/#jak">Jak to działa</a></li><li><a href="/founding-partners">Founding Partners</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
-  <div><h4>Kontakt</h4><ul><li><a href="/#zglos" data-kind="CONTACT">Napisz do nas</a></li><li><a href="https://gokart4you.vercel.app">Przykładowa firma: gokart4you</a></li></ul></div>
-  <div id="fLegal" hidden><h4>Dokumenty</h4><ul></ul></div>
-  <p class="legal">© 2026 The Domain. Rezervly jest marką The Domain.</p>
+  <div class="fcols">
+   <div><a class="logo" href="/">rezervly<i></i></a><p class="by">Rezerwacje online na stronie Twojego obiektu.<br>Rezervly by The Domain</p></div>
+   <div><h4>Produkt</h4><ul><li><a href="/#demo">Demo</a></li><li><a href="/#jak">Jak to działa</a></li><li><a href="/founding-partners">Founding Partners</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
+   <div><h4>Kontakt</h4><ul><li><a href="/#zglos" data-kind="CONTACT">Napisz do nas</a></li><li><a href="https://gokart4you.vercel.app">Przykładowa firma: gokart4you</a></li></ul></div>
+   <div id="fLegal" hidden><h4>Dokumenty</h4><ul></ul></div>
+  </div>
+  <p class="word" aria-hidden="true">rezervly</p>
+  <p class="legal"><span>© 2026 The Domain</span><span>Rezervly jest marką The Domain</span></p>
  </div>
 </footer>
 
+<div class="room" id="room" aria-hidden="true"><div class="nums"></div><div class="lab"></div></div>
 <script src="assets/site.js" defer></script>
 </body>
 </html>
