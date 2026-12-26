@@ -2,17 +2,17 @@
  [
   "OK",
   "360px: tytuł i główny przycisk widoczne od razu",
-  "{\"sw\":366,\"vw\":366,\"h1\":true,\"cta\":true,\"img\":true}"
+  "{\"sw\":360,\"vw\":360,\"h1\":true,\"cta\":true,\"img\":true}"
  ],
  [
   "OK",
   "360px: brak poziomego przewijania",
-  "{\"sw\":366,\"vw\":366,\"h1\":true,\"cta\":true,\"img\":true}"
+  "{\"sw\":360,\"vw\":360,\"h1\":true,\"cta\":true,\"img\":true}"
  ],
  [
   "OK",
   "360px: zdjęcie sprzętu wczytane",
-  "{\"sw\":366,\"vw\":366,\"h1\":true,\"cta\":true,\"img\":true}"
+  "{\"sw\":360,\"vw\":360,\"h1\":true,\"cta\":true,\"img\":true}"
  ],
  [
   "OK",
@@ -167,7 +167,7 @@
  [
   "OK",
   "Telefon: menu otwiera się, Escape zamyka, link przewija do sekcji",
-  "{\"vis\":true,\"hid\":true,\"y\":88.328125}"
+  "{\"vis\":true,\"hid\":true,\"y\":95.84375}"
  ],
  [
   "OK",
@@ -197,12 +197,12 @@
  [
   "OK",
   "FOUNDING_PARTNERS: licznik z API (wolne 3 z 5, 1 przyjęta, 1 w finalizacji)",
-  "Miejsca w programie\nWolne: 3 z 5\nPrzyjęte firmy: 1 · W trakcie finalizacji: 1\n\nJedno miejsce jest w trakcie finalizacji.\n\nZgłoś firmę\n\nMiejsce zajmuje dopiero zaakceptowana współpraca i potwierdzona wpłata za wdrożenie. Samo zgłoszenie miejsca nie blokuje."
+  "MIEJSCA W PROGRAMIE\nWolne: 3 z 5\nPrzyjęte firmy: 1 · W trakcie finalizacji: 1\n\nJedno miejsce jest w trakcie finalizacji.\n\nZgłoś firmę\n\nMiejsce zajmuje dopiero zaakceptowana współpraca i potwierdzona wpłata za wdrożenie. Samo zgłoszenie miejsca nie blokuje."
  ],
  [
   "OK",
   "FOUNDING_PARTNERS: pakiety i ceny ukryte",
-  "{\"bar\":\"Founding Partners · Przyjmujemy zgłoszenia od pięciu firm\\nSprawdź warunki\",\"seats\":\"Miejsca w programie\\nWolne: 3 z 5\\nPrzyjęte firmy: 1 · W trakcie finalizacji: 1\\n\\nJedno miejsce jest w trakcie finalizacji.\\n\\nZgłoś firmę\\n\\nMiejsce zajmuje dopiero zaakceptowana współpraca i potwierdzona wpłata za wdrożenie. Samo zgłoszenie miejsca nie blokuje.\",\"offer\":true,\"prices\":false,\"cta\":[\"Zgłoś firmę\",\"Zgłoś firmę\"],\"terms\":\"Warunki programu (rabat na wdrożenie, gwarancja ceny, okres priorytetowej obsługi) podamy tutaj po ich zatwierdzeniu. Do tego czasu przedstawiamy je indywidualnie, przed akceptacją.\"}"
+  "{\"bar\":\"Founding Partners · Przyjmujemy zgłoszenia od pięciu firm\\nSprawdź warunki\",\"seats\":\"MIEJSCA W PROGRAMIE\\nWolne: 3 z 5\\nPrzyjęte firmy: 1 · W trakcie finalizacji: 1\\n\\nJedno miejsce jest w trakcie finalizacji.\\n\\nZgłoś firmę\\n\\nMiejsce zajmuje dopiero zaakceptowana współpraca i potwierdzona wpłata za wdrożenie. Samo zgłoszenie miejsca nie blokuje.\",\"offer\":true,\"prices\":false,\"cta\":[\"Zgłoś firmę\",\"Zgłoś firmę\"],\"terms\":\"Warunki programu (rabat na wdrożenie, gwarancja ceny, okres priorytetowej obsługi) podamy tutaj po ich zatwierdzeniu. Do tego czasu przedstawiamy je indywidualnie, przed akceptacją.\"}"
  ],
  [
   "OK",
@@ -212,7 +212,7 @@
  [
   "OK",
   "Ostatnie miejsce w finalizacji: prawdziwy komunikat i lista oczekujących",
-  "{\"bar\":\"Founding Partners · Ostatnie miejsca są w trakcie finalizacji\\nZapisz się na listę oczekujących\",\"seats\":\"Miejsca w programie\\nWolne: 0 z 5\\nPrzyjęte firmy: 4 · W trakcie finalizacji: 1\\n\\nOstatnie miejsce jest w trakcie finalizacji. Jeśli finalizacja się nie uda, miejsce wróci do naboru.\\n\\nZapisz się na listę oczekujących\\n\\nMiejsce zajmuje dopiero zaakceptowana współpraca i potwierdzona wpłata za wdrożenie. Samo zgłoszenie miejsca nie blokuje.\",\"form\":\"Napiszemy jedną wiadomość, gdy otworzymy kolejne miejsca.\\n\\nImię\\nE-mail\\nFirma (opcjonalnie)\\nZgadzam się na wiadomość e-mail o otwarciu kolejnych miejsc w programie.\\nZostaw puste\\nZapisz mnie na listę\\nMam pytanie\\n\\nDane z formularza wykorzystamy tylko do odpowiedzi na to zgłoszenie.\"}"
+  "{\"bar\":\"Founding Partners · Ostatnie miejsca są w trakcie finalizacji\\nZapisz się na listę oczekujących\",\"seats\":\"MIEJSCA W PROGRAMIE\\nWolne: 0 z 5\\nPrzyjęte firmy: 4 · W trakcie finalizacji: 1\\n\\nOstatnie miejsce jest w trakcie finalizacji. Jeśli finalizacja się nie uda, miejsce wróci do naboru.\\n\\nZapisz się na listę oczekujących\\n\\nMiejsce zajmuje dopiero zaakceptowana współpraca i potwierdzona wpłata za wdrożenie. Samo zgłoszenie miejsca nie blokuje.\",\"form\":\"Napiszemy jedną wiadomość, gdy otworzymy kolejne miejsca.\\n\\nImię\\nE-mail\\nFirma (opcjonalnie)\\nZgadzam się na wiadomość e-mail o otwarciu kolejnych miejsc w programie.\\nZostaw puste\\nZapisz mnie na listę\\nMam pytanie\\n\\nDane z formularza wykorzystamy tylko do odpowiedzi na to zgłoszenie.\"}"
  ],
  [
   "OK",
@@ -232,7 +232,7 @@
  [
   "OK",
   "WAITLIST: zapis ze zgodą, kind=WAITLIST",
-  "[{\"kind\":\"WAITLIST\",\"name\":\"Ala\",\"email\":\"ala@przyklad.pl\",\"idempotencyKey\":\"c665e059-f542-407a-8506-fd318c3dc5d9\",\"utm\":{},\"source\":\"strona-glowna\",\"www\":\"\",\"company\":null,\"waitlistConsent\":true,\"noWebsite\":true}]"
+  "[{\"kind\":\"WAITLIST\",\"name\":\"Ala\",\"email\":\"ala@przyklad.pl\",\"idempotencyKey\":\"50caeafb-1115-40a5-beb8-5edeb8fa8c73\",\"utm\":{},\"source\":\"strona-glowna\",\"www\":\"\",\"company\":null,\"waitlistConsent\":true,\"noWebsite\":true}]"
  ],
  [
   "OK",
@@ -247,22 +247,22 @@
  [
   "OK",
   "Stary link #oferta prowadzi do #founding-partners",
-  "{\"h\":\"#founding-partners\",\"top\":88.125}"
+  "{\"h\":\"#founding-partners\",\"top\":96.140625}"
  ],
  [
   "OK",
   "Stary link #kontakt prowadzi do #zglos",
-  "{\"h\":\"#zglos\",\"top\":98.625}"
+  "{\"h\":\"#zglos\",\"top\":93.859375}"
  ],
  [
   "OK",
   "Stary link #realizacja prowadzi do #2real",
-  "{\"h\":\"#2real\",\"top\":87.546875}"
+  "{\"h\":\"#2real\",\"top\":95.890625}"
  ],
  [
   "OK",
   "Stary link #wdrozenie prowadzi do #jak",
-  "{\"h\":\"#jak\",\"top\":87.546875}"
+  "{\"h\":\"#jak\",\"top\":95.5625}"
  ],
  [
   "OK",
@@ -327,7 +327,7 @@
  [
   "OK",
   "Treść zgłoszenia zgodna z /api/leads",
-  "{\"kind\":\"FOUNDING\",\"name\":\"Jan\",\"email\":\"jan@przyklad.pl\",\"idempotencyKey\":\"5e0b456d-bbac-487f-860f-a5881963212f\",\"utm\":{},\"source\":\"strona-glowna\",\"www\":\"\",\"company\":\"Tor Testowy\",\"phone\":null,\"website\":null,\"noWebsite\":true,\"industry\":\"Gokarty\",\"intake\":\"Telefonicznie\",\"scale\":null,\"problem\":\"Telefony w czasie obsługi gości\",\"desiredDate\":\"W lutym 2027\",\"interviews\":true}"
+  "{\"kind\":\"FOUNDING\",\"name\":\"Jan\",\"email\":\"jan@przyklad.pl\",\"idempotencyKey\":\"7b540fdd-3914-4d17-a39c-bc2388aa57b6\",\"utm\":{},\"source\":\"strona-glowna\",\"www\":\"\",\"company\":\"Tor Testowy\",\"phone\":null,\"website\":null,\"noWebsite\":true,\"industry\":\"Gokarty\",\"intake\":\"Telefonicznie\",\"scale\":null,\"problem\":\"Telefony w czasie obsługi gości\",\"desiredDate\":\"W lutym 2027\",\"interviews\":true}"
  ],
  [
   "OK",
@@ -337,7 +337,7 @@
  [
   "OK",
   "Warstwa danych bez danych osobowych",
-  "[{\"event\":\"form_submit\",\"ts\":1798322728533}]"
+  "[{\"event\":\"form_submit\",\"ts\":1798323656119}]"
  ],
  [
   "OK",
@@ -347,12 +347,12 @@
  [
   "OK",
   "Kontakt ogólny niezależnie od naboru (kind=CONTACT, treść w note)",
-  "{\"kind\":\"CONTACT\",\"name\":\"Ola\",\"email\":\"ola@przyklad.pl\",\"idempotencyKey\":\"45ee3cf1-816a-471f-83c2-c044c20ddae9\",\"utm\":{},\"source\":\"strona-glowna\",\"www\":\"\",\"note\":\"Pytanie o system\",\"noWebsite\":true}"
+  "{\"kind\":\"CONTACT\",\"name\":\"Ola\",\"email\":\"ola@przyklad.pl\",\"idempotencyKey\":\"34a2984e-736e-4792-ba72-288c896ee066\",\"utm\":{},\"source\":\"strona-glowna\",\"www\":\"\",\"note\":\"Pytanie o system\",\"noWebsite\":true}"
  ],
  [
   "OK",
   "/founding-partners: tytuł, licznik, ten sam formularz, menu zaznaczone",
-  "{\"h1\":\"Pięć firm. Wspólny start.\",\"cur\":\"Founding Partners\",\"form\":true,\"seats\":\"Miejsca w programie\\nWolne: 4 z 5\\nPrzyjęte firmy: 1 · W trakcie finalizacji: 0\\nZgłoś firmę\\n\\nMiejsce zajmuje dopiero zaakceptowana współpraca i potwierdzona wpłata za wdrożenie. Samo zgłoszenie miejsca nie blokuje.\",\"sw\":true}"
+  "{\"h1\":\"Pięć firm. Wspólny start.\",\"cur\":\"Founding Partners\",\"form\":true,\"seats\":\"MIEJSCA W PROGRAMIE\\nWolne: 4 z 5\\nPrzyjęte firmy: 1 · W trakcie finalizacji: 0\\nZgłoś firmę\\n\\nMiejsce zajmuje dopiero zaakceptowana współpraca i potwierdzona wpłata za wdrożenie. Samo zgłoszenie miejsca nie blokuje.\",\"sw\":true}"
  ],
  [
   "OK",

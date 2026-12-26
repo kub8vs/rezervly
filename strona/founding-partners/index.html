@@ -29,33 +29,38 @@
 </header>
 
 <main id="main">
-<section class="sec" aria-labelledby="fp-h" style="padding-bottom:48px">
- <div class="wrap fp">
+<section class="sec fphero" aria-labelledby="fp-h" data-room="Program">
+ <div class="wrap">
+ <div class="shead"><span>Founding Partners</span><span>Program dla pierwszych firm</span><span>Pięć miejsc</span></div>
+ <div class="fp">
   <div>
-   <div class="kick">Founding Partners · program dla pierwszych firm</div>
-   <h1 id="fp-h" class="big">Pięć firm. Wspólny start.</h1>
+   <h1 id="fp-h" class="big">Pięć firm. <em>Wspólny start.</em></h1>
    <p>To płatny pilotaż wczesnej wersji Rezervly. Wdrażamy system osobiście, szkolimy zespół i zbieramy Twoje uwagi, żeby dopracować produkt razem z pierwszymi firmami.</p>
    <p>Zgłoszenie jest bezpłatne i niezobowiązujące. Nie gwarantuje miejsca. Koszt i zakres przedstawiamy Ci przed akceptacją.</p>
    <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px"><a class="btn" href="#zglos" data-cta="primary">Zgłoś firmę</a><a class="btn alt" href="/#demo">Wypróbuj demo</a></div>
   </div>
   <div class="seats" id="seats" aria-live="polite"></div>
  </div>
+ </div>
 </section>
 
-<section class="sec ice" aria-labelledby="jak-fp">
+<section class="sec ice" aria-labelledby="jak-fp" data-room="Przebieg">
  <div class="wrap">
-  <div class="intro"><div><div class="kick">Jak to wygląda</div><h2 id="jak-fp">Od zgłoszenia do startu</h2></div><p>Każdy krok potwierdzamy z Tobą. Nic nie dzieje się automatycznie.</p></div>
+  <div class="shead"><span>Nº 1</span><span>Jak to wygląda</span><span>Trzy kroki</span></div>
+  <div class="intro"><h2 id="jak-fp">Od zgłoszenia <em>do startu</em></h2><p>Każdy krok potwierdzamy z Tobą. Nic nie dzieje się automatycznie.</p></div>
   <ol class="steps">
-   <li><span class="n">01</span><h3>Zgłoszenie i rozmowa</h3><p>Czytamy zgłoszenie i umawiamy krótką rozmowę. Pokazujemy demo na przykładzie podobnym do Twojego obiektu.</p></li>
-   <li><span class="n">02</span><h3>Prywatna oferta</h3><p>Dostajesz zakres, koszt wdrożenia i abonament na piśmie. Akceptujesz albo rezygnujesz, bez kosztów.</p></li>
-   <li><span class="n">03</span><h3>Wdrożenie i start</h3><p>Po akceptacji i wpłacie za wdrożenie miejsce jest Twoje. Konfigurujemy system, szkolimy zespół i razem sprawdzamy pierwsze tygodnie pracy.</p></li>
+   <li><span class="mono">Krok I</span><h3>Zgłoszenie i rozmowa</h3><p>Czytamy zgłoszenie i umawiamy krótką rozmowę. Pokazujemy demo na przykładzie podobnym do Twojego obiektu.</p></li>
+   <li><span class="mono">Krok II</span><h3>Prywatna oferta</h3><p>Dostajesz zakres, koszt wdrożenia i abonament na piśmie. Akceptujesz albo rezygnujesz, bez kosztów.</p></li>
+   <li><span class="mono">Krok III</span><h3>Wdrożenie i start</h3><p>Po akceptacji i wpłacie za wdrożenie miejsce jest Twoje. Konfigurujemy system, szkolimy zespół i razem sprawdzamy pierwsze tygodnie pracy.</p></li>
   </ol>
  </div>
 </section>
 
-<section class="sec" aria-labelledby="war-h">
- <div class="wrap faq">
-  <div><div class="kick">Warunki</div><h2 id="war-h">Co dostaje partner</h2></div>
+<section class="sec" aria-labelledby="war-h" data-room="Warunki">
+ <div class="wrap">
+ <div class="shead"><span>Nº 2</span><span>Warunki</span><span>Przed akceptacją</span></div>
+ <div class="faq">
+  <h2 id="war-h">Co dostaje <em>partner</em></h2>
   <div>
    <div id="fpTerms"></div>
    <p style="color:var(--muted);margin-top:16px">Program nie obejmuje nieograniczonych prac na zamówienie. Zakres dodatkowych zmian ustalamy w ofercie.</p>
@@ -65,30 +70,38 @@
    <p style="color:var(--muted);margin-top:10px">Dla obiektów, w których goście rezerwują stanowisko na konkretną godzinę: gokarty, simracing, escape roomy, kręgle, strzelnice i podobne miejsca.</p>
   </div>
  </div>
+ </div>
 </section>
 
-<section class="sec ice" id="zglos" aria-labelledby="zg-h">
- <div class="wrap formw">
-  <div class="aside">
-   <div class="kick" id="zgKick">Zgłoszenie</div>
-   <h2 id="zg-h">Zgłoś firmę</h2>
-   <p id="zgLead">Trzy krótkie kroki, około dwóch minut. Nie potrzebujesz konta ani danych płatniczych.</p>
+<section class="sec dark on-dark glow" id="zglos" aria-labelledby="zg-h" data-room="Zgłoszenie">
+ <div class="wrap">
+  <div class="shead"><span>Nº 3</span><span id="zgKick">Zgłoszenie</span><span>Około dwóch minut</span></div>
+  <div class="formw">
+   <div class="aside">
+    <p class="disp" aria-hidden="true">Zgłoszenie jest <em>bezpłatne.</em></p>
+    <h2 id="zg-h">Zgłoś firmę</h2>
+    <p id="zgLead">Trzy krótkie kroki, około dwóch minut. Nie potrzebujesz konta ani danych płatniczych.</p>
+   </div>
+   <div id="formRoot"></div>
   </div>
-  <div id="formRoot"></div>
  </div>
 </section>
 </main>
 
-<footer class="foot">
+<footer class="foot on-dark" data-room="Kontakt">
  <div class="wrap">
-  <div><a class="logo" href="/">rezervly<i></i></a><p class="by">Rezerwacje online na stronie Twojego obiektu.<br>Rezervly by The Domain</p></div>
-  <div><h4>Produkt</h4><ul><li><a href="/#demo">Demo</a></li><li><a href="/#jak">Jak to działa</a></li><li><a href="/founding-partners">Founding Partners</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
-  <div><h4>Kontakt</h4><ul><li><a href="/#zglos" data-kind="CONTACT">Napisz do nas</a></li><li><a href="https://gokart4you.vercel.app">Przykładowa firma: gokart4you</a></li></ul></div>
-  <div id="fLegal" hidden><h4>Dokumenty</h4><ul></ul></div>
-  <p class="legal">© 2026 The Domain. Rezervly jest marką The Domain.</p>
+  <div class="fcols">
+   <div><a class="logo" href="/">rezervly<i></i></a><p class="by">Rezerwacje online na stronie Twojego obiektu.<br>Rezervly by The Domain</p></div>
+   <div><h4>Produkt</h4><ul><li><a href="/#demo">Demo</a></li><li><a href="/#jak">Jak to działa</a></li><li><a href="/founding-partners">Founding Partners</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
+   <div><h4>Kontakt</h4><ul><li><a href="/#zglos" data-kind="CONTACT">Napisz do nas</a></li><li><a href="https://gokart4you.vercel.app">Przykładowa firma: gokart4you</a></li></ul></div>
+   <div id="fLegal" hidden><h4>Dokumenty</h4><ul></ul></div>
+  </div>
+  <p class="word" aria-hidden="true">rezervly</p>
+  <p class="legal"><span>© 2026 The Domain</span><span>Rezervly jest marką The Domain</span></p>
  </div>
 </footer>
 
+<div class="room" id="room" aria-hidden="true"><div class="nums"></div><div class="lab"></div></div>
 <script src="/assets/site.js" defer></script>
 </body>
 </html>
