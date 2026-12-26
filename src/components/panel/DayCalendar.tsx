@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { fmtTime } from "@/lib/time";
 import { DayList, type Off } from "./DayList";
 import { Icon } from "./icons";
 import { OpenBooking } from "./OpenBooking";
-import { openNew, usePanelUrl } from "./url";
+import { openNew, setUrl, usePanelUrl, useUrlParams } from "./url";
 import { due, payTag, visitTag, type Visit } from "./visits";
 
 const MIN = 60_000;
@@ -16,13 +16,13 @@ type Props = { day: string; isToday: boolean; tz: string; from: string; to: stri
 
 /** Kalendarz dnia: siatka (godziny × stanowiska) i lista godzin. Na telefonie domyślnie lista, na komputerze siatka. */
 export function DayCalendar(p: Props) {
-  const params = useSearchParams();
+  const params = useUrlParams();
   const path = usePathname();
   const view = params.get("widok") === "lista" ? "lista" : params.get("widok") === "siatka" ? "siatka" : "auto";
   const pick = p.resources.some((r) => r.id === params.get("stan")) ? params.get("stan")! : "";
   const [now, setNow] = useState(() => Date.parse(p.now));
   useEffect(() => { setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 30_000); return () => clearInterval(t); }, []);
-  const set = (k: string, v: string) => { const q = new URLSearchParams(location.search); if (v) q.set(k, v); else q.delete(k); history.replaceState(null, "", path + (q.size ? `?${q}` : "")); };
+  const set = (k: string, v: string) => { const q = new URLSearchParams(location.search); if (v) q.set(k, v); else q.delete(k); setUrl(path + (q.size ? `?${q}` : "")); };
   const resources = pick ? p.resources.filter((r) => r.id === pick) : p.resources;
   const visits = pick ? p.visits.filter((x) => x.resourceId === pick) : p.visits;
   const offs = pick ? p.offs.filter((x) => !x.resourceId || x.resourceId === pick) : p.offs;

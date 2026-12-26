@@ -7,7 +7,7 @@ import { normPhone, prettyPhone } from "@/lib/phone";
 import { at, cap, fmtDay, fmtTime, zl } from "@/lib/time";
 import { send } from "../client";
 import type { PanelSetup } from "./SidePanel";
-import { swapTo } from "./url";
+import { swapTo, refresh } from "./url";
 import { due, gone, LIVE, payTag, visitTag } from "./visits";
 
 type G = { id: string; code: string; resource: string; status: string; start: string; end: string; price: number; priceAdjust: number; paid: boolean; arrived: boolean; refund: number; paidOnline: boolean; onsite: boolean; method: string | null; provider: string | null; paidAt: string | null; voucherAmount: number };
@@ -119,7 +119,7 @@ export function BookingDetails({ id, action, setup, onDirty }: { id: string; act
     }
     if (error) setMsg({ tone: "bad", text: saved ? `${error} Zapisano ${saved} z ${list.length} stanowisk, reszta bez zmian.` : error });
     else { setMsg(warning ? { tone: "warn", text: warning } : { tone: "ok", text: done }); setStep(""); after?.(); }
-    if (saved) { await load(true); router.refresh(); }
+    if (saved) { await load(true); refresh(router); }
     lock.current = false; setBusy(false);
   }
   /** Zmiana stanu grupy. Gdy część grupy jest odwołana, zapisujemy każde stanowisko osobno, żeby jej nie przywrócić. */

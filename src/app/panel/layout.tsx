@@ -1,5 +1,6 @@
 import type { Viewport } from "next";
 import { cookies } from "next/headers";
+import { DemoBar } from "@/components/DemoBar";
 import { navFor } from "@/components/panel/nav";
 import { Shell } from "@/components/panel/Shell";
 import { requireUser } from "@/lib/auth";
@@ -28,7 +29,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       nav={navFor(u.role)} business={b.name} person={u.name || u.email} role={ROLE_LABEL[u.role as Role] ?? u.role} today={today(b.timezone)} cases={cases}
       collapsed={jar.get("rz_menu")?.value === "waskie"} canBook={book} canSearch={can(u.role, "bookings")}
       setup={can(u.role, "bookings") ? { services, resources: resources.map((r) => ({ id: r.id, name: r.name, off: inService(r) })), label: b.resourceLabel, tz: b.timezone } : null}
-      top={null /* miejsce na pasek demo (DemoBar); wysokość w zmiennej --demo-h */}
+      top={u.demo ? <DemoBar /> : null /* tylko sesja demo bez hasła; wysokość paska w zmiennej --demo-h */}
     >
       {children}
     </Shell>

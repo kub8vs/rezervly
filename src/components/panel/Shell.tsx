@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Logo } from "@/components/Logo";
 import { addDays, cap, fmtDay } from "@/lib/time";
@@ -9,13 +9,13 @@ import { Icon } from "./icons";
 import { DAY_VIEWS, isOn, titleFor, type NavItem } from "./nav";
 import { SearchBox } from "./SearchBox";
 import { SidePanel, type PanelSetup } from "./SidePanel";
-import { openNew } from "./url";
+import { openNew, useUrlParams, refresh } from "./url";
 
 type Props = { nav: NavItem[]; business: string; person: string; role: string; today: string; cases: number; collapsed: boolean; canBook: boolean; canSearch: boolean; setup: PanelSetup | null; top?: ReactNode; children: ReactNode };
 
 export function Shell({ nav, business, person, role, today, cases, collapsed, canBook, canSearch, setup, top, children }: Props) {
   const path = usePathname();
-  const params = useSearchParams();
+  const params = useUrlParams();
   const router = useRouter();
   const [small, setSmall] = useState(collapsed);
   const [tip, setTip] = useState<{ text: string; y: number } | null>(null);
@@ -35,7 +35,7 @@ export function Shell({ nav, business, person, role, today, cases, collapsed, ca
   const live = path === "/panel" || path === "/panel/kalendarz";
   useEffect(() => {
     if (!live) return;
-    const go = () => { if (document.visibilityState === "visible") router.refresh(); };
+    const go = () => { if (document.visibilityState === "visible") refresh(router); };
     const t = setInterval(go, 60_000);
     document.addEventListener("visibilitychange", go);
     return () => { clearInterval(t); document.removeEventListener("visibilitychange", go); };

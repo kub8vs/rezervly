@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { fmtTime, zl } from "@/lib/time";
 import { send } from "../client";
 import { OpenBooking } from "./OpenBooking";
-import { openBooking } from "./url";
+import { openBooking, refresh } from "./url";
 import { LIVE, partyPay, visitTag, type Party } from "./visits";
 
 /** Jedna wizyta na liście: godzina, gość, stanowiska, stan i najwyżej jeden przycisk na to, co trzeba teraz zrobić. */
@@ -24,7 +24,7 @@ export function VisitRow({ p, tz, now, act, later, readOnly }: { p: Party; tz: s
       const r = await send(`/api/panel/rezerwacje/${x.id}`, "PATCH", { status: "COMPLETED" });
       if (!r.ok) { setErr(r.data.error ?? "Nie udało się. Spróbuj jeszcze raz."); break; }
     }
-    router.refresh();
+    refresh(router);
     lock.current = false; setBusy(false);
   }
   const body = <>

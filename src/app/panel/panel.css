@@ -1,5 +1,6 @@
 /* Panel firmy. Granat i błękit na bieli, rogi 8 px, tekst obok każdego koloru. --demo-h to wysokość paska demo nad panelem. */
 .pn { --side: 232px; --demo: var(--demo-h, 0px); display: grid; grid-template-columns: var(--side) minmax(0, 1fr) auto; height: 100dvh; padding-top: var(--demo); background: #fff; font-size: 15px; }
+.pn > .dbar { position: fixed; left: 0; right: 0; }
 .pn[data-small] { --side: 64px; }
 .pn :focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .pn [tabindex="-1"]:focus-visible { outline: 0; }
@@ -135,7 +136,7 @@ a.vr-main.is-on { background: #DCE9F1; }
 .dc-filter { display: inline-flex; align-items: center; gap: 8px; color: var(--mute); font-size: 14px; }
 .dc-filter select { min-height: 44px; border: 1px solid #AFC2CF; background: #fff; padding: 0 10px; color: var(--ink); font-size: 16px; font-weight: 500; max-width: 180px; }
 .dc-switch, .sp-scope { display: inline-flex; background: var(--mist); border-radius: 8px; padding: 3px; }
-.dc-switch button, .sp-scope button { border: 0; background: none; min-height: 40px; padding: 0 14px; border-radius: 6px; font-weight: 500; cursor: pointer; color: var(--navy); }
+.dc-switch button, .sp-scope button { border: 0; background: none; min-height: 44px; padding: 0 14px; border-radius: 6px; font-weight: 500; cursor: pointer; color: var(--navy); }
 .dc-switch [aria-pressed="true"], .sp-scope [aria-pressed="true"], [data-view="auto"] .is-grid { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(16,24,32,.16); }
 .dc-key { display: flex; gap: 14px; margin-left: auto !important; font-size: 13px; color: var(--mute); overflow: hidden; }
 .dc-key li { display: flex; align-items: center; gap: 6px; white-space: nowrap; } .dc-key li::before { content: ""; width: 12px; height: 12px; border-radius: 3px; background: #C4D9E6; }

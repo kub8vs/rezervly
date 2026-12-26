@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { cap, fmtDay, zl } from "@/lib/time";
 import { send } from "../client";
 import type { PanelSetup } from "./SidePanel";
-import { keepOpen } from "./url";
+import { keepOpen, refresh } from "./url";
 
 type Slot = { start: string; time: string; free: string[] };
 type Quote = { list: number; discount: number; total: number; voucher: number; error: string | null; auto: { percent: number; label: string } | null };
@@ -62,7 +62,7 @@ export function NewBooking({ setup, day, time, resourceId, onDirty, onClose }: {
       return;
     }
     onDirty(false);
-    router.refresh();
+    refresh(router);
     keepOpen({ rezerwacja: r.data.code });
   }
   return (

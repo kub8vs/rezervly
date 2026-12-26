@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, ApiError, fmtDay, fmtTime, nipOk, price, useApp, zl, type GroupRule, type Invoice, type Quote, type Slot } from "./api";
+import { api, ApiError, TEMPLATE, fmtDay, fmtTime, nipOk, price, useApp, zl, type GroupRule, type Invoice, type Quote, type Slot } from "./api";
 import { machine } from "./cars";
 import { Plan } from "./Plan";
 
@@ -7,6 +7,8 @@ const NO_INV: Invoice = { nip: "", company: "", street: "", postCode: "", city: 
 const KEY = "gokart4you-wybor";
 type Saved = { svc?: string; rigs?: string[]; date?: string; start?: string };
 export const readPick = (): Saved => { try { return JSON.parse(sessionStorage.getItem(KEY) ?? "{}"); } catch { return {}; } };
+/** Identyfikatory różnią się między wzorcem a prywatną kopią, wspólna jest tylko końcówka („g3”, „u20”). */
+export const same = (a: string, b?: string) => !!b && a.split("-").pop() === b.split("-").pop();
 export const savePick = (p: Saved) => { try { sessionStorage.setItem(KEY, JSON.stringify(p)); } catch {} };
 
 /** Najwyższy próg rabatu grupowego dla liczby maszyn i czasu (ostatecznie i tak liczy silnik). */
@@ -63,18 +65,19 @@ export function Offline() {
 }
 
 function Flow() {
-  const { cfg: c, lang, t, go } = useApp();
+  const { cfg: c, lang, t, go, session } = useApp();
   const cfg = c!;
   const saved = useMemo(readPick, []);
   const active = cfg.resources.filter((r) => r.status === "ACTIVE");
-  const [svcId, setSvc] = useState(() => cfg.services.find((s) => s.id === saved.svc)?.id ?? (cfg.services.find((s) => s.durationMin === 20) ?? cfg.services[0]).id);
+  const [svcId, setSvc] = useState(() => cfg.services.find((s) => same(s.id, saved.svc))?.id ?? (cfg.services.find((s) => s.durationMin === 20) ?? cfg.services[0]).id);
   const svc = cfg.services.find((s) => s.id === svcId)!;
-  const [rigs, setRigs] = useState<string[]>(() => (saved.rigs ?? []).filter((id) => active.some((r) => r.id === id)));
+  const [rigs, setRigs] = useState<string[]>(() => active.filter((r) => (saved.rigs ?? []).some((id) => same(r.id, id))).map((r) => r.id));
   const [date, setDate] = useState(() => (cfg.days.find((d) => d.open && d.date === saved.date) ?? cfg.days.find((d) => d.open))?.date ?? "");
   const [start, setStart] = useState<string | null>(saved.start ?? null);
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [slotErr, setSlotErr] = useState("");
-  const [f, setF] = useState({ first: "", last: "", email: "", phone: "", note: "", terms: false, www: "" });
+  // dane gościa są gotowe i zmyślone: w demo nikt nie musi podawać swoich
+  const [f, setF] = useState({ first: "Jan", last: "Przykładowy", email: "gosc@example.com", phone: "500 000 000", note: "", terms: false, www: "" });
   const [invOn, setInvOn] = useState(false);
   const [inv, setInv] = useState(NO_INV);
   const [code, setCode] = useState(() => new URLSearchParams(location.search).get("kod")?.toUpperCase() ?? "");
@@ -103,8 +106,16 @@ function Flow() {
   }, [load]);
 
   const slot = slots?.find((s) => s.start === start) ?? null;
-  useEffect(() => { if (slots && start && !slot) setStart(null); }, [slots, start, slot]);
-  useEffect(() => { if (slot && rigs.some((id) => !slot.free.includes(id))) setStart(null); }, [slot, rigs]);
+  // termin z rozmowy albo z poprzedniej wizyty mógł w międzyczasie zniknąć: mówimy o tym wprost
+  const wanted = useRef(saved.start);
+  const [gone, setGone] = useState("");
+  useEffect(() => {
+    if (!slots || !start) return;
+    if (slot && !rigs.some((id) => !slot.free.includes(id))) return;
+    if (start === wanted.current) setGone(fmtTime(start));
+    setStart(null);
+  }, [slots, start, slot, rigs]);
+  useEffect(() => { if (start) setGone(""); }, [start]);
   useEffect(() => savePick({ svc: svcId, rigs, date, start: start ?? undefined }), [svcId, rigs, date, start]);
 
   const chosen = !!(slot && rigs.length);
@@ -145,7 +156,7 @@ function Flow() {
     try {
       const r = await api.book({ serviceId: svcId, start, resourceIds: rigs, name: `${f.first.trim()} ${f.last.trim()}`, phone: f.phone, email: f.email, note: f.note, code: q && !q.error && used ? used : null, payOnline: online, invoice: invOn ? inv : null, www: f.www });
       savePick({});
-      const to = r.paymentUrl ?? `/r/gokart4you/rezerwacja/${r.code}?t=${r.token}`;
+      const to = r.paymentUrl ?? `/r/${session?.slug ?? TEMPLATE}/rezerwacja/${r.code}?t=${r.token}`;
       if (to.startsWith("/")) go(to); else location.href = to;
     } catch (x) {
       const a = x as ApiError;
@@ -197,6 +208,7 @@ function Flow() {
         </div>
         {open?.openTime && <p className="hint">{t("Tego dnia otwarte", "Open that day")} {open.openTime}–{open.closeTime}{open.note ? ` · ${open.note}` : ""}</p>}
         <div aria-live="polite">
+          {gone && <p className="err">{t(`Godzina ${gone} jest już zajęta dla tych gokartów. Wybierz inną.`, `${gone} is no longer free for these karts. Pick another time.`)}</p>}
           {slots === null ? <p className="hint loading">{t("Sprawdzam wolne godziny…", "Checking free times…")}</p>
             : slotErr ? <p className="err">{slotErr}</p>
             : slots.length === 0 ? <p className="hint">{t("Ten dzień jest już pełny. Wybierz inny.", "This day is full. Pick another one.")}</p>
@@ -225,7 +237,7 @@ function Flow() {
               {F("email", "E-mail", "email", "email")}
               <label className="field wide">{t("Uwagi (opcjonalnie)", "Notes (optional)")}<input id="bk-note" maxLength={500} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></label>
             </div>
-            <p className="hint">{t("To strona pokazowa: możesz wpisać zmyślone dane. SMS-y i maile nie wychodzą, a dane kasujemy co noc.", "This is a demo: made-up details are fine. No texts or emails are sent, and data is wiped every night.")}</p>
+            <p className="hint">{t("Dane są wpisane i zmyślone, nie podawaj prawdziwych. Rezerwację widzisz tylko Ty. SMS-y i maile są symulowane.", "These are made-up details, please don't enter real ones. Only you can see this booking. Texts and emails are simulated.")}</p>
             <InvoiceFields on={invOn} setOn={setInvOn} inv={inv} setInv={setInv} />
             <label className="check"><input id="bk-terms" type="checkbox" checked={f.terms} aria-invalid={tried && bad.terms} onChange={(e) => setF({ ...f, terms: e.target.checked })} />
               <span>{t("Akceptuję ", "I accept the ")}<a href="/regulamin" target="_blank" rel="noreferrer">{t("regulamin", "terms")}</a>{t(`. Odwołanie z pełnym zwrotem i zmiana terminu są możliwe do ${cfg.business.cancelHours} h przed jazdą.`, `. Full refund and rescheduling are available up to ${cfg.business.cancelHours} h before the drive.`)}</span>
