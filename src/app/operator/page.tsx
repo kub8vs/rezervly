@@ -44,7 +44,7 @@ export default async function Page() {
             {slug && (
               <div className="row" style={{ gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
                 <div dangerouslySetInnerHTML={{ __html: qr.get(o.businessId!) ?? "" }} />
-                <div className="stack" style={{ gap: 4, fontSize: 14 }}>
+                <div className="stack" style={{ gap: 4, fontSize: 14, minWidth: 0, flex: 1, overflowWrap: "anywhere" }}>
                   <span>Link: <code>{appUrl()}/r/{slug}</code></span>
                   <span>Przycisk na stronę: <code>{`<script src="${appUrl()}/widget.js" data-firma="${slug}" async></script>`}</code></span>
                 </div>
@@ -55,13 +55,13 @@ export default async function Page() {
         );
       })}
       <h2>Wysłane oferty</h2>
-      <table className="t"><thead><tr><th>Firma</th><th>Status</th><th>Ważna do</th><th>Link</th></tr></thead><tbody>
+      <div style={{ overflowX: "auto" }}><table className="t"><thead><tr><th>Firma</th><th>Status</th><th>Ważna do</th><th>Link</th></tr></thead><tbody>
         {offers.map((o) => <tr key={o.id}><td>{o.company}</td><td>{o.expiresAt < new Date() && o.status === "SENT" ? "wygasła" : o.status === "SENT" ? "wysłana" : o.status}</td><td>{fmtDay(o.expiresAt, "Europe/Warsaw")}</td><td><code>/oferta/{o.token.slice(0, 6)}…</code></td></tr>)}
-      </tbody></table>
+      </tbody></table></div>
       <h2>Zapytania ze strony</h2>
-      <table className="t"><thead><tr><th>Kiedy</th><th>Kto</th><th>Wersja</th><th>Strona</th><th>Wiadomość</th></tr></thead><tbody>
+      <div style={{ overflowX: "auto" }}><table className="t"><thead><tr><th>Kiedy</th><th>Kto</th><th>Wersja</th><th>Strona</th><th>Wiadomość</th></tr></thead><tbody>
         {leads.map((l) => <tr key={l.id}><td>{fmtDay(l.createdAt, "Europe/Warsaw")}</td><td>{l.name}<br /><span className="mute">{l.email}</span></td><td>{l.plan ?? "-"} {l.billing ?? ""} {l.setup ?? ""}</td><td>{l.noWebsite ? "brak strony" : l.website}</td><td>{l.note}</td></tr>)}
-      </tbody></table>
+      </tbody></table></div>
     </main>
   );
 }

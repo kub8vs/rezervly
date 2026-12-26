@@ -47,8 +47,8 @@ export function OfferAccept({ token, versions, order, testPay }: { token: string
         {versions.map((v) => (
           <label key={v.key} className="box stack" style={{ cursor: "pointer", outline: key === v.key ? "2px solid var(--ink)" : undefined }}>
             <span className="row" style={{ gap: 8 }}><input type="radio" name="v" checked={key === v.key} onChange={() => setKey(v.key)} /> <strong>{v.name}</strong></span>
-            <span>Wdrożenie: <strong>{zl(v.setup)}</strong></span>
-            <span>Abonament: <strong>{zl(v.monthly)}</strong> / mies., minimum {v.months} mies.</span>
+            <div style={{ display: "block" }}>Wdrożenie: <strong>{zl(v.setup)}</strong></div>
+            <div style={{ display: "block" }}>Abonament: <strong>{zl(v.monthly)}</strong> / mies., minimum {v.months} mies.</div>
             {v.features.length > 0 && <ul style={{ margin: 0, paddingLeft: 18 }}>{v.features.map((f) => <li key={f}>{f}</li>)}</ul>}
           </label>
         ))}
@@ -115,7 +115,7 @@ export function OrderControls({ id, stage, stages, checklist, launch, hasBusines
         </label>
       ))}
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-        <select defaultValue={stage} disabled={busy} onChange={async (e) => { if (!(await patch({ stage: e.target.value }))) e.target.value = stage; else location.reload(); }}>
+        <select style={{ maxWidth: "100%" }} defaultValue={stage} disabled={busy} onChange={async (e) => { if (!(await patch({ stage: e.target.value }))) e.target.value = stage; else location.reload(); }}>
           {stages.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
         {hasBusiness && <button className="btn small ghost" disabled={busy} onClick={() => patch({ resendInvite: true })}>Wyślij zaproszenie ponownie</button>}
