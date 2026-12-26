@@ -19,7 +19,8 @@
   "git": {
     "deploymentEnabled": {
       "claude/rezervly-wdrozenia": false,
-      "claude/rezervly-premiera": false
+      "claude/rezervly-premiera": false,
+      "claude/project-thread-fo3vn6": false
     }
   }
 }
