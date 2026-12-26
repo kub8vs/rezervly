@@ -65,6 +65,9 @@ export async function demoFresh() {
 }
 
 export async function refreshDemo() {
+  // Reset dotyka tylko firmy demonstracyjnej: gdy pod tym id albo adresem jest zwykła firma, nic nie robimy.
+  const clash = await prisma.business.findFirst({ where: { OR: [{ id: ID }, { slug: DEMO_SLUG }] }, select: { id: true, demo: true } });
+  if (clash && (!clash.demo || clash.id !== ID)) throw Object.assign(new Error("Pod adresem demo jest zwykła firma. Reset zatrzymany."), { status: 409, expose: true });
   const now = new Date();
   const first = today(TZ);
   const r = rng(Number(first.replace(/-/g, "")));

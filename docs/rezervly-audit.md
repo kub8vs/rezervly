@@ -56,7 +56,7 @@ Priorytet: P0 blokuje pilotaż, P1 do zrobienia przed pilotażem, P2 przed produ
 | Limity zapytań | w pamięci instancji | `lib/http.ts limited` | na wielu instancjach limit nie działa | P2 |
 | Szyfrowanie kluczy integracji | AES-GCM z klucza wyprowadzonego z AUTH_SECRET | `lib/crypto.ts` | rotacja AUTH_SECRET = utrata kluczy Tpay/Fakturowni | P1 |
 | Potwierdzenie płatności Tpay | podpis md5 + odpytanie API | `app/api/tpay/[slug]` | **kwota i waluta nie są porównywane** z należnością | P0 |
-| Migracje | od 26.12 tylko gdy `VERCEL_ENV=production`, nadal przy każdym buildzie produkcji | `scripts/migrate.mjs` | brak jawnego wydania i kontroli constraintu | P1 |
+| Migracje | od 26.12 tylko gdy `VERCEL_ENV=production`, nadal przy każdym buildzie produkcji | `scripts/migrate.mjs` (stan przed pracami) | brak jawnego wydania i kontroli constraintu | P1 |
 | Środowiska | Preview i Production mają tę samą bazę | Vercel env | podgląd pisze do bazy produkcyjnej | P0 |
 | Next.js | 14.2.x | `package.json` | do sprawdzenia wsparcie i poprawki bezpieczeństwa | P2 |
 | CI, testy automatyczne | brak | – | regresje wychodzą dopiero na żywo | P1 |

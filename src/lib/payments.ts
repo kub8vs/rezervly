@@ -1,4 +1,5 @@
 import { createHash } from "crypto";
+import { isProduction } from "./env";
 import type { Business } from "@prisma/client";
 import { open } from "./crypto";
 import { appUrl } from "./notify";
@@ -22,7 +23,8 @@ export const paymentsLive = (b: Creds) => !!(b.tpayClientId && b.tpaySecret);
 export const paymentsMode = (b: Creds) => (!paymentsLive(b) ? "brak kluczy" : b.tpaySandbox ? "testowy (sandbox)" : "prawdziwe płatności");
 
 /** Bramka testowa: tylko gdy firma nie ma kluczy i nie jesteśmy na produkcji (albo TEST_PAY=1, np. firma demo). */
-export const testPayAllowed = (b: Creds & { demo?: boolean }) => !paymentsLive(b) && (!!b.demo || process.env.VERCEL_ENV !== "production" || process.env.TEST_PAY === "1");
+// Bramka testowa: w produkcji wyłącznie dla firmy demonstracyjnej (bez kluczy Tpay). Dawny przełącznik TEST_PAY=1 usunięty.
+export const testPayAllowed = (b: Creds & { demo?: boolean }) => !paymentsLive(b) && (!!b.demo || !isProduction());
 
 const base = (b: Creds) => (b.tpaySandbox ? "https://openapi.sandbox.tpay.com" : "https://api.tpay.com");
 

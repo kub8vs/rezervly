@@ -5,11 +5,13 @@
   "scripts": {
     "dev": "next dev -p 3200",
     "build": "prisma generate && next build",
-    "vercel-build": "prisma generate && node scripts/migrate.mjs && next build",
+    "vercel-build": "prisma generate && node scripts/release.mjs check && next build",
     "start": "next start -p 3200",
-    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
+    "db:migrate": "node --env-file-if-exists=.env scripts/release.mjs migrate --target=development --confirm=localhost",
     "db:demo": "node prisma/demo.mjs",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "db:check": "node --env-file-if-exists=.env scripts/release.mjs check",
+    "db:release": "node --env-file-if-exists=.env scripts/release.mjs migrate"
   },
   "dependencies": {
     "@prisma/client": "^5.20.0",
