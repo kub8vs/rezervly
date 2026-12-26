@@ -79,8 +79,8 @@ function todayScene(now: Date, first: string) {
   const window = (date: string) => { const w = HOURS[dowOf(date)]!; return { open: at(date, w.open, TZ).getTime(), close: at(date, w.close, TZ).getTime() }; };
   const closed = (date: string) => date.endsWith("-12-25") || date.endsWith("-01-01");
   const quarter = Math.floor(now.getTime() / (15 * MIN)) * 15 * MIN;
-  let date = first;
-  while (closed(date) || (date === first && quarter > window(date).close - 150 * MIN)) date = addDays(date, 1);
+  let date = first; // scena trwa 75 minut; wieczorem też ma być widać gości, byle zmieściła się przed zamknięciem
+  while (closed(date) || (date === first && quarter > window(date).close - 75 * MIN)) date = addDays(date, 1);
   const w = window(date);
   const base = date === first ? Math.max(quarter, w.open + 15 * MIN) : w.open + 15 * MIN;
   const visits: Visit[] = [
