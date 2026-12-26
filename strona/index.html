@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rezervly · rezerwacje w Twojej stronie</title>
+<meta name="claude:search" content="Strona produktu Rezervly: system rezerwacji i płatności wbudowany w stronę firmy, z panelem, aplikacją na telefon i asystentem AI. Duże zaokrąglone panele w granacie i jasnym błękicie, interaktywne demo na ekranie w stylu macOS, rozwijane moduły, karty pakietów, aplikacja z rolami, czat AI, FAQ i formularz. Helvetica Neue.">
+<style>
+/* ============ USTAWIENIA ============ */
+:root{
+ color-scheme:light;
+ --ink:#101820;--deep:#354B60;--steel:#7394AC;--mist:#B8D0DE;--snow:#F0F5F7;
+ --bg:#F0F5F7;--card:#fff;--fg:#101820;--fg2:#354B60;--mute:#5d7488;
+ --line:rgba(16,24,32,.09);--line2:rgba(16,24,32,.16);
+ --acc:#354B60;--hl:#7394AC;--w:1280px;--r:12px;--R:24px;
+ --font:"Helvetica Neue","HelveticaNeue",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+.dk{--bg:#101820;--card:#16222e;--fg:#F0F5F7;--fg2:#c3d3de;--mute:#8aa2b4;--line:rgba(184,208,222,.12);--line2:rgba(184,208,222,.22);--acc:#B8D0DE;--hl:#B8D0DE;color:var(--fg)}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.55 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 40px}
+.d{font-weight:500;letter-spacing:-.04em;line-height:1.02}
+.h2{font-size:clamp(38px,5vw,72px)}
+.h2 em,h1 em,.stmt em{font-style:normal;color:var(--hl)}
+.h2 .g{color:var(--hl)}
+.pt{color:var(--hl)}
+.lead{color:var(--fg2);font-size:18px;max-width:520px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:500;color:var(--fg2);margin-bottom:22px;text-transform:uppercase;letter-spacing:.08em}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--hl)}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+section{position:relative}
+.sec{padding:130px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap;margin-bottom:56px}
+.sec-head .lead{font-size:16px;max-width:380px}
+
+/* panele */
+.pan{margin:10px;border-radius:var(--R);overflow:hidden;position:relative}
+.pan.navy{background:radial-gradient(60% 70% at 100% 0%,rgba(115,148,172,.42),transparent 70%),radial-gradient(50% 60% at 0% 100%,rgba(184,208,222,.18),transparent 70%),linear-gradient(160deg,#22364b,#101820 65%)}
+.pan.white{background:var(--card)}
+.pan.sky{background:radial-gradient(60% 90% at 0% 100%,#fff,transparent 70%),linear-gradient(120deg,#B8D0DE,#d3e2ea 50%,#eef4f7)}
+.pan .scale{transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+
+/* przyciski: pigułka z kółkiem */
+.pill{display:inline-flex;align-items:center;gap:14px;height:50px;padding:0 6px 0 22px;border-radius:999px;background:var(--fg);color:var(--bg);font-weight:500;font-size:15px;border:0;cursor:pointer;transition:background .25s,color .25s}
+.pill i{width:38px;height:38px;border-radius:50%;background:var(--mist);color:var(--ink);display:flex;align-items:center;justify-content:center;font-style:normal;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.pill:hover i{transform:rotate(-45deg)}
+.pill.ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px var(--line2)}
+.pill.ghost i{background:var(--fg);color:var(--bg)}
+.dk .pill{background:var(--snow);color:var(--ink)}
+.dk .pill.ghost{background:transparent;color:var(--fg)}
+.dk .pill.ghost i{background:var(--snow);color:var(--ink)}
+.pill.sm{height:42px;font-size:14px;padding-left:18px}
+.pill.sm i{width:32px;height:32px}
+
+/* NAV */
+nav.top{position:fixed;inset:0 0 auto 0;z-index:50;padding:16px 10px;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+nav.top .in{max-width:calc(var(--w) + 40px);margin:0 auto;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 24px;border-radius:999px;transition:background .3s,box-shadow .3s}
+nav.top.s .in{background:rgba(255,255,255,.82);backdrop-filter:blur(16px);box-shadow:0 10px 40px rgba(16,24,32,.08),inset 0 0 0 1px rgba(16,24,32,.06)}
+.logo{font-weight:600;font-size:22px;letter-spacing:-.045em;display:flex;align-items:baseline}
+.logo i{display:inline-block;width:6px;height:6px;background:var(--hl);margin-left:2px;border-radius:1px}
+.links{display:flex;gap:30px;font-size:14.5px;color:var(--fg2)}
+.links a:hover{color:var(--fg)}
+body.inmac nav.top{transform:translateY(-130%)}
+
+/* INTRO: kurtyna */
+#intro{position:fixed;inset:0;z-index:200;pointer-events:none}
+#intro .cur{position:absolute;inset:-2px 0 0 0;background:linear-gradient(180deg,#F0F5F7,#B8D0DE);border-radius:0 0 50% 50%/0 0 0 0;display:flex;align-items:center;justify-content:center;transition:transform 1s cubic-bezier(.7,0,.2,1),border-radius 1s cubic-bezier(.7,0,.2,1)}
+#intro .wm{font-weight:600;font-size:clamp(48px,9vw,120px);letter-spacing:-.06em;color:var(--ink);display:flex;align-items:baseline;overflow:hidden;padding:0 .04em .1em}
+#intro .wm span{display:inline-block;transform:translateY(110%);animation:up .6s cubic-bezier(.2,.8,.2,1) forwards}
+#intro .wm i{width:.13em;height:.13em;background:var(--steel);margin-left:.04em;border-radius:2px;transform:scale(0);animation:pop .35s .55s cubic-bezier(.3,1.6,.5,1) forwards}
+#intro.go .cur{transform:translateY(-105%);border-radius:0 0 50% 50%/0 0 22vh 22vh}
+#intro.go .wm{transition:opacity .3s;opacity:0}
+@keyframes up{to{transform:none}}
+@keyframes pop{to{transform:none}}
+body.lock{overflow:hidden}
+
+/* HERO */
+.hero{min-height:calc(100svh - 20px);display:flex;flex-direction:column;
+ background:
+  radial-gradient(60% 70% at -6% 100%,rgba(240,245,247,.8),rgba(184,208,222,.6) 22%,rgba(115,148,172,.45) 45%,transparent 70%),
+  radial-gradient(40% 50% at 0% 30%,rgba(184,208,222,.55),transparent 70%),
+  linear-gradient(100deg,#6f8fa9 0%,#3f5a75 24%,#22364b 50%,#152231 72%,#101820 100%)}
+.dots{position:absolute;pointer-events:none;background-image:radial-gradient(circle,rgba(184,208,222,.75) 1.1px,transparent 1.7px);background-size:11px 11px}
+.dots.a{right:9%;top:24%;width:300px;height:300px;-webkit-mask:radial-gradient(circle at 40% 40%,#000 10%,transparent 68%);mask:radial-gradient(circle at 40% 40%,#000 10%,transparent 68%);animation:float 9s ease-in-out infinite}
+.dots.b{left:0;right:0;bottom:0;height:42%;-webkit-mask:radial-gradient(70% 100% at 50% 100%,rgba(0,0,0,.55),transparent 75%);mask:radial-gradient(70% 100% at 50% 100%,rgba(0,0,0,.55),transparent 75%)}
+@keyframes float{50%{transform:translateY(-18px)}}
+#hdots{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.hero .txt{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:140px 24px 60px}
+.hero .tag{display:inline-flex;gap:10px;align-items:center;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg2);margin-bottom:26px}
+.hero .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mist);box-shadow:0 0 0 5px rgba(184,208,222,.18)}
+.hero h1{font-size:clamp(46px,7.4vw,118px);font-weight:500;letter-spacing:-.055em;line-height:.98}
+.hero h1 .ln{display:block}
+.hero p.sub{color:var(--fg2);font-size:clamp(16px,1.3vw,18px);max-width:560px;margin:28px auto 0}
+.hero .cta{display:flex;gap:12px;justify-content:center;margin-top:34px;flex-wrap:wrap}
+.hstats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line2);margin:0 40px}
+.hstats div{padding:22px 0 26px}
+.hstats b{display:block;font-size:30px;font-weight:500;letter-spacing:-.04em;line-height:1}
+.hstats span{font-size:13px;color:var(--fg2);text-shadow:0 1px 12px rgba(16,24,32,.35)}
+.hero .ln,.hero .tag,.hero .sub,.hero .cta,.hstats{opacity:0;transform:translateY(30px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+.hero.go .ln,.hero.go .tag,.hero.go .sub,.hero.go .cta,.hero.go .hstats{opacity:1;transform:none}
+.hero.go .ln:nth-child(2){transition-delay:.08s}.hero.go .sub{transition-delay:.25s}.hero.go .cta{transition-delay:.35s}.hero.go .hstats{transition-delay:.6s}
+
+/* ZDANIE */
+.stmt-sec{padding:140px 0 120px}
+.stmt-card{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;padding:70px 60px 60px}
+.stmt{font-size:clamp(28px,3.4vw,50px);font-weight:500;letter-spacing:-.035em;line-height:1.12}
+.stmt span{color:rgba(16,24,32,.16);transition:color .35s}
+.stmt span.on{color:var(--fg)}
+.stmt span.e.on{color:var(--hl)}
+.stmt-foot{grid-column:2;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:40px;padding-top:26px;border-top:1px solid var(--line);color:var(--mute);font-size:14.5px;max-width:none}
+
+/* MODUŁY */
+.mods{border-top:1px solid var(--line2)}
+.mod{border-bottom:1px solid var(--line2);border-radius:var(--r);transition:background .45s,border-color .45s;cursor:pointer}
+.mod .mh{display:grid;grid-template-columns:70px minmax(0,1fr) 48px;align-items:center;gap:20px;padding:24px 22px}
+.mod .n{font-size:13px;color:var(--mute)}
+.mod h3{font-size:clamp(26px,3.2vw,46px);font-weight:500;letter-spacing:-.04em;line-height:1.05;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.mod .ar{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line2);display:flex;align-items:center;justify-content:center;transition:transform .4s,background .4s,color .4s}
+.mod .mb{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1fr) 48px;gap:20px;max-height:0;overflow:hidden;transition:max-height .55s cubic-bezier(.2,.7,.2,1);padding:0 22px}
+.mod .mb p{grid-column:2;color:var(--fg2);font-size:16px;padding-bottom:28px}
+.chips{grid-column:3;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding-bottom:28px}
+.chips span{font-size:13px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.65);box-shadow:inset 0 0 0 1px rgba(16,24,32,.1)}
+.mod.on{background:linear-gradient(100deg,#B8D0DE,#cfdfe8 60%,#e3edf2);border-color:transparent}
+.mod.on h3{transform:translateX(8px)}
+.mod.on .ar{background:var(--ink);color:#fff;transform:rotate(-45deg);box-shadow:none}
+.mod.on .mb{max-height:260px}
+
+/* DEMO */
+#system .pan{padding-top:110px}
+#system .sec-head{margin-bottom:46px}
+.mac-wrap{padding:0 24px 24px}
+/* ============ PULPIT MAC ============ */
+#system{padding:150px 0 0;border-top:1px solid var(--line)}
+.sys-head{padding-bottom:56px}
+.sys-head .lead{margin-top:22px}
+.mac{position:relative;height:100vh;min-height:780px;max-height:1000px;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-family:var(--font);user-select:none;--mb:30px}
+.wall{position:absolute;inset:0;animation:wallIn 1.6s ease both;
+ background:
+  radial-gradient(60% 80% at 0% 100%,#fff,rgba(240,245,247,.85) 25%,rgba(184,208,222,.5) 50%,transparent 75%),
+  radial-gradient(50% 70% at 100% 0%,rgba(240,245,247,.6),transparent 70%),
+  linear-gradient(115deg,#c9dbe6 0%,#93b0c4 30%,#6a8aa3 55%,#354B60 85%,#22364b 100%)}
+@keyframes wallIn{from{transform:scale(1.06);opacity:.4}}
+.menubar{position:absolute;inset:0 0 auto 0;height:var(--mb);display:flex;justify-content:space-between;align-items:center;padding:0 16px;background:rgba(16,24,32,.45);backdrop-filter:blur(20px);font-size:13px;z-index:40;color:#eef3f6}
+.mb-l,.mb-r{display:flex;gap:20px;align-items:center}
+.mb-l span{opacity:.85}
+.mb-logo{font-weight:600;letter-spacing:-.03em;display:flex;align-items:baseline}
+.mb-logo i{width:4px;height:4px;background:var(--acc);margin-left:2px}
+.mb-r{gap:14px}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:45;background:#05080b;border-radius:0 0 16px 16px;width:330px;height:var(--mb);overflow:hidden;transition:width .45s cubic-bezier(.3,1.3,.5,1),height .45s cubic-bezier(.3,1.3,.5,1),border-radius .45s;cursor:pointer;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.notch.open{width:520px;height:236px;border-radius:0 0 26px 26px}
+.n-mini{height:var(--mb);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:12.5px;color:#fff;white-space:nowrap}
+.n-live{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 rgba(184,208,222,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(184,208,222,0)}100%{box-shadow:0 0 0 0 rgba(184,208,222,0)}}
+#nText{flex:1;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s}
+.n-eq{display:flex;gap:2px;align-items:flex-end;height:12px}
+.n-eq i{width:2px;background:var(--acc);animation:eq 1s infinite ease-in-out}
+.n-eq i:nth-child(2){animation-delay:.2s}.n-eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+.n-full{padding:6px 18px 16px;opacity:0;transition:opacity .25s}
+.notch.open .n-full{opacity:1;transition-delay:.15s}
+.n-head{display:flex;justify-content:space-between;color:#8ea4b4;font-size:11.5px}
+.n-badge{color:var(--acc)}
+.n-cols{display:grid;grid-template-columns:1fr 120px;gap:16px;margin-top:10px}
+.n-next div{display:grid;grid-template-columns:48px 1fr;padding:7px 0;border-bottom:1px solid #16212b;font-size:13px;color:#dde7ee}
+.n-next div span:first-child{color:var(--acc);font-variant-numeric:tabular-nums}
+.n-stats{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-content:start;font-size:11.5px;color:#8ea4b4;align-items:baseline}
+.n-stats b{font-size:24px;color:#fff;font-weight:500}
+.n-acts{display:flex;gap:6px;margin-top:12px}
+.n-acts button{flex:1;background:#121c25;border:0;color:#fff;border-radius:10px;padding:9px;font-size:12.5px;cursor:pointer;transition:background .2s}
+.n-acts button:hover{background:var(--acc);color:var(--ink)}
+.wg{background:rgba(16,24,32,.5);backdrop-filter:blur(26px) saturate(1.3);border:1px solid rgba(240,245,247,.1);border-radius:20px;padding:16px;color:#fff;text-align:left;display:block;width:100%}
+.wl{position:absolute;left:16px;top:44px;width:282px;display:grid;gap:12px;z-index:5}
+.wr{position:absolute;right:16px;top:44px;display:flex;gap:12px;z-index:5}
+.wg-l{font-size:11.5px;color:#a9bccb;margin-bottom:8px}
+.ac-top{display:flex;gap:12px;align-items:center}
+.ac-top .ac-ic{width:46px;height:46px;border-radius:12px;background:linear-gradient(150deg,#F0F5F7,#B8D0DE 45%,#7394AC);display:flex;align-items:flex-end;justify-content:center;font-weight:600;font-size:26px;letter-spacing:-.05em;color:var(--ink);flex:none;padding-bottom:6px}
+.ac-top b{display:block;font-size:16px;font-weight:500}
+.ac-top span{font-size:12px;color:#a9bccb}
+.ac-btn{width:100%;margin-top:14px;height:38px;border:0;border-radius:10px;background:var(--fg);color:var(--bg);font-weight:500;cursor:pointer;font-size:14px;transition:background .2s}
+.ac-btn:hover{background:var(--acc)}
+.ac-meta{display:flex;justify-content:space-between;font-size:11px;color:#8ea4b4;margin-top:8px}
+.td-row{display:flex;align-items:baseline;gap:8px}
+.td-row b{font-size:40px;font-weight:500;line-height:1}
+.td-row span{color:#a9bccb;font-size:13px}
+.td-bar{height:6px;border-radius:3px;background:rgba(240,245,247,.12);margin:12px 0 6px;overflow:hidden}
+.td-bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.td-meta{display:flex;justify-content:space-between;font-size:11.5px;color:#8ea4b4}
+.td-next{margin-top:10px;font-size:12.5px;color:#a9bccb}
+.td-next b{color:#fff;font-weight:500}
+.ai-wg{cursor:pointer;font:inherit}
+.ai-fake{display:flex;justify-content:space-between;background:rgba(0,0,0,.25);border-radius:10px;padding:10px 12px;font-size:13px;color:#dbe6ed}
+.ai-fake span{color:var(--acc)}
+.ai-wg:hover .ai-fake{background:rgba(0,0,0,.45)}
+.date-wg{width:150px;height:150px;display:flex;flex-direction:column}
+.dw-d{color:var(--acc);font-size:12px;font-weight:600}
+.date-wg b{font-size:44px;font-weight:300;line-height:1.05}
+.dw-t{margin-top:auto;font-size:11px;color:#8ea4b4}
+.dw-x{font-size:12px;color:#dde7ee}
+.earn-wg{width:150px;height:150px;display:flex;flex-direction:column}
+.earn-wg b{font-size:22px;white-space:nowrap;font-weight:500;margin-top:auto;font-variant-numeric:tabular-nums}
+.earn-wg span{font-size:12px;color:#a9bccb}
+/* okna */
+.win{position:absolute;z-index:10;background:rgba(13,20,27,.9);backdrop-filter:blur(30px);border:1px solid rgba(240,245,247,.12);border-radius:12px;box-shadow:0 30px 80px rgba(5,10,15,.55),0 0 0 .5px rgba(0,0,0,.8);display:flex;flex-direction:column;overflow:hidden;transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1);transform-origin:50% 100%}
+.win.hide{opacity:0;transform:scale(.6) translateY(120px);pointer-events:none}
+.win.max{left:8px!important;top:38px!important;width:calc(100% - 16px)!important;height:calc(100% - 130px)!important}
+.wbar{height:40px;flex:none;display:grid;grid-template-columns:80px 1fr 80px;align-items:center;padding:0 12px;border-bottom:1px solid rgba(240,245,247,.08);cursor:grab;font-size:13px;color:#dde7ee;text-align:center}
+.wbar:active{cursor:grabbing}
+.wbar b{font-weight:500}
+.tl{display:flex;gap:8px}
+.tl i{flex:none;width:12px;height:12px;border-radius:50%;cursor:pointer}
+.tl .tc{background:#ff5f57}.tl .tm{background:#febc2e}.tl .tz{background:#28c840}
+.win:not(.front) .tl i{background:#34414c}
+.wbody{flex:1;overflow:auto;padding:16px;user-select:text}
+.wbody.np{padding:0}
+.wbody::-webkit-scrollbar{width:8px}.wbody::-webkit-scrollbar-thumb{background:#2b3945;border-radius:4px}
+.win.light{background:#eef3f6}
+.win.light .wbar{background:#e3eaef;border-bottom-color:#cfd9e0;color:#2b3945}
+.addr{background:#fff;border-radius:7px;height:26px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:#2b3945;margin:0 10px;white-space:nowrap;overflow:hidden}
+.wbody.site{padding:0;background:var(--sbg,#000)}
+.cs-nav{display:flex;gap:22px;align-items:center;padding:16px 22px;border-bottom:1px solid rgba(127,127,127,.2);font-size:13px;color:var(--sfg,#f4f4f2)}
+.cs-nav b{font-family:var(--sfont,var(--font));font-size:19px;margin-right:auto;font-weight:700;letter-spacing:.02em;font-style:italic}
+.cs-nav b em{font-style:italic;color:var(--sacc,#ff2a2a)}
+.cs-nav span{opacity:.7}.cs-nav span.on{opacity:1;color:var(--sacc,#ff2a2a)}
+.cs-foot{padding:10px 22px;font-size:11px;color:var(--sfg,#f4f4f2);opacity:.45;text-align:right}
+.wbody.site .widget{border:0}
+/* widget rezerwacji (przyjmuje markę klienta) */
+.widget{--wb:#000;--wf:#f4f4f2;--wa:#ff2a2a;--wfont:var(--font);background:var(--wb);color:var(--wf);padding:22px;border:1px solid rgba(127,127,127,.25)}
+.widget .wt{font-family:var(--wfont);font-size:24px;font-weight:700;line-height:1.1;margin-bottom:14px}
+.widget .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.widget .opt{border:1px solid rgba(127,127,127,.35);padding:12px;cursor:pointer;background:transparent;text-align:left;color:var(--wf)}
+.widget .opt b{display:block;font-size:14px;font-weight:500}
+.widget .opt span{font-size:12px;opacity:.7}
+.widget .opt.on{border-color:var(--wa);box-shadow:inset 0 0 0 1px var(--wa)}
+.widget .days,.widget .slots{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.widget .days button,.widget .slots button{border:1px solid rgba(127,127,127,.35);background:transparent;color:var(--wf);padding:8px 11px;font-size:13px;cursor:pointer}
+.widget .days button.on,.widget .slots button.on{background:var(--wa);border-color:var(--wa);color:var(--wb)}
+.widget .slots button[disabled]{opacity:.3;text-decoration:line-through;cursor:not-allowed}
+.widget .go{margin-top:16px;width:100%;height:48px;border:0;background:var(--wa);color:var(--wb);font-weight:700;cursor:pointer;font-size:15px}
+.widget .sum{margin-top:10px;font-size:12px;opacity:.7}
+/* kalendarz */
+.calbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.daysw{display:flex;border:1px solid var(--line2)}
+.daysw button{background:none;border:0;border-right:1px solid var(--line2);padding:9px 14px;cursor:pointer;color:var(--mute);font-size:13px}
+.daysw button:last-child{border-right:0}
+.daysw button.on{color:var(--bg);background:var(--fg)}
+.hint{color:var(--mute);font-size:13px}
+.cal{display:grid;border-top:1px solid var(--line2);border-left:1px solid var(--line2);position:relative;overflow-x:auto}
+.cal .hd{padding:10px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);font-size:12px;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .hr{padding:6px 8px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line);font-size:11px;color:var(--mute);height:40px;font-variant-numeric:tabular-nums}
+.cal .cell{border-right:1px solid var(--line2);border-bottom:1px solid var(--line);height:40px;position:relative}
+.bk{position:absolute;left:3px;right:3px;background:#17232e;border-left:2px solid var(--acc);padding:4px 7px;font-size:11.5px;line-height:1.3;cursor:pointer;z-index:2;overflow:hidden;transition:background .2s}
+.bk:hover,.bk.sel{background:#24364a}
+.bk.blk{border-left-color:var(--steel);background:repeating-linear-gradient(45deg,#121b24 0 6px,#17232e 6px 12px);color:var(--mute)}
+.bk.brk{border-left-color:#4b6175;background:#111a22;color:var(--mute)}
+.bk small{display:block;color:var(--mute)}
+.calwrap{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:12px}
+.det{border:1px solid var(--line2);padding:14px;font-size:13px;align-self:start}
+.det h4{font-size:15px;font-weight:500;margin-bottom:12px}
+.det dl{display:grid;grid-template-columns:70px 1fr;gap:8px 10px}
+.det dt{color:var(--mute)}
+.det .act{display:flex;gap:6px;margin-top:16px}
+.det .act button{flex:1;border:1px solid var(--line2);background:none;padding:9px;cursor:pointer;font-size:13px}
+.det .act button:hover{border-color:var(--fg)}
+.det .act button.ok{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+/* czat AI w panelu */
+.chat{display:flex;flex-direction:column;height:100%}
+.msgs{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:80%;padding:11px 14px;font-size:14px;line-height:1.5}
+.m.u{align-self:flex-end;background:var(--fg);color:var(--bg)}
+.m.a{align-self:flex-start;border:1px solid var(--line2);background:#0f1820}
+.m.a .wh{color:var(--acc);display:block;margin-bottom:6px;font-size:11.5px;font-weight:500}
+.confirm{border:1px solid var(--acc);padding:12px;margin-top:10px;font-size:13px}
+.confirm .r{display:flex;gap:6px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.confirm button{border:1px solid var(--line2);background:none;padding:7px 12px;cursor:pointer;font-size:12.5px}
+.confirm button.y{background:var(--acc);border-color:var(--acc);color:var(--ink);font-weight:500}
+.confirm.done{border-color:var(--line2);color:var(--mute)}
+.rep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line2);margin-top:10px}
+.rep div{padding:10px;border-right:1px solid var(--line2)}
+.rep div:last-child{border-right:0}
+.rep b{display:block;font-size:20px;font-weight:500}
+.rep span{font-size:11px;color:var(--mute)}
+.qs{display:flex;gap:6px;padding:12px;border-top:1px solid var(--line2);flex-wrap:wrap}
+.qs button{background:none;border:1px solid var(--line2);padding:7px 11px;font-size:12.5px;cursor:pointer;color:var(--fg2)}
+.qs button:hover{border-color:var(--fg);color:var(--fg)}
+.cin{display:flex;border-top:1px solid var(--line2)}
+.cin input{flex:1;min-width:0;background:none;border:0;outline:0;padding:0 16px;height:50px;font-size:16px}
+.cin button{border:0;border-left:1px solid var(--line2);background:none;padding:0 20px;cursor:pointer;font-weight:500}
+/* marka */
+.urlbar{display:flex;border:1px solid var(--line2)}
+.urlbar span{padding:0 14px;display:flex;align-items:center;color:var(--mute);border-right:1px solid var(--line2);font-size:14px}
+.urlbar input{flex:1;min-width:0;background:transparent;border:0;outline:0;padding:0 16px;height:52px;font-size:16px}
+.urlbar button{border:0;background:var(--fg);color:var(--bg);font-weight:500;padding:0 22px;cursor:pointer}
+.presets{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.presets span{color:var(--mute);font-size:13px;margin-right:4px}
+.presets button{background:none;border:1px solid var(--line2);padding:7px 12px;font-size:13px;cursor:pointer;color:var(--fg2)}
+.presets button:hover{border-color:var(--fg);color:var(--fg)}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:20px;border:1px solid var(--line2)}
+.log{padding:16px;font-size:12.5px;line-height:1.85;color:var(--fg2);border-right:1px solid var(--line2);min-height:290px;font-variant-numeric:tabular-nums}
+.log div{opacity:0;transform:translateX(-6px);transition:.35s}
+.log div.in{opacity:1;transform:none}
+.log .k{color:var(--mute)}.log .ok{color:var(--acc)}
+.found{padding:16px;min-height:290px}
+.found .row{display:grid;grid-template-columns:100px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
+.found .row:last-child{border-bottom:0}
+.found .row>span:first-child{color:var(--mute);font-size:13px}
+.sw{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sw i{width:22px;height:22px;border:1px solid rgba(127,127,127,.5);display:inline-block}
+.empty{color:var(--mute);font-size:14px;display:flex;align-items:center;justify-content:center;height:100%;text-align:center}
+.wprev{margin-top:16px;border:1px solid var(--line2);padding:16px}
+.wprev .top{color:var(--mute);display:flex;justify-content:space-between;margin-bottom:12px;font-size:13px}
+.embed{margin-top:14px;display:flex;border:1px solid var(--line2);align-items:center}
+.embed code{flex:1;padding:13px 16px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--fg2);overflow:auto;white-space:nowrap}
+.embed button{border:0;border-left:1px solid var(--line2);background:none;padding:0 18px;height:44px;cursor:pointer;font-size:13px}
+/* raporty / bony */
+.tabs2{display:flex;border:1px solid var(--line2);width:max-content;margin-bottom:14px}
+.tabs2 button{background:none;border:0;padding:8px 14px;cursor:pointer;color:var(--mute);font-size:13px}
+.tabs2 button.on{background:var(--fg);color:var(--bg)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line2)}
+.kpis div{padding:14px;border-right:1px solid var(--line2)}
+.kpis div:last-child{border-right:0}
+.kpis b{display:block;font-size:26px;font-weight:500;font-variant-numeric:tabular-nums}
+.kpis span{font-size:12px;color:var(--mute)}
+.mbars{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:16px;border-bottom:1px solid var(--line2)}
+.mbars i{flex:1;background:var(--steel);position:relative}
+.mbars i.hi{background:var(--acc)}
+.mlab{display:flex;gap:6px;margin-top:6px}
+.mlab span{flex:1;text-align:center;font-size:10.5px;color:var(--mute)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl td,.tbl th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+.tbl th{color:var(--mute);font-weight:400}
+.tag{font-size:11px;border:1px solid var(--line2);padding:2px 7px;color:var(--fg2);white-space:nowrap}
+.tag.on{border-color:var(--acc);color:var(--acc)}
+.xls{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.xls button{border:1px solid var(--line2);background:none;padding:9px 14px;cursor:pointer;font-size:13px}
+.xls button:hover{border-color:var(--fg)}
+/* powiadomienie */
+.notif{position:absolute;right:16px;top:212px;z-index:46;width:330px;display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;background:rgba(27,40,52,.72);backdrop-filter:blur(30px);border:1px solid rgba(240,245,247,.12);border-radius:18px;padding:12px 14px;color:#fff;transform:translateX(380px);transition:transform .55s cubic-bezier(.3,1.25,.5,1);font-size:13px}
+.notif.show{transform:none}
+.notif .nf-ic{width:38px;height:38px;border-radius:10px;background:linear-gradient(150deg,#F0F5F7,#B8D0DE 45%,#7394AC);color:var(--ink);font-weight:600;display:flex;align-items:flex-end;justify-content:center;font-size:20px;padding-bottom:4px;letter-spacing:-.05em}
+.notif b{display:block;font-size:13px;font-weight:500}
+.notif span{color:#c9d6df;font-size:12.5px}
+.notif em{font-style:normal;color:#93a7b6;font-size:11px;align-self:start}
+/* dock */
+.dock{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:50;display:flex;align-items:flex-end;gap:6px;padding:7px 9px;background:rgba(16,24,32,.35);backdrop-filter:blur(26px) saturate(1.4);border:1px solid rgba(240,245,247,.15);border-radius:22px;height:72px}
+.dock button{background:none;border:0;cursor:pointer;position:relative;transition:transform .2s cubic-bezier(.3,1.4,.5,1);transform-origin:50% 100%;padding:0}
+.dock button:hover{transform:scale(1.32) translateY(-4px)}
+.dock button:hover+button{transform:scale(1.12)}
+.dock button::before{content:attr(data-tip);position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);background:rgba(16,24,32,.92);color:#fff;font-size:11px;padding:4px 9px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+.dock button:hover::before{opacity:1}
+.dock button.on::after{content:"";position:absolute;bottom:-6px;left:50%;width:4px;height:4px;border-radius:50%;background:#e6eef3;transform:translateX(-50%)}
+.ic{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-direction:column;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2)}
+.ic-cal{background:#fff;color:#111}
+.ic-cal small{color:#ff3b30;font-size:10px;font-weight:600;line-height:1}
+.ic-cal b{font-size:24px;font-weight:400;line-height:1}
+.ic-web{background:linear-gradient(160deg,#2c3c4b,#101820)}
+.ic-ai{background:linear-gradient(150deg,#F0F5F7,#B8D0DE 45%,#7394AC);color:var(--ink);font-size:24px}
+.ic-brand{background:linear-gradient(160deg,#fff,#d7e2e9)}
+.ic-rep{background:linear-gradient(160deg,#35506a,#1b2b3b)}
+.ic-trash{background:rgba(240,245,247,.1)}
+.dock .sep{width:1px;height:48px;background:rgba(240,245,247,.2);margin:0 4px 4px}
+
+
+.mac{border:0!important;border-radius:16px;height:min(88vh,900px)!important;min-height:720px!important}
+
+/* KLIENCI */
+/* KLIENCI */
+.vs{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr);gap:14px;margin-top:56px;align-items:stretch}
+.vs .k{font-size:13px;color:var(--mute)}
+.vs b{display:block;font-size:clamp(24px,2.4vw,32px);font-weight:500;letter-spacing:-.03em;line-height:1.1;margin:10px 0 12px}
+.want{border:1px solid var(--line2);background:rgba(255,255,255,.7);padding:30px;display:flex;flex-direction:column}
+.want p{color:var(--fg2)}
+.want .link{margin-top:auto;padding-top:30px;color:var(--acc);font-size:14.5px}
+.got{padding:30px;background:radial-gradient(70% 90% at 100% 0%,rgba(115,148,172,.5),transparent 70%),radial-gradient(50% 70% at 0% 100%,rgba(184,208,222,.18),transparent 70%),linear-gradient(160deg,#22364b,#101820 70%)}
+.ggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 34px;margin-top:22px}
+.ggrid h4{font-weight:500;font-size:15px;color:var(--acc);padding-bottom:8px;border-bottom:1px solid var(--line2);margin-bottom:6px}
+.ggrid ul{list-style:none}
+.ggrid li{padding:6px 0 6px 18px;position:relative;color:var(--fg2);font-size:14.5px;line-height:1.45}
+.ggrid li::before{content:"";position:absolute;left:0;top:15px;width:8px;height:1px;background:var(--acc)}
+.ggrid li b{display:inline;font-size:inherit;margin:0;color:var(--fg);letter-spacing:0;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;border:1px solid var(--line2);background:rgba(255,255,255,.55)}
+.stats div{padding:22px 26px;border-right:1px solid var(--line2)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font-size:40px;font-weight:500;letter-spacing:-.04em;line-height:1;margin-bottom:6px}
+.stats span{color:var(--fg2);font-size:14.5px}
+.soon{margin-top:14px;border:1px dashed var(--line2);padding:18px;color:var(--fg2);font-size:15px}
+.soon b{color:var(--fg);font-weight:500}
+
+
+
+/* PAKIETY */
+.bill{display:flex;padding:4px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);width:max-content;max-width:100%;flex-wrap:wrap}
+.bill button{background:none;border:0;padding:10px 18px;border-radius:999px;cursor:pointer;color:var(--mute);font-size:14px}
+.bill button.on{background:var(--ink);color:#fff}
+.plan{border-radius:18px;padding:30px 28px 28px;display:flex;flex-direction:column;background:linear-gradient(170deg,#1b2b3b,#101820 70%);position:relative;overflow:hidden}
+.plan.hl{background:radial-gradient(80% 50% at 100% 0%,rgba(184,208,222,.35),transparent 70%),linear-gradient(170deg,#2a4157,#101820 75%);box-shadow:inset 0 0 0 1px rgba(184,208,222,.35)}
+.plan .tp{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mist);display:flex;justify-content:space-between;gap:10px}
+.plan .tp b{font-weight:500;background:var(--mist);color:var(--ink);padding:3px 9px;border-radius:999px;letter-spacing:.04em}
+.plan h3{font-size:30px;font-weight:500;letter-spacing:-.035em;margin-top:26px}
+.plan .what{color:var(--fg2);font-size:15px;margin-top:4px;min-height:46px}
+.plan .pr{font-weight:500;letter-spacing:-.05em;font-size:58px;line-height:1;margin:24px 0 6px;font-variant-numeric:tabular-nums}
+.plan .pr small{font-size:14px;font-weight:400;color:var(--mute);letter-spacing:0}
+.plan .setup{color:var(--mute);font-size:13.5px}
+.plan ul{list-style:none;margin:22px 0 28px;border-top:1px solid var(--line)}
+.plan li{padding:10px 0 10px 20px;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--fg2);position:relative}
+.plan li::before{content:"";position:absolute;left:0;top:18px;width:8px;height:1px;background:var(--mist)}
+.plan .pill{margin-top:auto;justify-content:space-between}
+.fsteps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 14px;padding:6px;background:var(--card);border-radius:999px;box-shadow:inset 0 0 0 1px var(--line)}
+.fsteps li{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;font-size:14px;color:var(--mute);transition:background .35s,color .35s}
+.fsteps li span{font-size:12px;letter-spacing:.06em;color:var(--hl)}
+.fsteps li.done{color:var(--fg)}
+.fsteps li.now{background:var(--ink);color:#fff}
+.fsteps li.now span{color:var(--mist)}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tier{all:unset;box-sizing:border-box;cursor:pointer;border-radius:18px;padding:26px 24px 24px;display:flex;flex-direction:column;background:#fff;box-shadow:inset 0 0 0 1px var(--line);position:relative;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,background .35s;color:var(--fg)}
+.tier:hover{transform:translateY(-3px)}
+.tier:focus-visible{outline:2px solid var(--hl);outline-offset:3px}
+.tier .tp{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.tier .tp b{font-weight:500;background:var(--mist);color:var(--ink);padding:3px 9px;border-radius:999px;letter-spacing:.04em}
+.tier .rd{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--hl);flex:none}
+.tier h3{font-size:28px;font-weight:500;letter-spacing:-.035em;margin-top:22px}
+.tier .what{color:var(--fg2);font-size:14.5px;margin-top:4px;min-height:44px}
+.tier .pr{font-weight:500;letter-spacing:-.05em;font-size:44px;line-height:1;margin:20px 0 4px;font-variant-numeric:tabular-nums}
+.tier .pr small{font-size:13px;font-weight:400;color:var(--mute);letter-spacing:0}
+.tier .pr.tx{font-size:28px;letter-spacing:-.03em;line-height:1.1}
+.tier ul{list-style:none;margin:18px 0 0;border-top:1px solid var(--line)}
+.tier li{padding:9px 0 9px 18px;border-bottom:1px solid var(--line);font-size:14px;color:var(--fg2);position:relative}
+.tier li::before{content:"";position:absolute;left:0;top:17px;width:8px;height:1px;background:var(--hl)}
+.tier li.new{color:var(--fg)}
+.tier li.new::before{background:var(--deep);height:2px;top:16px}
+.tier.on{background:radial-gradient(80% 50% at 100% 0%,rgba(184,208,222,.33),transparent 70%),linear-gradient(170deg,#2a4157,#101820 75%);color:#F0F5F7;box-shadow:0 30px 70px rgba(16,24,32,.22)}
+.tier.on .what,.tier.on li{color:rgba(240,245,247,.78)}
+.tier.on li{border-color:rgba(240,245,247,.12)}
+.tier.on ul{border-color:rgba(240,245,247,.12)}
+.tier.on .tp,.tier.on .pr small{color:rgba(240,245,247,.55)}
+.tier.on li.new{color:#fff}
+.tier.on li::before,.tier.on li.new::before{background:var(--mist)}
+.tier.on .rd{box-shadow:inset 0 0 0 5px var(--mist)}
+.tiers{align-items:start}
+.usp{margin-top:16px;border-radius:12px;padding:14px 16px;background:linear-gradient(135deg,rgba(184,208,222,.45),rgba(240,245,247,.6));box-shadow:inset 0 0 0 1px rgba(115,148,172,.35)}
+.usp b{display:block;font-weight:600;font-size:14.5px;letter-spacing:-.01em;color:var(--ink)}
+.usp p{font-size:13.5px;color:var(--deep);margin-top:4px;line-height:1.45}
+.tier.on .usp{background:rgba(184,208,222,.14);box-shadow:inset 0 0 0 1px rgba(184,208,222,.35)}
+.tier.on .usp b{color:#fff}.tier.on .usp p{color:rgba(240,245,247,.8)}
+.more{margin-top:16px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.tier.on .more{box-shadow:inset 0 0 0 1px rgba(240,245,247,.18)}
+.mbtn{all:unset;box-sizing:border-box;width:100%;cursor:pointer;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:500;line-height:1.3}
+.mbtn:focus-visible{outline:2px solid var(--hl);outline-offset:-2px}
+.mbtn i{font-style:normal;width:24px;height:24px;flex:none;border-radius:50%;background:var(--mist);color:var(--ink);display:flex;align-items:center;justify-content:center;transition:transform .3s}
+.more.op .mbtn i{transform:rotate(45deg)}
+.mw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.7,.2,1)}
+.more.op .mw{grid-template-rows:1fr}
+.mw>div{overflow:hidden}
+.more ol{list-style:none;margin:0;padding:0 14px;counter-reset:m}
+.more ol li{counter-increment:m;padding:10px 0 10px 28px;border-top:1px solid var(--line);font-size:13px;line-height:1.45;color:var(--fg2);position:relative}
+.more ol li::before{content:counter(m,decimal-leading-zero);position:absolute;left:0;top:11px;font-size:11px;color:var(--hl)}
+.more ol li b{display:block;font-weight:500;font-size:14px;color:var(--fg)}
+.tier.on .more ol li{border-color:rgba(240,245,247,.12);color:rgba(240,245,247,.72)}
+.tier.on .more ol li b{color:#fff}.tier.on .more ol li::before{color:var(--mist)}
+.mnote{padding:10px 14px 14px;font-size:12.5px;color:var(--mute)}
+.tier.on .mnote{color:rgba(240,245,247,.55)}
+.fstep2,.after{margin-top:12px;background:var(--card);border-radius:var(--R);padding:34px 36px}
+.fh{display:flex;gap:22px;align-items:flex-start;margin-bottom:24px}
+.fh>span{font-size:13px;letter-spacing:.06em;color:#fff;background:var(--ink);border-radius:999px;padding:6px 12px;flex:none}
+.fh h3{font-size:24px;font-weight:500;letter-spacing:-.03em}
+.fh p{color:var(--fg2);margin-top:4px;max-width:640px}
+.impls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.impl{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border-radius:16px;padding:22px 24px;box-shadow:inset 0 0 0 1px var(--line);display:grid;grid-template-columns:18px 1fr auto;gap:16px;align-items:start;transition:box-shadow .3s,opacity .3s;color:var(--fg)}
+.impl:focus-visible{outline:2px solid var(--hl);outline-offset:3px}
+.impl .rd{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--hl);margin-top:3px}
+.impl b{font-weight:500;font-size:18px;letter-spacing:-.02em;display:block}
+.impl p{color:var(--fg2);font-size:14.5px;margin-top:4px}
+.impl .ip{font-weight:500;font-size:20px;letter-spacing:-.03em;white-space:nowrap;text-align:right}
+.impl .ip small{display:block;font-size:12px;font-weight:400;color:var(--mute);letter-spacing:0}
+.impl.on{box-shadow:inset 0 0 0 2px var(--deep)}
+.impl.on .rd{box-shadow:inset 0 0 0 5px var(--deep)}
+.impl[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.sumbar{margin-top:12px;border-radius:var(--R);background:linear-gradient(120deg,#101820,#24384b 60%,#354B60);color:#F0F5F7;padding:34px 36px 0;position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.sumbar .sk{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mist)}
+.sumbar .sv{font-size:24px;font-weight:500;letter-spacing:-.03em;margin-top:6px}
+.sumbar .sp{color:rgba(240,245,247,.7);margin-top:4px;font-variant-numeric:tabular-nums}
+.sumbar .pill{position:relative;z-index:2}
+.sumbar .giant{grid-column:1/-1;font-size:clamp(90px,17vw,260px);font-weight:500;letter-spacing:-.065em;line-height:.78;margin:18px -8px -2px;white-space:nowrap;background:linear-gradient(90deg,#F0F5F7,#B8D0DE 40%,#7394AC 80%,rgba(115,148,172,.2));-webkit-background-clip:text;background-clip:text;color:transparent;transform:translateX(14%);opacity:.95;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.sumbar.in .giant{transform:none}
+.sumbar .giant.lg{font-size:clamp(60px,11vw,200px)}
+.sumbar .giant.sw{animation:gsw .6s cubic-bezier(.2,.7,.2,1)}
+@keyframes gsw{from{transform:translateY(30%);opacity:0}to{transform:none;opacity:.95}}
+.road4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.road4>div{background:#fff;border-radius:16px;padding:20px 22px;box-shadow:inset 0 0 0 1px var(--line);position:relative}
+.road4>div::after{content:"→";position:absolute;right:-11px;top:22px;width:22px;height:22px;border-radius:50%;background:var(--snow);color:var(--hl);font-size:12px;display:flex;align-items:center;justify-content:center;z-index:2}
+.road4>div:last-child::after{display:none}
+.road4 b{font-weight:500;font-size:17px;letter-spacing:-.02em}
+.road4 p{color:var(--fg2);font-size:14px;margin-top:6px}
+.ifs{margin-top:12px;background:#fff;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.ifh{padding:16px 22px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line)}
+.ifh b{color:var(--fg);font-weight:500}
+.ifq{border-bottom:1px solid var(--line)}
+.ifq:last-child{border-bottom:0}
+.ifq button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;padding:15px 22px;display:flex;justify-content:space-between;gap:16px;font-size:15.5px}
+.ifq button:focus-visible{outline:2px solid var(--hl);outline-offset:-2px}
+.ifq button i{font-style:normal;color:var(--hl);transition:transform .3s}
+.ifq.on button i{transform:rotate(45deg)}
+.ifq .ia{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s}
+.ifq.on .ia{grid-template-rows:1fr}
+.ifq .ia>div{overflow:hidden}
+.ifq ol{margin:0 22px 16px 40px;color:var(--fg2);font-size:14.5px}
+.ifq li{padding:2px 0}
+@media(max-width:1000px){.tiers{grid-template-columns:1fr 1fr}.road4{grid-template-columns:1fr 1fr}.road4>div::after{display:none}}
+@media(max-width:640px){.terms{grid-template-columns:1fr 1fr!important}.terms div:last-child{grid-column:1/-1}.tiers,.impls,.road4{grid-template-columns:1fr}.fsteps{grid-template-columns:1fr 1fr;border-radius:18px}.fsteps li{padding:8px 12px;font-size:13px}.fstep2,.after{padding:24px 18px}.sumbar{padding:26px 20px 0;grid-template-columns:1fr}.impl{grid-template-columns:18px 1fr}.impl .ip{grid-column:2;text-align:left}.fh{gap:14px}}
+.terms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:12px}
+.terms div{background:var(--card);border-radius:var(--r);padding:18px 20px;font-size:13.5px;color:var(--fg2)}
+.terms b{display:block;color:var(--fg);font-weight:500;font-size:20px;letter-spacing:-.02em;margin-bottom:4px}
+
+/* APLIKACJA + AI */
+/* APLIKACJA */
+.appgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:80px;align-items:center;margin-top:10px}
+.steps3{margin-top:34px;border-top:1px solid var(--line2)}
+.steps3>div{display:grid;grid-template-columns:54px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line2);align-items:baseline}
+.steps3 span{color:var(--acc);font-size:28px;font-weight:500;letter-spacing:-.03em}
+.steps3 b{display:block;font-weight:500;font-size:17px}
+.steps3 p{color:var(--fg2);font-size:15px}
+.roles{display:flex;border:1px solid var(--line2);width:max-content;max-width:100%;margin:28px auto 20px}
+.roles button{background:none;border:0;padding:11px 18px;cursor:pointer;color:var(--mute);font-size:14px;min-height:44px}
+.roles button.on{background:var(--fg);color:var(--bg)}
+.phone{width:310px;max-width:100%;margin:0 auto;aspect-ratio:9/19;border-radius:46px;padding:12px;background:linear-gradient(150deg,#3b4e60,#0b1117);box-shadow:0 40px 100px rgba(5,10,15,.6),inset 0 0 0 1px rgba(240,245,247,.15);position:relative}
+.scr{height:100%;border-radius:36px;overflow:hidden;background:#000;color:#f4f4f2;position:relative;display:flex;flex-direction:column;font-size:13px}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:96px;height:28px;border-radius:16px;background:#000;z-index:5}
+.sbar{display:flex;justify-content:space-between;padding:14px 26px 0;font-size:13px;font-weight:600;height:46px}
+.ahead{display:flex;justify-content:space-between;align-items:center;padding:8px 18px 12px;border-bottom:1px solid #1d1d1d}
+.ahead b{font-size:18px;font-weight:800;font-style:italic;letter-spacing:.02em}
+.ahead b em{color:#ff2a2a;font-style:italic}
+.ahead span{font-size:11px;color:#999;border:1px solid #333;padding:3px 8px}
+.abody{flex:1;overflow:hidden;padding:14px 16px;display:grid;gap:10px;align-content:start}
+.abody h5{font-size:12px;color:#8a8a8a;font-weight:400}
+.ak{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ak div{border:1px solid #222;padding:10px}
+.ak b{display:block;font-size:20px;font-weight:600}
+.ak span{font-size:11px;color:#8a8a8a}
+.earn{border:1px solid #ff2a2a;padding:12px}
+.earn b{display:block;font-size:24px;font-weight:700}
+.earn span{font-size:11.5px;color:#bbb}
+.li{display:grid;grid-template-columns:44px 1fr auto;gap:8px;padding:9px 0;border-bottom:1px solid #1b1b1b;align-items:center}
+.li i{font-style:normal;color:#ff2a2a;font-variant-numeric:tabular-nums}
+.li small{display:block;color:#888;font-size:11px}
+.li button{border:1px solid #333;background:none;color:#eee;font-size:11px;padding:5px 8px;cursor:pointer}
+.li button.ok{background:#ff2a2a;border-color:#ff2a2a;color:#000}
+.anav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #1d1d1d;padding:10px 6px 22px;font-size:10.5px;color:#777;text-align:center}
+.anav span.on{color:#ff2a2a}
+.push{position:absolute;left:10px;right:10px;top:-120px;z-index:6;background:rgba(40,40,40,.88);backdrop-filter:blur(20px);border-radius:18px;padding:11px 12px;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;transition:top .55s cubic-bezier(.3,1.25,.5,1);font-size:12px}
+.push.show{top:44px}
+.push .pi{width:34px;height:34px;border-radius:8px;background:#000;border:1px solid #333;display:flex;align-items:center;justify-content:center;font-weight:900;font-style:italic;color:#ff2a2a}
+.push b{display:block;font-size:12.5px}
+.push span{color:#ccc}
+.pnote{text-align:center;color:var(--mute);font-size:13px;margin-top:18px}
+
+/* AI */
+.aigrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:60px;margin-top:56px;align-items:start}
+.site2{border:1px solid var(--line2);background:#000;color:#f4f4f2;position:relative;min-height:520px;display:flex;flex-direction:column}
+.site2 .cs-nav{color:#f4f4f2}
+.site2 .cs-nav b{font-family:var(--font)}
+.site2 .cs-nav b em{color:#ff2a2a}
+.site2 .cs-nav span.on{color:#ff2a2a}
+.site2 .cs-nav span:not(.on){display:none}
+.bubble{position:absolute;right:16px;bottom:16px;width:min(360px,calc(100% - 32px));border:1px solid #2a2a2a;background:#0b0b0b;display:flex;flex-direction:column;height:440px}
+.bubble .bh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #222;font-size:13.5px}
+.bubble .bh span{font-size:11.5px;color:#4bd27a}
+.bubble .msgs{padding:14px;gap:10px}
+.bubble .m{font-size:13.5px;max-width:86%}
+.bubble .m.u{background:#f4f4f2;color:#000}
+.bubble .m.a{background:#151515;border-color:#262626}
+.bubble .m.a .wh{color:#ff2a2a}
+.bq{display:flex;gap:6px;padding:10px;border-top:1px solid #222;flex-wrap:wrap}
+.bq button{border:1px solid #333;background:none;color:#eee;padding:7px 10px;font-size:12.5px;cursor:pointer}
+.bq button.y{background:#ff2a2a;border-color:#ff2a2a;color:#000;font-weight:600}
+.hero2{padding:40px 22px;max-width:60%}
+.hero2 h4{font-size:30px;font-weight:800;font-style:italic;line-height:1.05}
+.hero2 p{color:#aaa;margin-top:10px;font-size:14px}
+.aicol h3{font-size:26px;font-weight:500;letter-spacing:-.02em;margin-bottom:10px}
+.aicol>p{color:var(--fg2);font-size:16px}
+.cmds{margin-top:26px;border-top:1px solid var(--line2)}
+.cmds>div{padding:14px 0;border-bottom:1px solid var(--line2);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:baseline}
+.cmds q{font-size:16px;color:var(--fg)}
+.cmds span{color:var(--mute);font-size:13px;white-space:nowrap}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:26px;border:1px solid var(--line2)}
+.rules div{padding:16px;border-right:1px solid var(--line2)}
+.rules div:last-child{border-right:0}
+.rules b{display:block;font-weight:500;margin-bottom:4px}
+.rules p{color:var(--fg2);font-size:13.5px}
+.never{margin-top:18px;color:var(--fg2);font-size:14.5px}
+.never b{color:var(--acc);font-weight:500}
+
+
+#aplikacja .pan{padding:110px 0 90px}
+#aplikacja .steps3>div{border-color:rgba(16,24,32,.12)}
+#ai .pan{padding:110px 0 100px}
+.site2,.bubble,.rules,.phone .scr{border-radius:14px}
+.phone .scr{border-radius:36px}
+
+/* NOC */
+/* NOC */
+#noc{background:radial-gradient(55% 80% at 100% 0%,rgba(115,148,172,.45),transparent 70%),radial-gradient(45% 70% at 0% 100%,rgba(184,208,222,.22),transparent 70%),linear-gradient(160deg,#22364b,#101820 65%);border-top:0}
+#noc .glow{display:none}
+.night{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:80px;align-items:start}
+.clock{font-weight:500;letter-spacing:-.05em;font-size:clamp(70px,10vw,150px);line-height:.9;margin-top:34px;font-variant-numeric:tabular-nums}
+.clock small{display:block;font-size:14px;font-weight:400;color:var(--mute);letter-spacing:0;margin-top:14px}
+.feed{border-top:1px solid var(--line2)}
+.ev{display:grid;grid-template-columns:70px 1fr auto;gap:18px;padding:18px 0;border-bottom:1px solid var(--line2);align-items:baseline;opacity:.2;transition:opacity .5s}
+.ev.on{opacity:1}
+.ev.now .t{color:var(--acc)}
+.ev .t{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ev b{font-weight:500;display:block}
+.ev p{color:var(--mute);font-size:14px}
+.integr{margin-top:30px;color:var(--mute);font-size:14px}
+.integr b{color:var(--fg);font-weight:500}
+
+
+#noc{background:none;border:0}
+#noc .glow{display:none}
+
+/* DLA KOGO */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:0;background:var(--card);padding:12px 18px;border-radius:999px;cursor:pointer;font-size:14.5px;color:var(--fg2);box-shadow:inset 0 0 0 1px var(--line);min-height:44px;transition:background .25s,color .25s}
+.tabs button.on{background:var(--ink);color:#fff;box-shadow:none}
+.who-card{padding:60px 56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:50px;align-items:end;min-height:340px}
+.who-card h3{font-size:clamp(34px,4.4vw,64px);font-weight:500;letter-spacing:-.045em;line-height:1}
+.who-card p{font-size:clamp(19px,1.7vw,24px);line-height:1.35;letter-spacing:-.015em;color:var(--fg2)}
+.who-card .fade{animation:fd .5s ease both}
+@keyframes fd{from{opacity:0;transform:translateY(10px)}}
+
+/* W DRODZE */
+.road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.road div{background:var(--card);border-radius:16px;padding:24px 22px 28px;transition:transform .35s,box-shadow .35s}
+.road div:hover{transform:translateY(-4px);box-shadow:0 20px 50px rgba(16,24,32,.08)}
+.road span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--steel)}
+.road b{display:block;font-size:20px;font-weight:500;letter-spacing:-.02em;margin:14px 0 10px;line-height:1.15}
+.road p{color:var(--fg2);font-size:14.5px}
+
+/* KALKULATOR */
+/* KALKULATOR */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line2);margin-top:56px;background:rgba(255,255,255,.7)}
+.inputs{padding:32px;border-right:1px solid var(--line2)}
+.fld{padding:14px 0;border-bottom:1px solid var(--line)}
+.fld:last-child{border-bottom:0}
+.fld label{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--fg2);margin-bottom:12px}
+.fld label output{color:var(--fg);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2px;background:var(--line2);outline:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;background:var(--fg);border:0;border-radius:50%;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;background:var(--fg);border:0;border-radius:50%;cursor:pointer}
+.result{padding:32px;display:flex;flex-direction:column}
+.result .lbl{color:var(--mute);font-size:14px}
+.result .big{font-weight:500;letter-spacing:-.045em;font-size:clamp(52px,6vw,86px);line-height:1;color:var(--acc);margin:14px 0 6px;font-variant-numeric:tabular-nums}
+.result .cap{color:var(--fg2)}
+.lines{margin-top:26px;border-top:1px solid var(--line2)}
+.lines div{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;gap:12px}
+.lines span:first-child{color:var(--fg2)}
+.lines span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bars{margin-top:24px;display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:120px 1fr 96px;gap:12px;align-items:center;font-size:13px;color:var(--fg2)}
+.bar i{display:block;height:10px;background:#B8D0DE;border-radius:2px;transition:width .5s}
+.bar.us i{background:var(--deep)}
+.bar span:last-child{text-align:right;color:var(--fg);font-variant-numeric:tabular-nums}
+.note{color:var(--mute);font-size:13px;margin-top:auto;padding-top:22px}
+
+
+.calc{background:var(--card)!important;border:0!important;border-radius:var(--R);overflow:hidden;margin-top:0!important}
+
+/* FAQ */
+.faqg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:60px;align-items:start}
+.faqg .side p{color:var(--fg2);margin-top:18px}
+.faqg .side a{color:var(--fg);border-bottom:1px solid var(--fg)}
+.qa{border-top:1px solid var(--line2)}
+.qi{border-bottom:1px solid var(--line2)}
+.qi button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;text-align:left;background:none;border:0;padding:22px 4px;cursor:pointer;font-size:18px;font-weight:500;letter-spacing:-.01em;min-height:44px}
+.qi button i{flex:none;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line2);display:flex;align-items:center;justify-content:center;font-style:normal;transition:transform .35s,background .35s,color .35s}
+.qi.on button i{transform:rotate(45deg);background:var(--ink);color:#fff;box-shadow:none}
+.qi .a{max-height:0;overflow:hidden;transition:max-height .45s cubic-bezier(.2,.7,.2,1)}
+.qi .a p{color:var(--fg2);padding:0 60px 24px 4px;font-size:16px}
+.qi.on .a{max-height:240px}
+
+/* KONTAKT */
+/* KONTAKT */
+.ct{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:80px}
+.ct .side p{color:var(--fg2);margin-top:22px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line2)}
+.seg label{flex:1 1 auto;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;padding:13px 14px;text-align:center;font-size:14px;color:var(--mute);border-right:1px solid var(--line2);white-space:nowrap}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:var(--fg);color:var(--bg);font-weight:500}
+.seg input:focus-visible+span{outline:2px solid var(--acc)}
+.fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;margin-top:10px}
+.f{display:flex;flex-direction:column;padding-top:22px}
+.f.full{grid-column:1/-1}
+.f label{font-size:13px;color:var(--mute);margin-bottom:6px}
+.f input,.f select,.f textarea{background:transparent;border:0;border-bottom:1px solid var(--line2);padding:10px 0;outline:0;font-size:16px;border-radius:0}
+.f select{-webkit-appearance:none;appearance:none;background:linear-gradient(45deg,transparent 50%,#7f98ab 50%) right 6px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,#7f98ab 50%) right 0 center/6px 6px no-repeat;cursor:pointer}
+.f select option{background:#fff;color:#101820}
+.f input:focus,.f select:focus,.f textarea:focus{border-bottom-color:var(--acc)}
+.f textarea{resize:vertical;min-height:90px}
+.sendrow{display:flex;justify-content:space-between;align-items:center;margin-top:30px;gap:20px;flex-wrap:wrap}
+.sendrow small{color:var(--mute);font-size:13px;max-width:330px}
+
+
+#kontakt .pan{padding:80px 60px}
+.seg{border-radius:999px!important;padding:4px;border:0!important;box-shadow:inset 0 0 0 1px var(--line2);gap:4px}
+.seg span{border:0!important;border-radius:999px}
+
+/* STOPKA */
+footer.pan{padding:70px 50px 30px}
+.ftop{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;padding-bottom:50px;border-bottom:1px solid var(--line)}
+.ftop h3{font-size:clamp(26px,2.6vw,38px);font-weight:500;letter-spacing:-.035em;line-height:1.1;max-width:520px}
+.ftop .pill{margin-top:24px}
+.fcols{display:grid;grid-template-columns:repeat(3,minmax(0,140px));gap:40px}
+.fcols h5{font-weight:400;font-size:12.5px;color:var(--mute);margin-bottom:14px;text-transform:uppercase;letter-spacing:.08em}
+.fcols ul{list-style:none;display:grid;gap:9px;font-size:14.5px;color:var(--fg2)}
+.fcols a:hover{color:var(--fg)}
+.fbig{display:flex;align-items:baseline;font-weight:600;font-size:clamp(80px,19.5vw,320px);line-height:.85;letter-spacing:-.07em;margin:60px 0 10px -.04em;user-select:none;white-space:nowrap}
+.fbig span{background:linear-gradient(180deg,#F0F5F7 10%,#B8D0DE 55%,#7394AC);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fbig i{width:.1em;height:.1em;background:var(--mist);margin-left:.03em;border-radius:.015em;box-shadow:0 0 40px rgba(184,208,222,.6)}
+.fbot{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;gap:20px;flex-wrap:wrap}
+.fbot b{color:var(--fg);font-weight:500}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:14px 22px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:.3s;z-index:90;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* drobne zaokrąglenia w środku */
+.daysw,.tabs2,.urlbar,.cgrid,.wprev,.embed,.det,.kpis,.want,.got,.stats,.soon{border-radius:var(--r);overflow:hidden}
+.presets button,.qs button,.bq button,.xls button,.confirm,.confirm button,.m,.det .act button,.tag,.ahead span,.ak div,.earn,.li button,.roles button{border-radius:8px}
+.roles{border-radius:999px;border:0!important;background:var(--card);padding:4px;box-shadow:inset 0 0 0 1px rgba(16,24,32,.1)}
+.roles button{border-radius:999px}
+.roles button.on{background:var(--ink)!important;color:#fff!important}
+
+/* ============ RESPONSYWNOŚĆ ============ */
+@media (max-width:900px){
+ .mac{height:auto!important;max-height:none;min-height:0!important;padding:46px 12px 104px}
+ .wl,.wr,.notif{display:none}
+ .notch{width:250px}.notch.open{width:calc(100% - 24px);height:250px}
+ .win{position:relative;left:auto!important;top:auto!important;width:100%!important;height:auto!important;margin-bottom:14px;z-index:5!important}
+ .win.hide{opacity:1;transform:none;pointer-events:auto}
+ .win.max{width:100%!important}
+ .win .chat{height:440px}
+ .calwrap{grid-template-columns:1fr}
+ .dock{max-width:calc(100% - 24px);overflow-x:auto;height:62px}
+ .ic{width:46px;height:46px}
+ .dock button:hover{transform:none}
+ .cs-nav span:not(.on){display:none}
+ .mb-l span,.mb-r>span:first-child,.mb-r svg{display:none}
+ .mb-r{font-size:11px}
+ .bubble{position:relative;right:auto;bottom:auto;width:auto;margin:0 12px 12px;height:420px}
+ .hero2{padding:26px 18px}
+ .site2{min-height:0}
+}
+@media (max-width:1000px){
+ .links{display:none}
+ .cgrid,.calc,.faqg,.ct,.appgrid,.aigrid,.vs,.night,.who-card{grid-template-columns:1fr}
+ .log{border-right:0;border-bottom:1px solid var(--line2);min-height:0}
+ .found{min-height:0}
+ .inputs{border-right:0;border-bottom:1px solid var(--line2)}
+ .plans{grid-template-columns:1fr}
+ .plan .what{min-height:0}
+ .terms{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .road{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .appgrid,.aigrid,.ct,.night,.faqg{gap:50px}
+ .stmt-card{grid-template-columns:1fr;gap:10px}
+ .stmt-foot{grid-column:1}
+ .mod .mb{grid-template-columns:1fr}
+ .mod .mb p,.chips{grid-column:1}
+ .who-card{gap:24px;min-height:0}
+}
+@media (max-width:640px){
+ .wrap{padding:0 20px}
+ .sec{padding:90px 0}
+ .pan{margin:6px;border-radius:18px}
+ .hstats{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 20px}
+ .hero .txt{padding-top:120px}
+ .hero .cta .pill{width:100%;justify-content:space-between}
+ .dots.a{right:-60px;top:12%;width:220px;height:220px}
+ .stmt-card{padding:40px 22px}
+ .mod .mh{grid-template-columns:34px minmax(0,1fr) 40px;gap:10px;padding:20px 12px}
+ .mod .mb{padding:0 12px}
+ .mod .ar{width:38px;height:38px}
+ #system .pan,#aplikacja .pan,#ai .pan{padding-top:80px}
+ .mac-wrap{padding:0 8px 8px}
+ .widget .opts{grid-template-columns:1fr}
+ .fg{grid-template-columns:1fr}
+ .found .row{grid-template-columns:82px 1fr}
+ .ev{grid-template-columns:56px 1fr}
+ .bar{grid-template-columns:90px 1fr 84px}
+ .terms,.road,.rules,.ggrid,.stats{grid-template-columns:1fr}
+ .stats div{border-right:0;border-bottom:1px solid var(--line2)}
+ .want,.got{padding:22px}
+ .rules div{border-right:0;border-bottom:1px solid var(--line2)}
+ .hero2{max-width:100%}
+ .kpis b{font-size:20px}
+ .combo{padding:30px 22px 0}
+ .who-card{padding:36px 24px}
+ #kontakt .pan{padding:50px 20px}
+ footer.pan{padding:50px 22px 24px}
+ .fcols{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .qi .a p{padding-right:4px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}#intro{display:none}.hero .ln,.hero .tag,.hero .sub,.hero .cta,.hstats{opacity:1;transform:none}.stmt span{color:var(--fg)}}
+</style>
+</head>
+<body>
+<div id="intro"><div class="cur"><div class="wm"></div></div></div>
+
+<nav class="top dk" id="nav">
+ <div class="in">
+  <a href="#" class="logo">rezervly<i></i></a>
+  <div class="links"><a href="#system">Demo</a><a href="#klienci">Klienci</a><a href="#moduly">Moduły</a><a href="#oferta">Oferta</a><a href="#ai">AI</a><a href="#faq">FAQ</a></div>
+  <a href="#kontakt" class="pill sm">Umów rozmowę<i>→</i></a>
+ </div>
+</nav>
+
+<!-- HERO -->
+<header class="pan hero dk">
+ <canvas id="hdots" aria-hidden="true"></canvas><div class="dots a"></div>
+ <div class="txt">
+  <div class="tag">Rezerwacje · płatności · panel · AI</div>
+  <h1><span class="ln">Rezerwacje</span><span class="ln"><em>w Twojej</em> stronie<span class="pt">.</span></span></h1>
+  <p class="sub">Klient rezerwuje i płaci u Ciebie, nie na cudzej platformie. Ty i recepcja macie panel, aplikację na telefon i asystenta AI. Bez prowizji od rezerwacji.</p>
+  <div class="cta"><a href="#system" class="pill">Zobacz demo<i>↓</i></a><a href="#oferta" class="pill ghost">Oferta i ceny<i>→</i></a></div>
+ </div>
+ <div class="hstats">
+  <div><b>24/7</b><span>rezerwacje i płatności online</span></div>
+  <div><b>0 zł</b><span>prowizji od rezerwacji</span></div>
+  <div><b>3 role</b><span>szef, recepcja, pracownik</span></div>
+  <div><b>1 link</b><span>aplikacja z Twoim logo</span></div>
+ </div>
+</header>
+
+<!-- ZDANIE -->
+<section class="stmt-sec">
+ <div class="wrap">
+  <div class="pan white stmt-card" style="margin:0">
+   <div class="eyebrow">Czym jest Rezervly</div>
+   <p class="stmt" id="stmt">Zamieniamy Twoją stronę w recepcję, która nigdy nie śpi. Klient wybiera termin i płaci od razu, a Ty widzisz wszystko w jednym miejscu. |Rezerwacje, płatności, zespół i AI w jednym systemie pod Twoją marką.</p>
+   <div class="stmt-foot"><span>Zbudowane i utrzymywane przez studio The Domain.</span><a href="#moduly" class="pill sm ghost">Co dostajesz<i>↓</i></a></div>
+  </div>
+ </div>
+</section>
+
+<!-- MODUŁY -->
+<section id="moduly" class="sec" style="padding-top:20px">
+ <div class="wrap">
+  <div class="sec-head">
+   <div class="rv"><div class="eyebrow">Co dostajesz</div><h2 class="d h2">Sześć modułów<span class="pt">.</span><br><span class="g">Jeden system<span class="pt">.</span></span></h2></div>
+   <p class="lead rv">Bez składania pięciu narzędzi w całość. Wszystko działa razem, w kolorach Twojej marki, i rośnie razem z firmą.</p>
+  </div>
+  <div class="mods rv" id="mods"></div>
+ </div>
+</section>
+
+<!-- DEMO -->
+<section id="system">
+ <div class="pan navy dk">
+  <div class="wrap">
+   <div class="sec-head">
+    <div class="rv"><div class="eyebrow">Demo systemu</div><h2 class="d h2">Cały system<span class="pt">.</span><br><span class="g">Na jednym ekranie<span class="pt">.</span></span></h2></div>
+    <p class="lead rv">To nie jest film. Przeciągaj okna, otwieraj aplikacje z Docka i najedź na notch. Wszystkie dane są przykładowe.</p>
+   </div>
+  </div>
+  <div class="mac-wrap">
+ <div class="mac dk" id="mac">
+  <div class="wall"></div>
+  <div class="menubar">
+   <div class="mb-l"><b class="mb-logo">rezervly<i></i></b><span>Plik</span><span>Edycja</span><span>Widok</span><span>Okno</span><span>Pomoc</span></div>
+   <div class="mb-r"><span>100%</span><svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M7.5 10.5l2-2.3a2.8 2.8 0 00-4 0l2 2.3zM3.6 6.3a5.5 5.5 0 017.8 0M1.4 3.9a8.6 8.6 0 0112.2 0" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg><span id="mbClock">—</span></div>
+  </div>
+
+  <div class="notch" id="notch">
+   <div class="n-mini"><span class="n-live"></span><span id="nText">Nowa rezerwacja · BMW M4 · 18:00</span><span class="n-eq"><i></i><i></i><i></i></span></div>
+   <div class="n-full">
+    <div class="n-head"><span>Dziś w salonie</span><span class="n-badge">na żywo</span></div>
+    <div class="n-cols">
+     <div class="n-next" id="nNext"></div>
+     <div class="n-stats"><b>18</b><span>rezerwacji dziś</span><b>4</b><span>wolne terminy</span></div>
+    </div>
+    <div class="n-acts"><button data-open="panel">Kalendarz</button><button data-open="ai">Zapytaj AI</button><button data-open="rep">Raporty</button></div>
+   </div>
+  </div>
+
+  <div class="wl">
+   <div class="wg">
+    <div class="ac-top"><span class="ac-ic">r</span><div><b>Rezervly</b><span>System rezerwacji w Twojej stronie</span></div></div>
+    <button class="ac-btn" data-open="brand">Zobacz w swojej marce</button>
+    <div class="ac-meta"><span>Demo · dane przykładowe</span><span>by The Domain</span></div>
+   </div>
+   <div class="wg">
+    <div class="wg-l">Dziś</div>
+    <div class="td-row"><b id="tdCount">18</b><span>rezerwacji</span></div>
+    <div class="td-bar"><i style="width:72%"></i></div>
+    <div class="td-meta"><span>Obłożenie 72%</span><span>4 wolne</span></div>
+    <div class="td-next">Następna: <b>15:00 · BMW M4 F82</b></div>
+   </div>
+   <button class="wg ai-wg" data-open="ai">
+    <div class="wg-l">Asystent AI</div>
+    <div class="ai-fake">Zrób rezerwację na sobotę na 14<span>↵</span></div>
+   </button>
+  </div>
+
+  <div class="wr">
+   <div class="wg date-wg"><span class="dw-d" id="dwDay">PIĄTEK</span><b id="dwNum">18</b><span class="dw-t">Jutro</span><span class="dw-x">21 rezerwacji · 2 eventy</span></div>
+   <div class="wg earn-wg"><div class="wg-l">System zarobił Ci</div><b>41 260 zł</b><span>w grudniu, bez prowizji</span></div>
+  </div>
+
+  <!-- okna -->
+  <div class="win" id="win-panel" data-w="panel">
+   <div class="wbar"><span class="tl"><i class="tc"></i><i class="tm"></i><i class="tz"></i></span><b>Kalendarz</b><span></span></div>
+   <div class="wbody">
+    <div class="calbar">
+     <div class="daysw" id="daysw"><button class="on" data-d="0">Pt 18.12</button><button data-d="1">Sb 19.12</button><button data-d="2">Nd 20.12</button></div>
+     <span class="hint">Kliknij rezerwację</span>
+    </div>
+    <div class="calwrap">
+     <div class="cal" id="cal"></div>
+     <div class="det" id="det"><h4>Wybierz rezerwację</h4><p style="color:var(--mute)">Szczegóły, płatność i przypomnienia pojawią się tutaj.</p></div>
+    </div>
+   </div>
+  </div>
+
+  <div class="win light" id="win-site" data-w="site">
+   <div class="wbar"><span class="tl"><i class="tc"></i><i class="tm"></i><i class="tz"></i></span>
+    <div class="addr"><span>🔒</span><span id="siteUrl">2realsimracing.com/rezerwacja</span></div><span></span></div>
+   <div class="wbody site">
+    <div class="cs-nav"><b id="csBrand"><em>2</em>REAL SIMRACING</b><span>Symulatory</span><span>Cennik</span><span class="on">Rezerwacja</span><span>Kontakt</span></div>
+    <div class="widget" id="w2"></div>
+    <div class="cs-foot">Rezerwacje: Rezervly</div>
+   </div>
+  </div>
+
+  <div class="win" id="win-ai" data-w="ai">
+   <div class="wbar"><span class="tl"><i class="tc"></i><i class="tm"></i><i class="tz"></i></span><b>Asystent AI</b><span></span></div>
+   <div class="wbody np">
+    <div class="chat">
+     <div class="msgs" id="msgs"><div class="m a"><span class="wh">Asystent</span>Cześć. Mogę zrobić rezerwację, zablokować termin, dodać kod rabatowy albo przygotować raport. Każdą zmianę zatwierdzasz Ty.</div></div>
+     <div class="qs" id="qs"><button>Zrób rezerwację na 23.12 na 14</button><button>Zablokuj sobotę 18–20</button><button>Dodaj kod −20% od pon. do pt.</button><button>Raport z listopada</button><button>Zwróć pieniądze klientowi</button></div>
+     <form class="cin" id="cin"><input id="cq" placeholder="Napisz do asystenta…" autocomplete="off" aria-label="Polecenie dla asystenta"><button>Wyślij</button></form>
+    </div>
+   </div>
+  </div>
+
+  <div class="win" id="win-brand" data-w="brand">
+   <div class="wbar"><span class="tl"><i class="tc"></i><i class="tm"></i><i class="tz"></i></span><b>Twoja marka</b><span></span></div>
+   <div class="wbody">
+    <p class="hint" style="margin-bottom:12px">Przy wdrożeniu ustawiamy system w kolorach i czcionce Twojej strony. Zobacz, jak by to wyglądało.</p>
+    <form class="urlbar" id="urlForm"><span>https://</span><input id="url" value="2realsimracing.com" autocomplete="off" spellcheck="false" aria-label="Adres strony"><button>Pokaż</button></form>
+    <div class="presets"><span>Przykłady</span><button data-u="2realsimracing.com">2realsimracing.com</button><button data-u="escape-zone.pl">escape-zone.pl</button><button data-u="klinika-usmiech.pl">klinika-usmiech.pl</button><button data-u="detailing-mokotow.pl">detailing-mokotow.pl</button></div>
+    <div class="cgrid">
+     <div class="log" id="log"><div class="in k">Wpisz adres i kliknij „Pokaż”</div></div>
+     <div class="found" id="found"><div class="empty">Tu pojawi się wygląd Twojej marki.</div></div>
+    </div>
+    <div class="wprev" id="wprev" style="display:none">
+     <div class="top"><span>Rezerwacja w Twojej marce</span><span id="wprevDom"></span></div>
+     <div class="widget" id="w1"></div>
+     <div class="embed"><code id="code"></code><button id="copy">Kopiuj</button></div>
+    </div>
+   </div>
+  </div>
+
+  <div class="win" id="win-rep" data-w="rep">
+   <div class="wbar"><span class="tl"><i class="tc"></i><i class="tm"></i><i class="tz"></i></span><b>Raporty, rabaty i bony</b><span></span></div>
+   <div class="wbody">
+    <div class="tabs2" id="repTabs"><button class="on" data-t="r">Raport</button><button data-t="k">Rabaty</button><button data-t="b">Bony</button></div>
+    <div id="repBody"></div>
+   </div>
+  </div>
+
+  <div class="notif" id="notif"><span class="nf-ic">r</span><div><b id="nfT">Nowa rezerwacja</b><span id="nfB">Michał K. · BMW M4 · sob 18:00</span></div><em>teraz</em></div>
+
+  <div class="dock" id="dock">
+   <button data-open="panel" data-tip="Kalendarz"><span class="ic ic-cal"><small>PT</small><b>18</b></span></button>
+   <button data-open="site" data-tip="Strona klienta"><span class="ic ic-web"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></span></button>
+   <button data-open="ai" data-tip="Asystent AI"><span class="ic ic-ai">✦</span></button>
+   <button data-open="rep" data-tip="Raporty, rabaty, bony"><span class="ic ic-rep"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#F0F5F7" stroke-width="1.7"><path d="M5 20V10M10 20V4M15 20v-7M20 20V8"/></svg></span></button>
+   <button data-open="brand" data-tip="Twoja marka"><span class="ic ic-brand"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#101820" stroke-width="1.7"><circle cx="8" cy="9" r="2"/><circle cx="15" cy="7" r="2"/><circle cx="17" cy="14" r="2"/><path d="M12 21a9 9 0 110-18c5 0 9 3.6 9 8 0 2.5-2 4-4.5 4H14a2 2 0 00-1.5 3.3A1.6 1.6 0 0112 21z"/></svg></span></button>
+   <span class="sep"></span>
+   <button data-tip="Kosz" class="trash"><span class="ic ic-trash"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#c9d6df" stroke-width="1.5"><path d="M5 7h14l-1.2 13H6.2L5 7zM9 7V4h6v3M3 7h18"/></svg></span></button>
+  </div>
+ </div>
+
+  </div>
+ </div>
+</section>
+
+<!-- KLIENCI -->
+<section id="klienci" class="sec">
+ <div class="wrap">
+  <div class="sec-head">
+   <div class="rv"><div class="eyebrow">Klienci · 2Real Simracing</div><h2 class="d h2">Grzegorz chciał stronę z rezerwacją.<br><span class="g">Dostał cały system.</span></h2></div>
+   <p class="lead rv">2Real Simracing to salon symulatorów jazdy w Warszawie i nasz pierwszy klient. Dziś każda jazda jest tam rezerwowana i opłacana na stronie, a cały salon działa z jednego panelu.</p>
+  </div>
+  <div class="vs rv">
+   <div class="want">
+    <span class="k">Co chciał</span>
+    <b>Ładną stronę i rezerwacje online.</b>
+    <p>Klient wybiera symulator, godzinę i płaci. Tyle miało wystarczyć.</p>
+    <a class="link" href="https://2realsimracing.com" target="_blank" rel="noopener">Zobacz na żywo: 2realsimracing.com ↗</a>
+   </div>
+   <div class="got dk">
+    <span class="k">Co dostał</span>
+    <b>Cały salon w jednym panelu.</b>
+    <div class="ggrid" id="ggrid"></div>
+   </div>
+  </div>
+  <div class="stats rv">
+   <div><b>24/7</b><span>rezerwacje i płatności na stronie salonu</span></div>
+   <div><b>3</b><span>osobne konta: właściciel, recepcja, księgowość</span></div>
+   <div><b>0 zł</b><span>prowizji od rezerwacji</span></div>
+  </div>
+  <p class="soon rv"><b>Wkrótce:</b> rozmowa z Grzegorzem o tym, jak system działa u niego na co dzień. Niezdecydowanych chętnie połączymy z nim bezpośrednio.</p>
+ </div>
+</section>
+
+
+
+<!-- OFERTA (lejek) -->
+<section id="oferta" class="sec">
+ <div class="wrap">
+  <div class="sec-head">
+   <div class="rv"><div class="eyebrow">Oferta</div><h2 class="d h2">Wybierz wersję<span class="pt">.</span><br><span class="g">Resztę zrobimy razem<span class="pt">.</span></span></h2></div>
+   <div class="rv"><div class="bill" id="bill"><button class="on" data-b="m">Miesięcznie</button><button data-b="y">Rok z góry, 2 miesiące gratis</button></div></div>
+  </div>
+
+  <ol class="fsteps rv" id="fsteps">
+   <li data-s="1"><span>01</span>Wersja</li>
+   <li data-s="2"><span>02</span>Wdrożenie</li>
+   <li data-s="3"><span>03</span>Rozmowa i wprowadzenie</li>
+   <li data-s="4"><span>04</span>Start</li>
+  </ol>
+
+  <div class="tiers rv" id="tiers" role="radiogroup" aria-label="Wersja systemu"></div>
+
+  <div class="fstep2 rv" id="impl">
+   <div class="fh"><span>02</span><div><h3>Jak wdrażamy?</h3><p id="implNote">Wybierz, kto wstawia system na Twoją stronę.</p></div></div>
+   <div class="impls" id="impls" role="radiogroup" aria-label="Sposób wdrożenia"></div>
+  </div>
+
+  <div class="sumbar rv" id="sumbar">
+   <div class="sl">
+    <div class="sk">Twój wybór</div>
+    <div class="sv" id="sumTxt"></div>
+    <div class="sp" id="sumPr"></div>
+   </div>
+   <a href="#kontakt" class="pill" id="sumGo">Umów rozmowę<i>→</i></a>
+   <div class="giant" id="sumGiant">Plus</div>
+  </div>
+
+  <div class="after rv">
+   <div class="fh"><span>03</span><div><h3>Po wyborze: rozmowa i wprowadzenie w system</h3><p>Nie zostawiamy Cię z linkiem i fakturą. Każde wdrożenie kończy się tym, że Ty i recepcja wiecie, co klikać.</p></div></div>
+   <div class="road4">
+    <div><b>Rozmowa</b><p>Poznajemy Twoją firmę: usługi, stanowiska, godziny, ceny. W wersji Na wymiar ustalamy zakres i wycenę.</p></div>
+    <div><b>Wdrożenie</b><p id="roadImpl">Zakładamy system na Twojej stronie, w Twoich kolorach. Przenosimy klientów z Booksy.</p></div>
+    <div><b>Wprowadzenie</b><p>Pokazuję panel krok po kroku Tobie i recepcji. Robimy razem pierwsze rezerwacje.</p></div>
+    <div><b>Instrukcja</b><p>Dostajesz pełną instrukcję i procedury „Co zrobić, jeżeli…”, żeby nikt nie musiał dzwonić z pytaniem.</p></div>
+   </div>
+   <div class="ifs">
+    <div class="ifh">Z instrukcji: <b>Co zrobić, jeżeli…</b></div>
+    <div class="ifl" id="ifl"></div>
+   </div>
+  </div>
+
+  <div class="terms rv" id="terms"></div>
+ </div>
+</section>
+
+<!-- APLIKACJA -->
+<section id="aplikacja"><div class="pan sky">
+ <div class="wrap appgrid">
+  <div class="rv">
+   <div class="eyebrow">Aplikacja · od wersji Plus</div>
+   <h2 class="d h2">Aplikacja z Twoim logo.<br><span class="g">Bez App Store.</span></h2>
+   <p class="lead" style="margin-top:22px">Wysyłamy zespołowi jeden link. Każdy dodaje go do ekranu głównego i po zalogowaniu widzi swoją wersję: szef, recepcja albo pracownik.</p>
+   <div class="steps3">
+    <div><span>1</span><div><b>Jeden link</b><p>Działa na iPhonie i Androidzie, nic nie trzeba pobierać ze sklepu.</p></div></div>
+    <div><span>2</span><div><b>„Dodaj do ekranu głównego”</b><p>Ikona z Twoim logo ląduje obok innych aplikacji.</p></div></div>
+    <div><span>3</span><div><b>Powiadomienia o rezerwacjach</b><p>Nowa rezerwacja, płatność albo odwołanie od razu na telefonie.</p></div></div>
+   </div>
+  </div>
+  <div class="rv">
+   <div class="roles" id="roles"><button class="on" data-r="szef">Szef</button><button data-r="recepcja">Recepcja</button><button data-r="pracownik">Pracownik</button></div>
+   <div class="phone">
+    <div class="scr">
+     <div class="island"></div>
+     <div class="push" id="push"><span class="pi">2</span><div><b>Nowa rezerwacja</b><span id="pushB">Kasia P. · Motion 6DOF · sob 16:00 · opłacone</span></div></div>
+     <div class="sbar"><span id="phTime">9:41</span><span>●●● ▮</span></div>
+     <div class="ahead"><b><em>2</em>REAL</b><span id="roleTag">Szef</span></div>
+     <div class="abody" id="abody"></div>
+     <div class="anav" id="anav"></div>
+    </div>
+   </div>
+   <p class="pnote">Przykład: aplikacja w barwach 2Real Simracing. Dane przykładowe.</p>
+  </div>
+ </div>
+</div></section>
+
+
+
+<!-- AI -->
+<section id="ai"><div class="pan navy dk">
+ <div class="wrap">
+  <div class="sec-head">
+   <div class="rv"><div class="eyebrow">Asystent AI · wersja Pro</div><h2 class="d h2">Odpowiada klientom.<br><span class="g">Słucha Twoich poleceń.</span></h2></div>
+   <p class="lead rv">Dwa narzędzia w jednym dodatku: czat 24/7 na Twojej stronie i asystent w panelu dla szefa i recepcji. Liczby zawsze liczy system, AI tylko rozumie i opisuje.</p>
+  </div>
+  <div class="aigrid">
+   <div class="rv">
+    <div class="site2" id="site2">
+     <div class="cs-nav"><b><em>2</em>REAL SIMRACING</b><span>Symulatory</span><span>Cennik</span><span>Rezerwacja</span><span class="on">Napisz do nas</span></div>
+     <div class="hero2"><h4>Jazda na torze.<br>Bez wychodzenia z Warszawy.</h4><p>Strona klienta z kafelkiem „Napisz do nas”.</p></div>
+     <div class="bubble">
+      <div class="bh"><b>Napisz do nas</b><span>● odpowiada od razu</span></div>
+      <div class="msgs" id="bmsgs"></div>
+      <div class="bq" id="bq"></div>
+     </div>
+    </div>
+   </div>
+   <div class="aicol rv">
+    <h3>Czat 24/7 na stronie</h3>
+    <p>Odpowiada na pytania z Twojego regulaminu i cennika, sprawdza wolne terminy i robi rezerwację w rozmowie. Klient płaci tak samo jak na stronie.</p>
+    <h3 style="margin-top:40px">AI w panelu</h3>
+    <p>Piszesz jak do pracownika. Asystent przygotowuje zmianę, a Ty ją zatwierdzasz.</p>
+    <div class="cmds">
+     <div><q>Zrób rezerwację na 23.08 na 14</q><span>rezerwacja</span></div>
+     <div><q>Raport ze stycznia</q><span>raport Excel</span></div>
+     <div><q>Zablokuj sobotę</q><span>blokada</span></div>
+     <div><q>Kod −20% od poniedziałku do piątku</q><span>rabat</span></div>
+    </div>
+    <div class="rules">
+     <div><b>Potwierdź</b><p>Każda zmiana czeka na Twoje kliknięcie.</p></div>
+     <div><b>Historia</b><p>Widzisz, kto i kiedy co zmienił.</p></div>
+     <div><b>Cofnij</b><p>Jednym kliknięciem wracasz do stanu sprzed zmiany.</p></div>
+    </div>
+    <p class="never"><b>AI nigdy nie</b> zmienia strony ani kodu, nie robi zwrotów i nie usuwa danych.</p>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+
+
+<!-- NOC -->
+<section id="noc" class="sec">
+ <div class="wrap night">
+  <div class="rv">
+   <div class="eyebrow">Jak to działa</div>
+   <h2 class="d h2">Pracuje,<br><span class="g">kiedy śpisz.</span></h2>
+   <div class="clock" id="clock">22:58<small>Jedna noc z życia systemu</small></div>
+  </div>
+  <div class="rv">
+   <div class="feed" id="feed">
+    <div class="ev" data-t="23:14"><span class="t">23:14</span><div><b>Nowa rezerwacja z Instagrama</b><p>Klient wybiera BMW M4 na sobotę, 60 minut.</p></div></div>
+    <div class="ev" data-t="23:15"><span class="t">23:15</span><div><b>Płatność BLIK potwierdzona</b><p>Termin zablokowany, nikt go już nie zajmie.</p></div></div>
+    <div class="ev" data-t="23:15"><span class="t">23:15</span><div><b>Potwierdzenie mailem i SMS</b><p>Bez Twojego udziału, od razu do klienta.</p></div></div>
+    <div class="ev" data-t="01:42"><span class="t">01:42</span><div><b>Pytanie na czacie: „Czy mogę przyjść z dzieckiem?”</b><p>Czat AI odpowiada z Twojego regulaminu.</p></div></div>
+    <div class="ev" data-t="09:00"><span class="t">09:00</span><div><b>Przypomnienie SMS przed wizytą</b><p>Mniej osób, które zapominają przyjść.</p></div></div>
+    <div class="ev" data-t="09:01"><span class="t">09:01</span><div><b>Ty pijesz kawę</b><p>W aplikacji czeka podsumowanie nocy.</p></div></div>
+   </div>
+   <p class="integr">W środku: płatności <b>Tpay</b> (BLIK, karta, Apple Pay, Google Pay), SMS-y <b>SMSAPI</b>, maile, raporty do <b>Excela</b>.</p>
+  </div>
+ </div>
+</section>
+
+
+
+<!-- DLA KOGO -->
+<section id="dlakogo" class="sec" style="padding-top:40px">
+ <div class="wrap">
+  <div class="sec-head">
+   <div class="rv"><div class="eyebrow">Dla kogo</div><h2 class="d h2">Dla firm, w których<br><span class="g">rezerwacja jest coś warta<span class="pt">.</span></span></h2></div>
+   <p class="lead rv">Tam, gdzie jedna wizyta to 150–500 zł, każdy pusty termin boli. Wybierz swoją branżę.</p>
+  </div>
+  <div class="tabs rv" id="tabs"></div>
+  <div class="pan navy dk who-card rv" id="whoCard" style="margin:0"></div>
+ </div>
+</section>
+
+<!-- W DRODZE -->
+<section id="wkrotce" class="sec" style="padding-top:20px">
+ <div class="wrap">
+  <div class="sec-head">
+   <div class="rv"><div class="eyebrow">W drodze</div><h2 class="d h2">Co dokładamy<br><span class="g">w kolejnych miesiącach<span class="pt">.</span></span></h2></div>
+   <p class="lead rv">Każda nowa funkcja trafia do wszystkich firm w abonamencie, bez dopłat za aktualizacje.</p>
+  </div>
+  <div class="road rv" id="road"></div>
+ </div>
+</section>
+
+<!-- KALKULATOR -->
+<section id="kalkulator" class="sec" style="padding-top:20px">
+ <div class="wrap">
+  <div class="sec-head">
+   <div class="rv"><div class="eyebrow">Kalkulator</div><h2 class="d h2">Ile oddajesz<br><span class="g">platformom?</span></h2></div>
+   <p class="lead rv">Prowizje za klientów, abonamenty, nieobecności i czas przy telefonie. Ustaw swoje liczby. Wartości startowe to przykład dla małego salonu.</p>
+  </div>
+  <div class="calc rv">
+   <div class="inputs">
+    <div class="fld"><label for="i_v">Rezerwacje w miesiącu <output id="o_v"></output></label><input type="range" id="i_v" min="40" max="1200" step="10" value="300"></div>
+    <div class="fld"><label for="i_p">Średnia cena rezerwacji <output id="o_p"></output></label><input type="range" id="i_p" min="50" max="600" step="10" value="200"></div>
+    <div class="fld"><label for="i_n">Nowi klienci z platform z prowizją <output id="o_n"></output></label><input type="range" id="i_n" min="0" max="40" step="1" value="10"></div>
+    <div class="fld"><label for="i_c">Prowizja za nowego klienta <output id="o_c"></output></label><input type="range" id="i_c" min="0" max="50" step="1" value="45"></div>
+    <div class="fld"><label for="i_s">Abonamenty obecnych narzędzi <output id="o_s"></output></label><input type="range" id="i_s" min="0" max="1000" step="10" value="250"></div>
+    <div class="fld"><label for="i_ns">Nieobecności bez zapłaty <output id="o_ns"></output></label><input type="range" id="i_ns" min="0" max="20" step="1" value="5"></div>
+    <div class="fld"><label for="i_ph">Rezerwacje przez telefon <output id="o_ph"></output></label><input type="range" id="i_ph" min="0" max="100" step="5" value="40"></div>
+   </div>
+   <div class="result">
+    <span class="lbl">Rocznie tracisz około</span>
+    <div class="big" id="r_tot">0 zł</div>
+    <div class="cap" id="r_cap"></div>
+    <div class="lines" id="r_lines"></div>
+    <div class="bars" id="r_bars"></div>
+    <p class="note" id="r_note"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+
+
+<!-- FAQ -->
+<section id="faq" class="sec" style="padding-top:40px">
+ <div class="wrap faqg">
+  <div class="side rv"><div class="eyebrow">FAQ</div><h2 class="d h2">Pytania<span class="pt">,</span><br><span class="g">odpowiedzi<span class="pt">.</span></span></h2><p>Nie ma tu Twojego pytania? <a href="#kontakt">Napisz do nas</a>.</p></div>
+  <div class="qa rv" id="qa"></div>
+ </div>
+</section>
+
+<!-- KONTAKT -->
+<section id="kontakt" class="sec">
+ <div class="wrap"><div class="pan white ct" style="margin:0">
+  <div class="side rv">
+   <div class="eyebrow">Kontakt</div>
+   <h2 class="d h2">Pokażemy system<br><span class="g">na Twojej stronie.</span></h2>
+   <p>Odpisujemy w ciągu jednego dnia roboczego. Na rozmowie pokażemy demo w Twoich kolorach i policzymy, ile Ci się zwróci.</p>
+  </div>
+  <form class="rv" id="cform" novalidate>
+   <div class="seg" role="radiogroup" aria-label="Pakiet">
+    <label><input type="radio" name="plan" id="p_1" value="Start"><span>Start</span></label>
+    <label><input type="radio" name="plan" id="p_2" value="Plus"><span>Plus</span></label>
+    <label><input type="radio" name="plan" id="p_k" value="Pro"><span>Pro z AI</span></label>
+    <label><input type="radio" name="plan" id="p_c" value="Na wymiar"><span>Na wymiar</span></label>
+    <label><input type="radio" name="plan" id="p_0" value="Nie wiem" checked><span>Jeszcze nie wiem</span></label>
+   </div>
+   <div class="seg" role="radiogroup" aria-label="Wdrożenie" style="margin-top:8px">
+    <label><input type="radio" name="wdr" id="w_my" value="Przez Was" checked><span>Wdrożycie za mnie</span></label>
+    <label><input type="radio" name="wdr" id="w_sam" value="Samodzielnie"><span>Wdrożę sam</span></label>
+   </div>
+   <div class="fg">
+    <div class="f"><label for="f_name">Imię</label><input id="f_name" placeholder="Jan" autocomplete="given-name"></div>
+    <div class="f"><label for="f_mail">E-mail</label><input id="f_mail" type="email" placeholder="jan@firma.pl" autocomplete="email"></div>
+    <div class="f"><label for="f_tel">Telefon</label><input id="f_tel" placeholder="+48" autocomplete="tel"></div>
+    <div class="f"><label for="f_url">Adres strony</label><input id="f_url" placeholder="twojafirma.pl"></div>
+    <div class="f"><label for="f_ind">Branża</label><select id="f_ind"><option>Symulatory i VR</option><option>Escape room</option><option>Detailing</option><option>Klinika lub gabinet</option><option>Studio</option><option>Sale i wynajem</option><option>Inna</option></select></div>
+    <div class="f"><label for="f_now">Jak dziś przyjmujesz rezerwacje</label><select id="f_now"><option>Telefon i wiadomości</option><option>Booksy</option><option>Inny system</option><option>Własny formularz</option></select></div>
+    <div class="f full"><label for="f_msg">Wiadomość</label><textarea id="f_msg" placeholder="Ile masz stanowisk lub pracowników? Co Cię dziś najbardziej męczy?"></textarea></div>
+   </div>
+   <div class="sendrow"><small>Wysyłając, zgadzasz się na kontakt w sprawie tej wiadomości.</small><button class="pill">Wyślij<i>→</i></button></div>
+  </form>
+ </div>
+</div></section>
+
+
+
+<footer class="pan navy dk">
+ <div class="ftop">
+  <div><h3>Rezerwacje, płatności i aplikacja pod Twoją marką<span class="pt">.</span></h3><a href="#kontakt" class="pill">Umów rozmowę<i>→</i></a></div>
+  <div class="fcols">
+   <div><h5>Produkt</h5><ul><li><a href="#system">Demo</a></li><li><a href="#moduly">Moduły</a></li><li><a href="#oferta">Oferta</a></li><li><a href="#ai">Asystent AI</a></li></ul></div>
+   <div><h5>Firma</h5><ul><li><a href="#klienci">Klienci</a></li><li><a href="#faq">FAQ</a></li><li><a href="#kontakt">Kontakt</a></li></ul></div>
+   <div><h5>Prawne</h5><ul><li><a href="#">Polityka prywatności</a></li><li><a href="#">Regulamin</a></li><li><a href="#">RODO</a></li></ul></div>
+  </div>
+ </div>
+ <div class="fbig"><span>rezervly</span><i></i></div>
+ <div class="fbot"><span>© 2026 Rezervly</span><span>by <b>The Domain</b></span></div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* =====================================================
+   CENY: jedyne miejsce do zmiany (netto, zł)
+   ===================================================== */
+const CENY={
+ wdrozenie:1490,      // jednorazowo, ze szkoleniem
+ pakiet1:590,         // System w stronie / mies.
+ pakiet2:790,         // System + aplikacja / mies.
+ ai:290,              // Dodatek AI / mies.
+ komplet:990,         // Pakiet 2 + AI / mies. (wersja Pro)
+ samodzielne:0,       // wdrożenie samodzielne: jednorazowo (0 = bez opłaty)
+ gratisMies:2,        // płatność za rok z góry = tyle miesięcy gratis
+ minMies:6            // minimalna umowa
+};
+
+const WERSJE=[
+ {id:'Start',what:'System w Twojej stronie',cena:'pakiet1',
+  li:['Rezerwacje na Twojej stronie','Płatność online przy rezerwacji','Panel i kalendarz','Przypomnienia SMS dla klientów','Hosting i poprawki na bieżąco'],
+  usp:['Klient zostaje Twój','W Booksy płacisz do 45% za nowego klienta, a obok Twojego profilu widzi konkurencję. U nas rezerwuje na Twojej stronie, pod Twoją marką, a prowizja wynosi 0 zł.']},
+ {id:'Plus',tag:'Najczęściej',what:'System + aplikacja z Twoim logo',cena:'pakiet2',
+  li:['Wszystko ze Start','Aplikacja na telefon z jednego linku','Osobne widoki: szef, recepcja, pracownik','Powiadomienia o rezerwacjach','Bez App Store i pobierania'],nw:[1,2,3,4]},
+ {id:'Pro',what:'System + aplikacja + asystent AI',cena:'komplet',
+  li:['Wszystko z Plus','Czat 24/7 na stronie, który rezerwuje','AI w panelu: polecenia głosem lub tekstem','Raporty w kilka sekund: „pokaż styczeń”','Zawsze „Potwierdź”, historia i „Cofnij”'],nw:[1,2,3,4]},
+ {id:'Na wymiar',what:'Pro + rozwiązania pod Twoją firmę',cena:null,
+  li:['Wszystko z Pro','Funkcje dopisane pod Twój proces','Integracje z Twoimi narzędziami','Wdrożenie i szkolenie całego zespołu','Wycena po rozmowie'],nw:[1,2,3],
+  more:[['Lista oczekujących','Ktoś odwołał? Termin sam trafia do pierwszej osoby z listy, która dostaje SMS z linkiem.'],
+   ['Odzyskiwanie klientów','Kto nie był od 60 dni, dostaje wiadomość z kodem rabatowym. Widzisz, ilu wróciło.'],
+   ['Karnety i pakiety wejść','Klient kupuje 5 albo 10 wizyt, a system sam odlicza każdą rezerwację.'],
+   ['Program lojalnościowy','Punkty za wizyty i nagrody, bez plastikowych kart.'],
+   ['Prośba o opinię Google','Po wizycie klient dostaje link do opinii. Niezadowolony trafia najpierw do Ciebie.'],
+   ['Grafik i rozliczenie pracowników','Kto ile pracował, ile obsłużył i ile mu się należy, policzone na koniec miesiąca.'],
+   ['Eventy i rezerwacje firmowe','Wynajem całego lokalu z zaliczką, umową i fakturą w jednym miejscu.'],
+   ['Kasa fiskalna i księgowość','Paragony i faktury trafiają do kasy i do księgowej bez przepisywania.']]}
+];
+const WDROZ=[
+ {id:'my',nm:'Wdrożymy za Ciebie',p:'Zakładamy system na Twojej stronie, ustawiamy kolory marki, usługi i ceny, przenosimy klientów z Booksy. Ty tylko odbierasz rezerwacje.',cena:'wdrozenie',sub:'jednorazowo, ze szkoleniem'},
+ {id:'sam',nm:'Wdrażasz samodzielnie',p:'Wysyłamy pliki, jedną linijkę kodu do wklejenia i instrukcję krok po kroku. Dla firm, które mają swojego informatyka.',cena:'samodzielne',sub:'jednorazowo, pliki i instrukcja'}
+];
+const JEZELI=[
+ ['Klient nie przyszedł na rezerwację',['Otwórz rezerwację w kalendarzu i oznacz „Nie przyszedł”.','Przedpłata zostaje u Ciebie zgodnie z regulaminem.','System zapamięta to przy kliencie, recepcja zobaczy znacznik przy kolejnej rezerwacji.']],
+ ['Klient chce przenieść termin',['Przeciągnij rezerwację w kalendarzu na nowy termin albo użyj „Przenieś”.','System sprawdzi, czy termin jest wolny, i wyśle klientowi SMS z nową godziną.']],
+ ['Płatność nie przeszła',['Rezerwacja czeka 15 minut jako „Nieopłacona” i blokuje termin.','Klient dostaje link, żeby zapłacić jeszcze raz. Jeśli nie zapłaci, termin sam się zwalnia.']],
+ ['Recepcjonistka jest chora',['Szef albo inny pracownik loguje się na swoje konto, widzi tablicę dnia i przyjmuje gości.','Nie trzeba nikomu przekazywać haseł.']]
+];
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)};
+const zl=n=>Math.round(n).toLocaleString('pl-PL')+' zł';
+const nz=n=>Math.round(n).toLocaleString('pl-PL');
+let yearly=false;
+const perMonth=k=>yearly?CENY[k]*(12-CENY.gratisMies)/12:CENY[k];
+
+/* nav + reveal */
+const navS=()=>{const s=scrollY>30;$('#nav').classList.toggle('s',s);$('#nav').classList.toggle('dk',!s)};addEventListener('scroll',navS,{passive:true});navS();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+
+
+/* ---------- MODUŁY ---------- */
+const MODS=[
+ ['Rezerwacje i płatności','Klient wybiera usługę, termin i płaci od razu na Twojej stronie. System nie dopuści do podwójnej rezerwacji.',['BLIK','Karta','Apple Pay','Google Pay','Przedpłaty','Przypomnienia SMS']],
+ ['Panel i recepcja','Kalendarz, tablica dnia i rezerwacje z telefonu. Recepcja przyjmuje gościa jednym kliknięciem.',['Kalendarz','Tablica dnia','Rezerwacje z telefonu','Przerwy i blokady','Wydruk dnia']],
+ ['Aplikacja z Twoim logo','Jeden link, „Dodaj do ekranu głównego” i każdy widzi swoją wersję. Bez App Store.',['Szef','Recepcja','Pracownik','Powiadomienia']],
+ ['Asystent AI','Czat 24/7 na stronie, który odpowiada i rezerwuje, oraz asystent w panelu, który wykonuje polecenia.',['Czat 24/7','Polecenia w panelu','Potwierdź','Historia','Cofnij']],
+ ['Pieniądze i raporty','Faktury, rozliczenie miesiąca i raporty dla księgowej robią się same.',['Faktury','Rozliczenie miesiąca','Raporty Excel','Finanse']],
+ ['Sprzedaż i marketing','Vouchery, kody rabatowe i wiadomości do klientów, którzy dawno nie byli.',['Vouchery','Kody rabatowe','SMS i maile','Opinie Google']]
+];
+$('#mods').innerHTML=MODS.map((m,i)=>`<div class="mod ${i?'':'on'}" data-i="${i}"><div class="mh"><span class="n">0${i+1}</span><h3>${m[0]}</h3><span class="ar">→</span></div><div class="mb"><span></span><p>${m[1]}</p><div class="chips">${m[2].map(c=>`<span>${c}</span>`).join('')}</div></div></div>`).join('');
+const modOn=el=>$$('.mod').forEach(x=>x.classList.toggle('on',x===el));
+$$('.mod').forEach(m=>{m.addEventListener('click',()=>modOn(m));m.addEventListener('mouseenter',()=>matchMedia('(hover:hover)').matches&&modOn(m))});
+
+/* ---------- ZDANIE ---------- */
+{const st=$('#stmt'),[a,b]=st.textContent.split('|');
+ st.innerHTML=a.split(' ').map(w=>`<span>${w}</span>`).join(' ')+' '+b.split(' ').map(w=>`<span class="e">${w}</span>`).join(' ');
+ const sw=[...st.children];
+ const f=()=>{const r=st.getBoundingClientRect(),vh=innerHeight,p=Math.min(1,Math.max(0,(vh*.85-r.top)/(r.height+vh*.3))),n=Math.round(p*sw.length);sw.forEach((s,i)=>s.classList.toggle('on',i<n))};
+ addEventListener('scroll',f,{passive:true});f()}
+
+/* ---------- OFERTA (lejek) ---------- */
+let wer='Plus',wdr='my',touched=0,moreOpen=false;
+const WER=()=>WERSJE.find(w=>w.id===wer);
+function renderOffer(){
+ $('#tiers').innerHTML=WERSJE.map(w=>`<div role="radio" tabindex="0" aria-checked="${w.id===wer}" class="tier ${w.id===wer?'on':''}" data-w="${w.id}">
+  <div class="tp"><span class="rd"></span>${w.tag?`<b>${w.tag}</b>`:''}</div>
+  <h3>${w.id}</h3><div class="what">${w.what}</div>
+  ${w.cena?`<div class="pr">${nz(perMonth(w.cena))} <small>zł netto / mies.</small></div>`:`<div class="pr tx">Wycena<br>po rozmowie</div>`}
+  <ul>${w.li.map((l,i)=>`<li class="${(w.nw||[]).includes(i)?'new':''}">${l}</li>`).join('')}</ul>
+  ${w.usp?`<div class="usp"><b>${w.usp[0]}</b><p>${w.usp[1]}</p></div>`:''}
+  ${w.more?`<div class="more ${moreOpen?'op':''}"><button type="button" class="mbtn" aria-expanded="${moreOpen}">Co jeszcze możemy wdrożyć w Twoim panelu<i>+</i></button><div class="mw"><div><ol>${w.more.map(m=>`<li><b>${m[0]}</b>${m[1]}</li>`).join('')}</ol><p class="mnote">Nie widzisz swojego pomysłu? Powiedz na rozmowie, dopiszemy.</p></div></div></div>`:''}</div>`).join('');
+ const custom=!WER().cena;if(custom)wdr='my';
+ $('#impls').innerHTML=WDROZ.map(d=>{const off=custom&&d.id==='sam',c=CENY[d.cena];
+  return `<button type="button" role="radio" aria-checked="${d.id===wdr}" aria-disabled="${off}" class="impl ${d.id===wdr?'on':''}" data-d="${d.id}">
+  <span class="rd"></span><span><b>${d.nm}</b><p>${d.p}</p></span>
+  <span class="ip">${custom?'w wycenie':c?nz(c)+' zł':'0 zł'}<small>${d.sub}</small></span></button>`}).join('');
+ $('#implNote').textContent=custom?'W wersji Na wymiar wdrażamy zawsze my, bo dopisujemy funkcje pod Twoją firmę.':'Wybierz, kto wstawia system na Twoją stronę.';
+ const d=WDROZ.find(x=>x.id===wdr);
+ $('#sumTxt').textContent=`${wer} · ${d.nm}`;
+ $('#sumPr').textContent=custom?'Cena po rozmowie, zależy od zakresu':`${nz(perMonth(WER().cena))} zł netto / mies.${yearly?' (rok z góry)':''} + ${CENY[d.cena]?nz(CENY[d.cena])+' zł':'0 zł'} jednorazowo · bez prowizji`;
+ const g=$('#sumGiant');g.classList.toggle('lg',wer.length>5);if(g.textContent!==wer){g.textContent=wer;g.classList.remove('sw');void g.offsetWidth;g.classList.add('sw')}
+ $('#sumGo').firstChild.textContent=custom?'Umów rozmowę o wycenę':wdr==='sam'?'Poproś o pliki':'Umów rozmowę';
+ $('#roadImpl').textContent=wdr==='sam'?'Dostajesz pliki i instrukcję. Wklejasz jedną linijkę, a my sprawdzamy, czy wszystko działa.':'Zakładamy system na Twojej stronie, w Twoich kolorach. Przenosimy klientów z Booksy.';
+ $$('#fsteps li').forEach(li=>{const s=+li.dataset.s,cur=touched>=2?3:touched?2:1;li.classList.toggle('done',s<cur);li.classList.toggle('now',s===cur)});
+ $('#terms').innerHTML=[[`${CENY.gratisMies} mies. gratis`,'przy płatności za rok z góry'],[`od ${CENY.minMies} mies.`,'minimalna umowa'],['0 zł','prowizji od rezerwacji'],['Gratis','migracja klientów z Booksy'],['Instrukcja','i procedury w każdej wersji']].map(t=>`<div><b>${t[0]}</b>${t[1]}</div>`).join('');
+ $$('.tier').forEach(t=>{t.onclick=()=>{wer=t.dataset.w;touched=Math.max(touched,1);renderOffer()};t.onkeydown=e=>{if(e.target===t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}}});
+ $$('.mbtn').forEach(b=>b.onclick=e=>{e.stopPropagation();moreOpen=!moreOpen;const m=b.parentElement;m.classList.toggle('op',moreOpen);b.setAttribute('aria-expanded',moreOpen)});
+ $$('.impl').forEach(t=>t.onclick=()=>{if(t.getAttribute('aria-disabled')==='true')return;wdr=t.dataset.d;touched=2;renderOffer()});
+}
+$('#sumGo').addEventListener('click',()=>{const r=document.getElementById({'Start':'p_1','Plus':'p_2','Pro':'p_k','Na wymiar':'p_c'}[wer]);if(r)r.checked=true;const s=document.getElementById(wdr==='sam'?'w_sam':'w_my');if(s)s.checked=true;$$('#fsteps li').forEach(li=>{li.classList.toggle('done',li.dataset.s<3);li.classList.toggle('now',li.dataset.s==3)})});
+$('#ifl').innerHTML=JEZELI.map((q,i)=>`<div class="ifq ${i?'':'on'}"><button type="button" aria-expanded="${!i}">${q[0]}<i>+</i></button><div class="ia"><div><ol>${q[1].map(x=>`<li>${x}</li>`).join('')}</ol></div></div></div>`).join('');
+$$('.ifq button').forEach(b=>b.onclick=()=>{const q=b.parentElement,on=!q.classList.contains('on');q.classList.toggle('on',on);b.setAttribute('aria-expanded',on)});
+$$('#bill button').forEach(b=>b.onclick=()=>{$$('#bill button').forEach(x=>x.classList.toggle('on',x===b));yearly=b.dataset.b==='y';renderOffer()});
+renderOffer();
+
+/* ---------- PROFILE MAREK ---------- */
+const PROFILES={
+ '2realsimracing.com':{name:'2Real Simracing',type:'Salon symulatorów jazdy',bg:'#000000',fg:'#F4F4F2',acc:'#FF2A2A',font:'Helvetica Neue',
+  hours:'Pn–Cz 15–22 · Pt 14–23 · Sb 11–23 · Nd 11–22',res:'stanowiska i długości jazdy',
+  offers:[['BMW M4 F82','60 min','189 zł'],['Motion 6DOF','30 min','159 zł'],['Formuła 1','90 min','169 zł']],
+  resources:['BMW M4 F82','BMW E46','Nissan 370Z','Formuła 1','Motion 6DOF'],byRes:1,open:15,close:22,title:'Zarezerwuj jazdę',brand:'<em>2</em>REAL SIMRACING'},
+ 'escape-zone.pl':{name:'Escape Zone',type:'Escape room',bg:'#0B0B12',fg:'#E8E8F0',acc:'#7CFF4F',font:'Courier New',
+  hours:'Codziennie 12–23',res:'4 pokoje, 2–6 graczy',offers:[['Laboratorium','60 min','199 zł / grupa'],['Skarbiec','60 min','219 zł / grupa'],['Nawiedzony dom','75 min','249 zł / grupa']],
+  resources:['Laboratorium','Skarbiec','Nawiedzony dom','Bunkier'],open:12,close:23,title:'Zarezerwuj pokój'},
+ 'klinika-usmiech.pl':{name:'Klinika Uśmiech',type:'Gabinet stomatologiczny',bg:'#FFFFFF',fg:'#0F2A3D',acc:'#1E9E8E',font:'Georgia',
+  hours:'Pn–Pt 8–19',res:'4 lekarzy, 2 gabinety',offers:[['Przegląd','30 min','150 zł'],['Higienizacja','60 min','320 zł'],['Wybielanie','90 min','900 zł']],
+  resources:['dr Nowak','dr Wiśniewska','Higienistka','Gabinet 2'],open:8,close:19,title:'Umów wizytę'},
+ 'detailing-mokotow.pl':{name:'Detailing Mokotów',type:'Studio detailingu',bg:'#111111',fg:'#EDE6DA',acc:'#C8A15A',font:'Helvetica Neue',
+  hours:'Pn–Sb 8–18',res:'2 stanowiska',offers:[['Mycie detailingowe','3 h','390 zł'],['Korekta lakieru','1 dzień','1 490 zł'],['Powłoka ceramiczna','2 dni','2 900 zł']],
+  resources:['Stanowisko 1','Stanowisko 2'],open:8,close:18,title:'Umów auto'}
+};
+function guess(dom){
+ const nm=dom.replace(/^www\./,'').split('.')[0].replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+ return {name:nm,type:'Firma usługowa',bg:'#101820',fg:'#F0F5F7',acc:'#B8D0DE',font:'Helvetica Neue',hours:'Ustawiamy przy wdrożeniu',res:'Ustawiamy przy wdrożeniu',
+  offers:[['Usługa podstawowa','60 min','150 zł'],['Usługa rozszerzona','90 min','220 zł'],['Konsultacja','30 min','80 zł']],resources:['Stanowisko 1','Stanowisko 2','Stanowisko 3'],open:9,close:19,title:'Zarezerwuj termin'};
+}
+let P=PROFILES['2realsimracing.com'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- WIDGET ---------- */
+function slotsFor(i){const a=[];for(let h=P.open;h<P.close;h++)a.push(h+':00');return a.map((t,k)=>({t,dis:(k*7+i*3)%5===0}))}
+function renderWidget(el){
+ el.style.setProperty('--wb',P.bg);el.style.setProperty('--wf',P.fg);el.style.setProperty('--wa',P.acc);el.style.setProperty('--wfont',`'${P.font}',var(--font)`);
+ const st=el._st||(el._st={o:0,d:0,s:null});
+ const days=['Pt 18','Sb 19','Nd 20','Pn 21'],sl=slotsFor(st.d);
+ el.innerHTML=`<div class="wt">${P.title}</div>
+ <div class="opts">${P.offers.map((o,i)=>`<button class="opt ${i===st.o?'on':''}" data-o="${i}"><b>${o[0]}</b><span>${o[1]} · ${o[2]}</span></button>`).join('')}</div>
+ <div class="days">${days.map((d,i)=>`<button class="${i===st.d?'on':''}" data-d="${i}">${d}</button>`).join('')}</div>
+ <div class="slots">${sl.map(s=>`<button ${s.dis?'disabled':''} class="${s.t===st.s?'on':''}" data-s="${s.t}">${s.t}</button>`).join('')}</div>
+ <button class="go">${st.s?`Zapłać ${P.offers[st.o][2]} i zarezerwuj`:'Wybierz godzinę'}</button>
+ <div class="sum">${P.offers[st.o][0]} · ${P.offers[st.o][1]} · ${days[st.d]}${st.s?' · '+st.s:''} · BLIK, karta, Apple Pay</div>`;
+ el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.o!=null)st.o=+b.dataset.o;else if(b.dataset.d!=null){st.d=+b.dataset.d;st.s=null}else if(b.dataset.s)st.s=b.dataset.s;
+  else if(b.classList.contains('go')){toast(st.s?'Demo: tu klient przechodzi do płatności Tpay':'Najpierw wybierz godzinę');return}
+  renderWidget(el)};
+}
+
+/* ---------- MARKA ---------- */
+let running=false;
+function analyze(dom){
+ if(running)return;running=true;
+ dom=dom.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'').toLowerCase()||'2realsimracing.com';
+ $('#url').value=dom;
+ P=PROFILES[dom]||guess(dom);
+ const lines=[
+  `<span class="k">›</span> Otwieram ${esc(dom)} <span class="ok">gotowe</span>`,
+  `<span class="k">›</span> Typ: ${P.type}`,
+  `<span class="k">›</span> Kolory: ${[P.bg,P.fg,P.acc].join(' · ')}`,
+  `<span class="k">›</span> Czcionka: ${P.font}`,
+  `<span class="k">›</span> Godziny: ${P.hours}`,
+  `<span class="k">›</span> Zasoby: ${P.res}`,
+  `<span class="ok">✓ Rezerwacje w stylu ${esc(P.name)}</span>`];
+ const log=$('#log');log.innerHTML='';$('#found').innerHTML='<div class="empty">Ustawiam…</div>';$('#wprev').style.display='none';
+ lines.forEach((l,i)=>setTimeout(()=>{const d=document.createElement('div');d.innerHTML=l;log.appendChild(d);requestAnimationFrame(()=>d.classList.add('in'));
+  if(i===lines.length-1){showFound(dom);running=false}},250+i*300));
+}
+function showFound(dom){
+ $('#found').innerHTML=`
+ <div class="row"><span>Firma</span><span>${esc(P.name)}</span></div>
+ <div class="row"><span>Kolory</span><span class="sw">${[P.bg,P.fg,P.acc].map(c=>`<i style="background:${c}"></i>`).join('')}</span></div>
+ <div class="row"><span>Czcionka</span><span style="font-family:'${P.font}';font-size:19px">${P.font}</span></div>
+ <div class="row"><span>Oferta</span><span>${P.offers.map(o=>o[0]).join(', ')}</span></div>`;
+ const w=$('#w1');w._st=null;renderWidget(w);const w2=$('#w2');w2._st=null;renderWidget(w2);
+ $('#wprevDom').textContent=dom;
+ $('#code').textContent=`<script src="https://rezervly.app/w.js" data-firma="${dom.split('.')[0]}"><\/script>`;
+ $('#wprev').style.display='block';
+ const s=$('.wbody.site');s.style.setProperty('--sbg',P.bg);s.style.setProperty('--sfg',P.fg);s.style.setProperty('--sacc',P.acc);s.style.setProperty('--sfont',`'${P.font}'`);
+ $('#csBrand').innerHTML=P.brand||esc(P.name.toUpperCase());$('#siteUrl').textContent=dom+'/rezerwacja';
+ buildCal();
+}
+$('#urlForm').onsubmit=e=>{e.preventDefault();analyze($('#url').value)};
+$$('.presets button').forEach(b=>b.onclick=()=>analyze(b.dataset.u));
+$('#copy').onclick=()=>{navigator.clipboard?.writeText($('#code').textContent).then(()=>toast('Skopiowano kod'),()=>toast('Nie udało się skopiować'))};
+
+/* ---------- KALENDARZ ---------- */
+const NAMES=['Michał K.','Ania W.','Firma Delta (3 os.)','Tomek R.','Kasia P.','Paweł Z.','Ola S.','Kuba M.','Marta L.','Urodziny (6 os.)'];
+let calDay=0;
+function buildCal(){
+ const res=P.resources,hrs=[];for(let h=P.open;h<P.close;h++)hrs.push(h);
+ const cal=$('#cal');cal.style.gridTemplateColumns=`52px repeat(${res.length},minmax(104px,1fr))`;
+ let h=`<div class="hd"></div>`+res.map(r=>`<div class="hd">${r}</div>`).join('');
+ hrs.forEach(x=>{h+=`<div class="hr">${x}:00</div>`+res.map((r,ri)=>`<div class="cell" data-r="${ri}" data-h="${x}"></div>`).join('')});
+ cal.innerHTML=h;
+ let seed=calDay*11+res.length;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+ res.forEach((r,ri)=>{let t=0;while(t<hrs.length-1){t+=Math.floor(rnd()*2);if(t>=hrs.length-1)break;const len=rnd()<.5?1:2;
+  const isBlk=(ri===2&&t===3&&calDay===1),isBrk=(!isBlk&&ri===1&&t===2);
+  const cell=cal.querySelector(`.cell[data-r="${ri}"][data-h="${hrs[t]}"]`);if(!cell)break;
+  const b=document.createElement('div');b.className='bk'+(isBlk?' blk':isBrk?' brk':'');b.style.top='3px';b.style.height=((isBrk?1:len)*40-6)+'px';
+  const nm=NAMES[Math.floor(rnd()*NAMES.length)],off=P.offers[Math.floor(rnd()*P.offers.length)];
+  const svc=P.byRes?`Jazda ${len*60} min`:off[0];
+  b.innerHTML=isBlk?'Blokada: event':isBrk?'Przerwa<small>sprzątanie</small>':`${nm}<small>${hrs[t]}:00 · ${svc}</small>`;
+  b._d={nm,svc,res:r,time:`${hrs[t]}:00–${hrs[t]+len}:00`,blk:isBlk,brk:isBrk,src:['Strona','Instagram','Telefon','Czat AI'][Math.floor(rnd()*4)],paid:rnd()<.8};
+  b.onclick=()=>{$$('.bk').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');showDet(b._d)};
+  cell.appendChild(b);t+=(isBrk?1:len)+1}});
+}
+function showDet(d){
+ const det=$('#det');
+ if(d.blk||d.brk){det.innerHTML=`<h4>${d.blk?'Blokada na event':'Przerwa'}</h4><p style="color:var(--mute)">${d.blk?'Dodana przez asystenta AI po Twoim zatwierdzeniu.':'Stała przerwa w grafiku.'} Klienci nie widzą tego terminu.</p><div class="act"><button data-t="usunięto">Usuń</button></div>`}
+ else det.innerHTML=`<h4>${d.nm}</h4><dl><dt>Usługa</dt><dd>${d.svc}</dd><dt>Gdzie</dt><dd>${d.res}</dd><dt>Kiedy</dt><dd>${d.time}</dd><dt>Źródło</dt><dd>${d.src}</dd><dt>Płatność</dt><dd>${d.paid?'Opłacone online':'Na miejscu'}</dd><dt>SMS</dt><dd>Przypomnienie przed wizytą</dd></dl>
+ <div class="act"><button class="ok" data-t="oznaczono jako obecny">Przyszedł</button><button data-t="wysłano link do zmiany terminu">Przełóż</button></div>`;
+ det.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>toast('Demo: '+b.dataset.t));
+}
+$$('#daysw button').forEach(b=>b.onclick=()=>{$$('#daysw button').forEach(x=>x.classList.toggle('on',x===b));calDay=+b.dataset.d;buildCal();$('#det').innerHTML='<h4>Wybierz rezerwację</h4><p style="color:var(--mute)">Szczegóły pojawią się tutaj.</p>'});
+
+/* ---------- AI W PANELU ---------- */
+const msgs=$('#msgs');
+function add(box,cls,html,who){const m=document.createElement('div');m.className='m '+cls;m.innerHTML=(who?`<span class="wh">${who}</span>`:'')+html;box.appendChild(m);box.scrollTop=box.scrollHeight;return m}
+const card=t=>`<div class="confirm"><b>Do zatwierdzenia</b><div>${t}</div><div class="r"><button class="y">Potwierdź</button><button class="n">Anuluj</button></div></div>`;
+function reply(q){
+ const s=q.toLowerCase();add(msgs,'u',esc(q));
+ setTimeout(()=>{let m;
+  if(/rezerwac|zarezerw|zapisz|umów/.test(s)){
+   m=add(msgs,'a',`Termin jest wolny.${card(`Rezerwacja: <b>${P.resources[0]}</b>, wtorek 23.12, 14:00–15:00, ${P.offers[0][2]}. Klient dostanie link do płatności SMS-em.`)}`,'Asystent');
+  }else if(/zablok|blokad|event|wyłącz/.test(s)){
+   m=add(msgs,'a',`Sprawdziłem grafik: w tym czasie nie ma rezerwacji.${card(`Blokada: <b>wszystkie stanowiska</b>, sobota 19.12, 18:00–20:00. Klienci nie zobaczą tych godzin.`)}`,'Asystent');
+  }else if(/kod|rabat|%|promoc/.test(s)){
+   m=add(msgs,'a',`Przygotowałem kod rabatowy.${card('Kod <b>TYDZIEN20</b>: −20% na wszystkie usługi, poniedziałek–piątek, 21.12–31.12. Nie łączy się z innymi promocjami.')}`,'Asystent');
+  }else if(/raport|listopad|stycz|statyst|ile/.test(s)){
+   m=add(msgs,'a',`Raport z listopada (dane przykładowe):<div class="rep"><div><b>412</b><span>rezerwacji</span></div><div><b>71%</b><span>obłożenia</span></div><div><b>3%</b><span>nieobecności</span></div></div><div style="margin-top:8px;color:var(--mute);font-size:13px">Najlepszy dzień: sobota. Najczęściej wybierane: ${P.offers[0][0]}. Liczby policzył system.</div><div class="confirm" style="border-color:var(--line2)"><div class="r" style="margin-top:0"><button class="y">Pobierz Excel</button><button class="n">Wyślij księgowej</button></div></div>`,'Asystent');
+   m.querySelectorAll('button').forEach(b=>b.onclick=()=>toast('Demo: '+b.textContent.toLowerCase()));return;
+  }else if(/zwr|zwrot|pieni|refund|usuń|usun|kasuj/.test(s)){
+   add(msgs,'a','Tego nie zrobię. Zwroty i usuwanie danych robi tylko właściciel w panelu. To zabezpieczenie, żeby nikt nie wydał pieniędzy ani nie skasował danych przez czat.','Asystent');return;
+  }else{
+   add(msgs,'a','Mogę zrobić rezerwację, zablokować termin, dodać kod rabatowy albo przygotować raport. Nie zmieniam wyglądu strony ani płatności.','Asystent');return;
+  }
+  const c=m.querySelector('.confirm');
+  c.querySelector('.y').onclick=()=>{c.classList.add('done');c.querySelector('.r').innerHTML='<span>Zapisano w historii zmian.</span> <button class="undo">Cofnij</button>';c.querySelector('.undo').onclick=()=>{c.querySelector('.r').innerHTML='<span>Cofnięto. Wszystko jak przed zmianą.</span>'}};
+  c.querySelector('.n').onclick=()=>{c.classList.add('done');c.querySelector('.r').innerHTML='<span>Anulowano. Nic nie zmieniłem.</span>'};
+ },550);
+}
+$$('#qs button').forEach(b=>b.onclick=()=>reply(b.textContent));
+$('#cin').onsubmit=e=>{e.preventDefault();const v=$('#cq').value.trim();if(v){reply(v);$('#cq').value=''}};
+
+/* ---------- RAPORTY / RABATY / BONY ---------- */
+const REP={
+ r:()=>{const v=[52,61,58,70,66,74,81,77,88,92,85,100],mies=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+  return `<div class="kpis"><div><b>41 260 zł</b><span>przychód w grudniu</span></div><div><b>286</b><span>rezerwacji</span></div><div><b>72%</b><span>obłożenia</span></div></div>
+  <div class="mbars">${v.map((x,i)=>`<i class="${i===11?'hi':''}" style="height:${x}%"></i>`).join('')}</div><div class="mlab">${mies.map(m=>`<span>${m}</span>`).join('')}</div>
+  <div class="xls"><button data-t="pobrano raport Excel">Pobierz Excel</button><button data-t="raport wyśle się 1. dnia miesiąca">Wysyłaj co miesiąc mailem</button></div>`},
+ k:()=>`<table class="tbl"><tr><th>Kod</th><th>Rabat</th><th>Kiedy</th><th>Użyto</th></tr>
+  <tr><td>TYDZIEN20</td><td>−20%</td><td>pon.–pt.</td><td>14</td></tr><tr><td>URODZINY</td><td>−15%</td><td>grupy 5+ os.</td><td>6</td></tr><tr><td>STUDENT</td><td>−10%</td><td>do 16:00</td><td>23</td></tr></table>
+  <div class="xls"><button data-t="nowy kod">Nowy kod</button></div>`,
+ b:()=>`<table class="tbl"><tr><th>Bon</th><th>Wartość</th><th>Ważny do</th><th>Status</th></tr>
+  <tr><td>BON-4821</td><td>300 zł</td><td>31.03.2027</td><td><span class="tag on">aktywny</span></td></tr><tr><td>BON-4790</td><td>189 zł</td><td>28.02.2027</td><td><span class="tag">wykorzystany</span></td></tr><tr><td>BON-4766</td><td>500 zł</td><td>15.06.2027</td><td><span class="tag on">aktywny</span></td></tr></table>
+  <div class="xls"><button data-t="bon wysłany mailem jako PDF">Sprzedaj bon</button></div>`
+};
+function showRep(t){$$('#repTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#repBody').innerHTML=REP[t]();$$('#repBody [data-t]').forEach(b=>b.onclick=()=>toast('Demo: '+b.dataset.t))}
+$$('#repTabs button').forEach(b=>b.onclick=()=>showRep(b.dataset.t));showRep('r');
+
+/* ---------- APLIKACJA (PWA) ---------- */
+const ROLES={
+ szef:{nav:['Pulpit','Kalendarz','Raporty','Ustawienia'],body:()=>`<h5>Dziś, piątek</h5>
+  <div class="ak"><div><b>3 480 zł</b><span>przychód dziś</span></div><div><b>18</b><span>rezerwacji</span></div><div><b>72%</b><span>obłożenia</span></div><div><b>0</b><span>nieobecności</span></div></div>
+  <div class="earn"><span>System zarobił Ci w grudniu</span><b>41 260 zł</b><span>bez prowizji dla platform</span></div>
+  <h5>Ostatnie</h5><div class="li"><i>14:02</i><div>Kasia P.<small>opłacone BLIK · 159 zł</small></div><span></span></div><div class="li"><i>13:47</i><div>Bon 300 zł<small>sprzedany online</small></div><span></span></div>`},
+ recepcja:{nav:['Dziś','Kalendarz','Klienci','Bony'],body:()=>`<h5>Najbliższe wizyty</h5>
+  ${[['15:00','Paweł Z.','BMW M4 · 60 min · opłacone'],['15:30','Ania W.','Motion 6DOF · 30 min · na miejscu'],['16:00','Firma Delta','3 stanowiska · faktura'],['17:00','Tomek R.','Formuła 1 · 90 min · opłacone']].map(r=>`<div class="li"><i>${r[0]}</i><div>${r[1]}<small>${r[2]}</small></div><button class="ok" data-t="${r[1]}: przyszedł">Jest</button></div>`).join('')}
+  <div class="li"><i>+</i><div>Dodaj rezerwację<small>telefon albo klient na miejscu</small></div><button data-t="nowa rezerwacja">Dodaj</button></div>`},
+ pracownik:{nav:['Mój grafik','Zadania','Czat','Profil'],body:()=>`<h5>Twój grafik · stanowiska 1–3</h5>
+  ${[['15:00','BMW M4 F82','Paweł Z. · pierwszy raz, krótkie szkolenie'],['16:00','Formuła 1','Firma Delta · 3 osoby'],['16:50','Przerwa','sprzątanie i ustawienie foteli'],['17:00','BMW E46','Ola S. · stała klientka']].map(r=>`<div class="li"><i>${r[0]}</i><div>${r[1]}<small>${r[2]}</small></div><span></span></div>`).join('')}
+  <h5>Bez dostępu do przychodów i ustawień</h5>`}
+};
+function showRole(r){$$('#roles button').forEach(b=>b.classList.toggle('on',b.dataset.r===r));
+ $('#roleTag').textContent=r[0].toUpperCase()+r.slice(1);$('#abody').innerHTML=ROLES[r].body();
+ $('#anav').innerHTML=ROLES[r].nav.map((n,i)=>`<span class="${i?'':'on'}">${n}</span>`).join('');
+ $$('#abody [data-t]').forEach(b=>b.onclick=()=>{toast('Demo: '+b.dataset.t);if(b.classList.contains('ok')){b.textContent='✓';b.disabled=true}})}
+$$('#roles button').forEach(b=>b.onclick=()=>showRole(b.dataset.r));showRole('szef');
+const PUSH=['Kasia P. · Motion 6DOF · sob 16:00 · opłacone','Bon 300 zł sprzedany online','Ola S. odwołała 18:00 · termin znów wolny','Firma Delta · 3 stanowiska · pt 19:00'];let pi=0;
+function pushStep(){$('#pushB').textContent=PUSH[pi++%PUSH.length];const p=$('#push');p.classList.add('show');setTimeout(()=>p.classList.remove('show'),3200)}
+let pushOn=false;const pushIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!pushOn){pushOn=true;setTimeout(pushStep,900);setInterval(pushStep,5500)}}),{threshold:.4});pushIO.observe($('.phone'));
+
+/* ---------- CZAT 24/7 NA STRONIE ---------- */
+const bm=$('#bmsgs'),bq=$('#bq');
+const FLOW=[
+ {u:'Macie wolne w sobotę o 18 dla 3 osób?',a:'Tak. W sobotę 19.12 o 18:00 są wolne 3 stanowiska BMW M4. Jazda 60 minut, 189 zł za osobę, razem 567 zł. Zarezerwować?',q:['Tak, rezerwuj','A o 19?']},
+ {u:'Tak, rezerwuj',a:'Gotowe. Trzymam dla Was 3 stanowiska na 10 minut. Podaj proszę imię i numer telefonu, wyślę link do płatności BLIK.',q:['Michał, 600 100 200']},
+ {u:'Michał, 600 100 200',a:'Dziękuję, Michał. Link do płatności poszedł SMS-em. Po zapłacie dostaniesz potwierdzenie mailem, a dzień wcześniej przypomnienie. Do zobaczenia w sobotę!',q:['Zacznij od nowa']}
+];
+const ALT={'A o 19?':'O 19:00 są wolne tylko 2 stanowiska. Dla 3 osób najlepsza będzie 18:00. Rezerwować 18:00?'};
+function bstart(){bm.innerHTML='';add(bm,'a','Cześć! Jestem asystentem 2Real. Pomogę wybrać jazdę i zarezerwować termin.','2Real');bq.innerHTML=`<button>${FLOW[0].u}</button><button>Czy mogę przyjść z dzieckiem?</button>`;bind()}
+function bind(){bq.querySelectorAll('button').forEach(b=>b.onclick=()=>bsay(b.textContent))}
+function bsay(t){
+ if(t==='Zacznij od nowa'){bstart();return}
+ add(bm,'u',esc(t));bq.innerHTML='';
+ setTimeout(()=>{
+  if(ALT[t]){add(bm,'a',ALT[t],'2Real');bq.innerHTML='<button class="y">Tak, rezerwuj</button>';bind();return}
+  if(/dzieck/.test(t)){add(bm,'a','Tak, dzieci od 10 lat mogą jeździć same, młodsze z opiekunem. Na miejscu dobierzemy fotel i pedały.','2Real');bq.innerHTML=`<button>${FLOW[0].u}</button>`;bind();return}
+  const f=FLOW.find(x=>x.u===t);if(!f)return;add(bm,'a',f.a,'2Real');
+  bq.innerHTML=f.q.map((q,i)=>`<button class="${i===0&&q!=='Zacznij od nowa'?'y':''}">${q}</button>`).join('');bind();
+ },650);
+}
+bstart();
+
+
+
+/* ---------- KLIENCI: co dostał Grzegorz ---------- */
+const GOT=[
+ ['Recepcja',['<b>Tablica dnia</b>, która odświeża się sama','Przyjęcie gościa <b>jednym kliknięciem</b>','Rezerwacje z telefonu wpisane prosto do kalendarza','<b>Wydruk dnia</b> osobno dla każdego stanowiska','Sprzedaż merchu i kierownic na miejscu']],
+ ['Pieniądze',['Płatności online: <b>BLIK, karta, Apple Pay</b>','<b>Faktury</b> na firmy z panelu, prosto na maila klienta','<b>Rozliczenie miesiąca</b> przychodzi samo 1. dnia, z PDF','Finanse, statystyki i <b>raporty Excel</b> dla księgowej']],
+ ['Sprzedaż',['<b>Vouchery</b> kupowane online, z gotowym PDF','<b>Kody rabatowe</b> na wybrane dni i godziny','Baza klientów z <b>historią wizyt</b>','Statystyki odwiedzin strony w panelu']],
+ ['Spokój głowy',['Osobne konta: <b>właściciel, recepcja, księgowość</b>','Recepcja nie widzi pieniędzy','<b>Historia zmian</b>: kto, co i kiedy','Stanowisko w serwisie? Jedno kliknięcie i strona przestaje je sprzedawać','Przerwy i blokady w grafiku, maile i SMS-y do klientów']]
+];
+$('#ggrid').innerHTML=GOT.map(g=>`<div><h4>${g[0]}</h4><ul>${g[1].map(l=>`<li>${l}</li>`).join('')}</ul></div>`).join('');
+
+
+
+/* ---------- NOC ---------- */
+const evs=$$('.ev');let ei=-1,feedOn=false;
+function stepFeed(){ei=(ei+1)%(evs.length+2);
+ evs.forEach((e,i)=>{e.classList.toggle('on',i<=ei);e.classList.toggle('now',i===ei)});
+ $('#clock').firstChild.nodeValue=ei<evs.length?evs[ei].dataset.t:(ei===evs.length?'09:01':'22:58');
+ if(ei===evs.length+1){evs.forEach(e=>e.classList.remove('on','now'));ei=-1}}
+const feedIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!feedOn){feedOn=true;stepFeed();setInterval(stepFeed,1500)}}),{threshold:.3});feedIO.observe($('#feed'));
+
+
+
+/* ---------- W DRODZE ---------- */
+const ROAD=[['Lista oczekujących','Ktoś odwołał? Termin sam trafia do osób, które na niego czekały.'],['Odzyskiwanie klientów','Klient nie był od 60 dni? System sam wysyła mu zaproszenie z powrotem.'],['Licznik „System zarobił Ci X zł”','Widzisz czarno na białym, ile przyniosły rezerwacje online.'],['Prośba o opinię Google','Po wizycie klient dostaje SMS z linkiem do opinii.'],['AI przy telefonie','Asystent odbiera telefon, gdy nikt nie może.']];
+$('#road').innerHTML=ROAD.map((r,i)=>`<div><span>${i<4?'Wkrótce':'Później'}</span><b>${r[0]}</b><p>${r[1]}</p></div>`).join('');
+
+/* ---------- DLA KOGO ---------- */
+const WHO=[['Symulatory i VR','Stanowiska, długości sesji, rabaty grupowe i przerwy na przygotowanie sprzętu. Tak działa 2Real.'],['Escape roomy','Pokoje, liczba graczy, cena za grupę i blokady na eventy firmowe.'],['Detailing','Zlecenia na kilka godzin albo dni, zadatki i przypomnienie o odbiorze auta.'],['Kliniki i gabinety','Specjaliści, zabiegi, przedpłaty i przypomnienia, które ograniczają puste wizyty.'],['Studia','Sesje, zadatki i dłuższe terminy rozłożone na kilka spotkań.'],['Sale i wynajem','Wynajem na godziny, pakiety, faktury dla firm i rezerwacje cykliczne.']];
+$('#tabs').innerHTML=WHO.map((w,i)=>`<button class="${i?'':'on'}" data-i="${i}">${w[0]}</button>`).join('');
+const showWho=i=>{$$('#tabs button').forEach((b,k)=>b.classList.toggle('on',k===i));$('#whoCard').innerHTML=`<h3 class="fade">${WHO[i][0]}<span class="pt">.</span></h3><p class="fade">${WHO[i][1]}</p>`};
+$$('#tabs button').forEach(b=>b.onclick=()=>showWho(+b.dataset.i));showWho(0);
+
+/* ---------- KALKULATOR ---------- */
+const ids=['v','p','n','c','s','ns','ph'];
+function calc(){
+ const g=k=>+$('#i_'+k).value;const v=g('v'),p=g('p'),n=g('n')/100,c=g('c')/100,s=g('s'),ns=g('ns')/100,ph=g('ph')/100;
+ $('#o_v').textContent=v;$('#o_p').textContent=p+' zł';$('#o_n').textContent=g('n')+'%';$('#o_c').textContent=g('c')+'%';$('#o_s').textContent=s+' zł/mies.';$('#o_ns').textContent=g('ns')+'%';$('#o_ph').textContent=g('ph')+'%';
+ const comm=v*n*p*c*12,subs=s*12,noshow=v*ns*p*12,phone=v*ph*4/60*40*12,now=comm+subs+noshow+phone;
+ const us=CENY.komplet*12+v*ns*.25*p*12+v*ph*.3*4/60*40*12,save=Math.max(0,now-us);
+ $('#r_tot').textContent=zl(now);
+ $('#r_cap').innerHTML=`Z Rezervly około <b style="color:var(--fg);font-weight:500">${zl(us)}</b> rocznie, czyli <b style="color:var(--acc);font-weight:500">${zl(save)}</b> zostaje u Ciebie.`;
+ $('#r_lines').innerHTML=[['Prowizje za nowych klientów',comm],['Abonamenty narzędzi',subs],['Nieobecności bez zapłaty',noshow],['Czas przy telefonie',phone]].map(([a,b])=>`<div><span>${a}</span><span>${zl(b)}</span></div>`).join('');
+ const mx=Math.max(now,us,1);
+ $('#r_bars').innerHTML=`<div class="bar"><span>Teraz</span><i style="width:${now/mx*100}%"></i><span>${zl(now)}</span></div><div class="bar us"><span>Rezervly</span><i style="width:${us/mx*100}%"></i><span>${zl(us)}</span></div>`;
+ $('#r_note').textContent=`Założenia: rezerwacja przez telefon to 4 minuty pracy po 40 zł za godzinę. Przedpłata online obniża nieobecności o około 75%. Rezervly liczony jako wersja Pro, ${nz(CENY.komplet)} zł miesięcznie. To szacunek, nie oferta.`;
+}
+ids.forEach(k=>$('#i_'+k).addEventListener('input',calc));calc();
+
+
+
+/* ---------- FAQ ---------- */
+const FAQ=[
+ ['Czy muszę zmieniać stronę?','Nie. Twoja strona zostaje. Rezerwacje wbudowujemy w nią tak, żeby wyglądały jak jej część, w Twoich kolorach i czcionce.'],
+ ['Czy pobieracie prowizję od rezerwacji?','Nie. Płacisz stały abonament. Operator płatności pobiera tylko swoją standardową opłatę za transakcję.'],
+ ['Mam Booksy. Co z moimi klientami?','Migrację z Booksy robimy za darmo. Możesz też działać równolegle: Booksy do pozyskiwania nowych klientów, a stali rezerwują u Ciebie bez prowizji.'],
+ ['Czym różni się aplikacja od App Store?','To aplikacja webowa z Twoim logo. Wysyłamy jeden link, a każdy dodaje ją do ekranu głównego. Nie trzeba czekać na sklep ani niczego aktualizować.'],
+ ['Czy asystent AI może coś zepsuć?','Nie zmienia strony ani kodu, nie robi zwrotów i nie usuwa danych. Każda zmiana czeka na Twoje „Potwierdź”, trafia do historii i możesz ją cofnąć.'],
+ ['Ile trwa wdrożenie?','Zwykle kilka dni roboczych. W cenie wdrożenia jest szkolenie dla Ciebie i recepcji, żeby każdy wiedział, gdzie co kliknąć.']
+];
+$('#qa').innerHTML=FAQ.map((f,i)=>`<div class="qi ${i?'':'on'}"><button aria-expanded="${!i}">${f[0]}<i>+</i></button><div class="a"><p>${f[1]}</p></div></div>`).join('');
+$$('.qi button').forEach(b=>b.onclick=()=>{const q=b.parentElement,on=!q.classList.contains('on');$$('.qi').forEach(x=>{x.classList.remove('on');x.querySelector('button').setAttribute('aria-expanded','false')});if(on){q.classList.add('on');b.setAttribute('aria-expanded','true')}});
+
+/* ---------- KONTAKT ---------- */
+$('#cform').onsubmit=e=>{e.preventDefault();if(!/\S+@\S+\.\S+/.test($('#f_mail').value)){toast('Wpisz poprawny adres e-mail');$('#f_mail').focus();return}toast('Demo: formularz jeszcze nic nie wysyła. Podłączymy go przed startem.')};
+
+/* ---------- KROPKI W HERO: rosną za kursorem ---------- */
+{const cv=$('#hdots'),hero=$('.hero'),cx=cv.getContext('2d'),G=22,RAD=300;
+ let W=0,H=0,dpr=1,tx=-9999,ty=-9999,mx=-9999,my=-9999,run=false,vis=true;
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ function size(){dpr=Math.min(devicePixelRatio||1,2);W=hero.clientWidth;H=hero.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);draw()}
+ function draw(){cx.clearRect(0,0,W,H);
+  for(let y=G/2;y<H;y+=G){const fy=Math.max(0,(y/H-.35)/.65);
+   for(let x=G/2;x<W;x+=G){const d=Math.hypot(x-mx,y-my),f=d<RAD?(1-d/RAD)**1.4:0;
+    const a=.07+fy*.16+f*.9;if(a<.03)continue;
+    cx.fillStyle=`rgba(184,208,222,${a.toFixed(3)})`;cx.beginPath();cx.arc(x,y,1+f*3.6,0,6.283);cx.fill()}}}
+ function loop(){mx+=(tx-mx)*.14;my+=(ty-my)*.14;draw();
+  if(Math.abs(tx-mx)+Math.abs(ty-my)>.5&&vis)requestAnimationFrame(loop);else run=false}
+ const kick=()=>{if(!run&&!still){run=true;requestAnimationFrame(loop)}};
+ hero.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=hero.getBoundingClientRect();
+  if(mx<-999){mx=e.clientX-r.left;my=e.clientY-r.top}tx=e.clientX-r.left;ty=e.clientY-r.top;kick()});
+ hero.addEventListener('pointerleave',()=>{tx=tx<0?tx:(tx>W/2?W+RAD*2:-RAD*2);kick()});
+ new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(hero);
+ new ResizeObserver(size).observe(hero);}
+
+/* ---------- WEJŚCIE: kurtyna ---------- */
+$('#intro .wm').innerHTML=[...'rezervly'].map((c,i)=>`<span style="animation-delay:${(i*.045).toFixed(3)}s">${c}</span>`).join('')+'<i></i>';
+const I=$('#intro');
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){I.remove();$('.hero').classList.add('go')}else{
+ document.body.classList.add('lock');
+ setTimeout(()=>{I.classList.add('go');$('.hero').classList.add('go');document.body.classList.remove('lock')},1150);
+ setTimeout(()=>I.remove(),2300);
+}
+
+/* pojawianie się */
+$$('.rv').forEach(el=>io.observe(el));
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');cio.unobserve(e.target)}}),{threshold:.3});cio.observe($('#sumbar'));
+
+/* ---------- PULPIT MAC ---------- */
+const mac=$('#mac');let zTop=20;const W={};$$('.win').forEach(w=>W[w.dataset.w]=w);
+const isDesk=()=>innerWidth>=900;
+function front(w){w.style.zIndex=++zTop;$$('.win').forEach(x=>x.classList.toggle('front',x===w))}
+function dockState(){$$('#dock button[data-open]').forEach(b=>b.classList.toggle('on',!W[b.dataset.open].classList.contains('hide')))}
+function openW(k){const w=W[k];if(!w)return;w.classList.remove('hide');front(w);dockState();if(!isDesk())w.scrollIntoView({behavior:'smooth',block:'start'})}
+function layout(){if(!isDesk())return;const w=mac.clientWidth,h=mac.clientHeight;
+ const sx=Math.max(430,w*.44),sy=Math.min(250,h*.29);
+ const L={panel:[316,56,Math.min(820,w-316-340),Math.min(450,h-210)],site:[sx,sy,Math.min(660,w-sx-20),h-sy-100],ai:[w/2-270,66,540,Math.min(580,h-170)],brand:[w/2-410,46,820,h-140],rep:[w-480,58,460,Math.min(470,h-180)]};
+ for(const k in L){const el=W[k];if(el.dataset.moved)continue;const [x,y,ww,hh]=L[k];Object.assign(el.style,{left:x+'px',top:y+'px',width:ww+'px',height:hh+'px'})}}
+['ai','brand','rep'].forEach(k=>W[k].classList.add('hide'));
+front(W.panel);front(W.site);layout();dockState();addEventListener('resize',layout);
+$$('.win .wbar').forEach(bar=>{const w=bar.parentElement;
+ bar.addEventListener('pointerdown',e=>{if(e.target.closest('.tl')||!isDesk()||w.classList.contains('max'))return;front(w);const sx=e.clientX,sy=e.clientY,ox=w.offsetLeft,oy=w.offsetTop;bar.setPointerCapture(e.pointerId);
+  const mv=ev=>{w.style.left=Math.max(120-w.offsetWidth,Math.min(mac.clientWidth-120,ox+ev.clientX-sx))+'px';w.style.top=Math.max(30,Math.min(mac.clientHeight-90,oy+ev.clientY-sy))+'px';w.dataset.moved=1};
+  const up=()=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up)};bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up)})});
+$$('.win').forEach(w=>{w.addEventListener('pointerdown',()=>front(w));
+ w.querySelector('.tc').onclick=e=>{e.stopPropagation();w.classList.add('hide');dockState()};
+ w.querySelector('.tm').onclick=e=>{e.stopPropagation();w.classList.add('hide');dockState()};
+ w.querySelector('.tz').onclick=e=>{e.stopPropagation();w.classList.toggle('max');front(w)}});
+$$('[data-open]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openW(b.dataset.open);$('#notch').classList.remove('open')}));
+$('#dock .trash').onclick=()=>toast('Kosz jest pusty. Nic nie usuwamy bez pytania.');
+const notch=$('#notch');
+notch.addEventListener('mouseenter',()=>isDesk()&&notch.classList.add('open'));
+notch.addEventListener('mouseleave',()=>notch.classList.remove('open'));
+notch.addEventListener('click',e=>{if(!e.target.closest('button'))notch.classList.toggle('open')});
+$('#nNext').innerHTML=[['15:00','Paweł Z. · BMW M4 F82'],['15:30','Ania W. · Motion 6DOF'],['16:00','Firma Delta · 3 stanowiska']].map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+function tick(){const d=new Date();$('#mbClock').textContent=d.toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'short'})+'  '+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+ $('#dwDay').textContent=d.toLocaleDateString('pl-PL',{weekday:'long'}).toUpperCase();$('#dwNum').textContent=d.getDate();
+ $('#phTime').textContent=d.toLocaleTimeString('pl-PL',{hour:'numeric',minute:'2-digit'})}
+tick();setInterval(tick,20000);
+const NF=[['Nowa rezerwacja','Michał K. · BMW M4 · sob 18:00','Nowa rezerwacja · BMW M4 · 18:00'],['Płatność BLIK','Ania W. · opłacone online','Opłacone · Ania W. · BLIK'],['Czat AI','Zarezerwował 3 stanowiska dla grupy','Czat AI · rezerwacja grupy'],['Przypomnienia SMS','Wysłane do 6 osób na jutro','6 przypomnień wysłanych'],['Bon podarunkowy','Sprzedany online · 300 zł','Bon 300 zł sprzedany']];
+let nfi=0,nfOn=false;
+function nfStep(){const n=NF[nfi++%NF.length];$('#nfT').textContent=n[0];$('#nfB').textContent=n[1];const nt=$('#nText');nt.style.opacity=0;setTimeout(()=>{nt.textContent=n[2];nt.style.opacity=1},300);
+ const el=$('#notif');el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3600);
+ if(n[0]==='Nowa rezerwacja'){const c=$('#tdCount');c.textContent=+c.textContent+1}}
+const macIO=new IntersectionObserver(es=>es.forEach(e=>document.body.classList.toggle('inmac',e.isIntersecting&&e.intersectionRatio>.55)),{threshold:[0,.55,.8,1]});macIO.observe(mac);
+const nfIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!nfOn){nfOn=true;setTimeout(nfStep,1200);setInterval(nfStep,6000)}}),{threshold:.4});nfIO.observe(mac);
+
+analyze('2realsimracing.com');
+}
+</script>
+</body>
+</html>
