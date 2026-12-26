@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { fmtDay, fmtTime } from "@/lib/time";
 import { send } from "./client";
 
 type R = { id: string; name: string; note: string | null; until: string | null; on: boolean };
 
 /** Serwis stanowiska: jedno kliknięcie wyłącza z rezerwacji, z powodem i opcjonalną datą końca. */
-export function ServiceToggle({ resources }: { resources: R[] }) {
+export function ServiceToggle({ resources, tz }: { resources: R[]; tz: string }) {
   const [open, setOpen] = useState<string | null>(null);
   const [f, setF] = useState({ note: "", until: "" });
   const [busy, setBusy] = useState(false);
@@ -22,7 +23,7 @@ export function ServiceToggle({ resources }: { resources: R[] }) {
         <div key={r.id} className="row" style={{ flexWrap: "wrap" }}>
           <div className="grow">
             <strong>{r.name}</strong>
-            <div className="mute" style={{ fontSize: 14 }}>{r.on ? `W serwisie: ${r.note}${r.until ? ` (do ${new Date(r.until).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })})` : " (do odwołania)"}` : "Działa"}</div>
+            <div className="mute" style={{ fontSize: 14 }}>{r.on ? `W serwisie: ${r.note}${r.until ? ` (do ${`${fmtDay(new Date(r.until), tz, { day: "numeric", month: "short" })}, ${fmtTime(new Date(r.until), tz)}`})` : " (do odwołania)"}` : "Działa"}</div>
           </div>
           {r.on ? (
             <button className="btn small" disabled={busy} onClick={() => save(r.id, false)}>Włącz z powrotem</button>

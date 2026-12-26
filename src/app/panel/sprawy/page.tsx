@@ -15,7 +15,6 @@ export default async function Page() {
   const codes = new Map((await prisma.booking.findMany({ where: { id: { in: [...open, ...closed].map((c) => c.bookingId!).filter(Boolean) } }, select: { id: true, code: true, name: true } })).map((x) => [x.id, x]));
   return (
     <div className="stack">
-      <h1>Sprawy do zamknięcia</h1>
       <p className="mute">Tu trafia wszystko, przy czym trzeba oddać albo dopłacić pieniądze. System sam nie oddaje gotówki: zapisuje sprawę, a Ty potwierdzasz, co zrobiłeś.</p>
       {open.length === 0 && <div className="box">Nic nie czeka.</div>}
       {open.map((c) => {

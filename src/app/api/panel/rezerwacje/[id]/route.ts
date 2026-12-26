@@ -3,12 +3,13 @@ import { audit } from "@/lib/audit";
 import { BookingError, cancelBooking, rescheduleBooking, sameGroup, TX } from "@/lib/bookings";
 import { prisma } from "@/lib/db";
 import { body, fail, handle, ok } from "@/lib/http";
-import { InvoiceBuyer, issueInvoice } from "@/lib/invoices";
+import { InvoiceBuyer, invoicePdfUrl, invoicesLive, issueInvoice } from "@/lib/invoices";
+import { CASE_LABEL } from "@/lib/money";
 import { notifyPayLink } from "@/lib/notify";
 import { staff } from "@/lib/panelApi";
 import { can } from "@/lib/roles";
 import { validStart } from "@/lib/slots";
-import { zl } from "@/lib/time";
+import { zl, zoned } from "@/lib/time";
 import { takeFromVoucher } from "@/lib/vouchers";
 
 const Schema = z.union([
@@ -118,5 +119,45 @@ export async function PATCH(req: Request, props: { params: Promise<{ id: string 
       await audit(u.businessId, u.email, LABEL[d.status] ?? d.status, x.code, x.id);
     }
     return ok();
+  });
+}
+
+/** Szczegóły do prawego panelu (id albo kod). Sam odczyt, tylko rezerwacje tej firmy. */
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const { id } = await props.params;
+  return handle(async () => {
+    const u = await staff("bookings");
+    const biz = u.business;
+    const tz = biz.timezone;
+    const b = await prisma.booking.findFirst({ where: { businessId: biz.id, OR: [{ id }, { code: id }] }, include: { service: true, resource: true, customer: { select: { id: true, note: true } } } });
+    if (!b) return fail("Nie ma takiej rezerwacji. Mogła zostać usunięta.", 404);
+    const [group, log, notes, cases] = await Promise.all([
+      b.groupId ? prisma.booking.findMany({ where: { businessId: biz.id, groupId: b.groupId }, include: { resource: true }, orderBy: { createdAt: "asc" } }) : Promise.resolve([b]),
+      prisma.auditLog.findMany({ where: { businessId: biz.id, OR: [{ bookingId: b.id }, ...(b.groupId ? [{ details: { contains: b.groupId } }] : [])] }, orderBy: { createdAt: "desc" }, take: 30 }),
+      prisma.notificationLog.findMany({ where: { businessId: biz.id, bookingId: b.id }, orderBy: { createdAt: "desc" }, take: 20 }),
+      prisma.moneyCase.findMany({ where: { businessId: biz.id, status: "OPEN", bookingId: { in: [b.id] } } }),
+    ]);
+    const z = zoned(b.start, tz);
+    const online = (x: { paidAt: Date | null; paymentProvider: string | null }) => !!x.paidAt && !["onsite", "voucher"].includes(x.paymentProvider ?? "");
+    return ok({
+      id: b.id, code: b.code, name: b.name, phone: b.phone, email: b.email, note: b.note ?? "", status: b.status, source: b.source, createdBy: b.createdBy, createdAt: b.createdAt,
+      day: z.dateStr, time: z.timeStr, endTime: zoned(b.end, tz).timeStr, start: b.start, end: b.end, tz,
+      service: b.service.name, serviceId: b.serviceId, resource: b.resource.name, resourceId: b.resourceId, resourceLabel: biz.resourceLabel,
+      checkedInAt: b.checkedInAt, checkedInBy: b.checkedInBy,
+      listPrice: b.listPrice, discountAmount: b.discountAmount, discountCode: b.discountCode, voucherAmount: b.voucherAmount, voucherCode: b.voucherCode,
+      priceAdjustNote: b.priceAdjustNote, canPayLink: b.status === "PENDING" && !!b.paymentUrl, holdExpiresAt: b.holdExpiresAt,
+      invoice: { number: b.invoiceNumber, error: b.invoiceError, buyer: b.invoiceBuyer, pdf: b.invoiceToken && invoicesLive(biz) ? invoicePdfUrl(biz, b.invoiceToken) : null },
+      customer: b.customer,
+      group: group.map((x) => ({
+        id: x.id, code: x.code, resource: x.resource.name, status: x.status, start: x.start, end: x.end, price: x.price, priceAdjust: x.priceAdjust, paid: !!x.paidAt, arrived: !!x.checkedInAt || x.status === "COMPLETED",
+        refund: x.refundAmount, paidOnline: online(x), onsite: x.paymentProvider === "onsite", method: x.paymentMethod, provider: x.paymentProvider, paidAt: x.paidAt, voucherAmount: x.voucherAmount,
+      })),
+      cases: cases.map((c) => ({ id: c.id, label: CASE_LABEL[c.kind] ?? c.kind, amount: c.amount, reason: c.reason })),
+      history: [
+        ...log.map((l) => ({ at: l.createdAt, who: l.actor, what: `${l.action}${l.details ? `: ${l.details}` : ""}` })),
+        ...notes.map((n) => ({ at: n.createdAt, who: n.channel === "SMS" ? "SMS" : "E-mail", what: `${n.subject ?? n.body.slice(0, 90)} → ${n.to}${n.status === "DEV" ? " (tryb testowy, nie wysłano)" : n.status === "FAILED" ? " (nie wyszło)" : ""}` })),
+      ].sort((x, y) => y.at.getTime() - x.at.getTime()),
+      can: { refund: can(u.role, "refunds"), invoice: can(u.role, "finance"), cases: can(u.role, "cases") },
+    }, { headers: { "Cache-Control": "no-store" } });
   });
 }

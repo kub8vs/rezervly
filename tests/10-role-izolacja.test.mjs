@@ -29,6 +29,8 @@ const PAGES = {
   "/panel/kody": ["OWNER"],
   "/panel/ustawienia": ["OWNER"],
   "/panel/zespol": ["OWNER"],
+  "/panel/pomoc": ["OWNER", "RECEPTION", "STAFF", "ACCOUNTING"],
+  "/panel/wydruk": ["OWNER", "RECEPTION"],
 };
 
 test("macierz ról: strony panelu", async () => {
@@ -50,6 +52,9 @@ test("macierz ról: API zapisu", async () => {
     ["PUT", "/api/panel/firma", { welcome: "Hej" }, ["OWNER"]],
     ["POST", "/api/panel/kody", { code: "T" + Date.now().toString(36).toUpperCase(), percent: 5 }, ["OWNER"]],
     ["GET", "/api/panel/raport?miesiac=2026-12", undefined, ["OWNER", "ACCOUNTING"]],
+    ["GET", "/api/panel/szukaj?q=Kowalska", undefined, ["OWNER", "RECEPTION"]],
+    ["GET", "/api/panel/sloty?usluga=x&data=2027-01-04", undefined, ["OWNER", "RECEPTION"]],
+    ["GET", "/api/panel/rezerwacje/NIEMA1", undefined, ["OWNER", "RECEPTION"]],
   ];
   const bad = [];
   for (const [m, path, data, allowed] of cases) {
@@ -77,6 +82,9 @@ test("izolacja: firma B nie widzi ani nie zmienia danych firmy A", async () => {
   const attempts = [
     ["page", await B.owner.get(`/panel/rezerwacje/${bk.id}`)],
     ["page", await B.owner.get(`/panel/rozliczenia/${settlement?.id ?? "x"}`)],
+    ["api", await B.owner.get(`/api/panel/rezerwacje/${bk.id}`)],
+    ["api", await B.owner.get(`/api/panel/rezerwacje/${bk.code}`)],
+    ["api", await B.owner.get(`/api/panel/sloty?usluga=${A.svc.id}&data=2027-01-04`)],
     ["api", await B.owner.patch(`/api/panel/rezerwacje/${bk.id}`, { status: "CANCELLED" })],
     ["api", await B.owner.patch(`/api/panel/rezerwacje/${bk.id}`, { action: "pay", method: "CASH" })],
     ["api", await B.owner.del(`/api/panel/sprzedaz?id=${sale?.id ?? "x"}`)],
@@ -86,6 +94,7 @@ test("izolacja: firma B nie widzi ani nie zmienia danych firmy A", async () => {
     ["api", await B.owner.post("/api/panel/rezerwacje", { serviceId: B.svc.id, resourceIds: [A.res[0].id, A.res[1].id], start: futureSlot(), name: "Obcy", phone: "600100202" })],
   ];
   for (const [kind, r] of attempts) assert.ok(kind === "page" ? r.status !== 200 || !r.text.includes("Klient A") : r.status >= 400, `${kind} ${r.status} ${r.text.slice(0, 120)}`);
+  assert.deepEqual(JSON.parse((await B.owner.get("/api/panel/szukaj?q=Klient")).text).list, [], "wyszukiwarka widzi tylko swoją firmę");
   const after = await db.booking.findUnique({ where: { id: bk.id } });
   assert.equal(after.status, bk.status);
   assert.equal(after.paidAt, null);
