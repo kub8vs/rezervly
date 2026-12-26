@@ -43,3 +43,19 @@ Prisma Postgres Free nie daje gwarantowanych kopii punktowych. Procedura:
 ## Wycofanie wydania
 1. Kod: w Vercel „Promote” poprzedniego wdrożenia (Instant Rollback) albo `git revert` na `main`.
 2. Baza: migracje zgodne wstecz nie wymagają cofania (stary kod działa na nowym schemacie). Gdy migracja zepsuła dane: przywrócenie z kopii sprzed wydania wg procedury wyżej, potem uzgodnienie rezerwacji i wpłat utworzonych od wydania (lista z `AuditLog` i Tpay).
+
+## Migracje na tej gałęzi (stan 26.12, wieczór)
+| Migracja | Co dodaje | Zgodna wstecz | Cofnięcie |
+|---|---|---|---|
+| 0003_bezpieczenstwo | User.sessionVersion, User.emailVerifiedAt, AuthToken, RateHit | tak (nowe kolumny z domyślną wartością, nowe tabele) | stary kod ignoruje nowe pola; tabel nie trzeba usuwać |
+| 0004_pieniadze | Booking.idemKey (+ unikalny indeks z businessId), MoneyCase, PaymentEvent, Job, Lead | tak (kolumna NULL, nowe tabele) | jw.; ewentualnie `DROP TABLE "Lead","Job","PaymentEvent","MoneyCase"; ALTER TABLE "Booking" DROP COLUMN "idemKey";` dopiero po kopii |
+| 0005_zamowienia | Offer, Order | tak (nowe tabele) | `DROP TABLE "Order","Offer";` po kopii |
+
+Wszystkie trzy przeszły lokalnie `npm run db:migrate` i pełny zestaw testów na czystej bazie (`prisma migrate reset`). Na produkcji jeszcze nie były uruchamiane.
+
+Nowe zmienne środowiskowe (żadna nie jest jeszcze ustawiona w Vercelu):
+- `INTEGRATIONS_KEY` – osobny klucz szyfrowania kluczy Tpay/Fakturowni (po ustawieniu: `node scripts/reseal.mjs --zapisz`).
+- `LEADS_TO` – adres, na który idą zapytania ze strony.
+- `OPERATOR_EMAILS` – kto widzi /operator (lista po przecinku).
+- `ORDERS_ENABLED=1` – włącza akceptację ofert online na produkcji. NIE ustawiać przed zatwierdzeniem cennika i regulaminu.
+- Nowy cron `/api/cron/zadania` co 15 min (plan Pro na to pozwala).
