@@ -42,7 +42,7 @@ export async function PATCH(req: Request, props: { params: Promise<{ id: string 
         }
         case "pay": {
           if (b.paidAt && b.paymentProvider !== "onsite") return fail("Ta rezerwacja jest już opłacona online.");
-          await prisma.booking.update({ where: { id: b.id }, data: { paidAt: new Date(), paymentProvider: "onsite", paymentMethod: d.method, ...(b.status === "CONFIRMED" ? { status: "PAID" } : {}) } });
+          await prisma.booking.update({ where: { id: b.id }, data: { paidAt: new Date(), paymentProvider: "onsite", paymentMethod: d.method, ...(b.status === "CONFIRMED" || b.status === "PENDING" ? { status: "PAID", holdExpiresAt: null } : {}) } });
           await audit(u.businessId, u.email, "Zapłata na miejscu", `${b.code}: ${zl(b.price + b.priceAdjust)}, ${METHOD[d.method]}`, b.id);
           return ok();
         }
@@ -91,7 +91,13 @@ export async function PATCH(req: Request, props: { params: Promise<{ id: string 
       return ok();
     }
     for (const x of list) {
-      if (x.status === "CANCELLED" || x.status === "EXPIRED") {
+      const gone = x.status === "CANCELLED" || x.status === "EXPIRED";
+      // odwołane stanowisko w grupie nie wraca przy odhaczeniu przyjścia; przywraca tylko jawne „Przywróć” (CONFIRMED)
+      if (gone && d.status !== "CONFIRMED") {
+        if (x.id === b.id) return fail("Ta rezerwacja jest odwołana. Najpierw ją przywróć.");
+        continue;
+      }
+      if (gone) {
         // przywrócenie odwołanej: termin mógł zostać zajęty (pilnuje constraint), bon zdejmujemy ponownie
         if (x.refundAmount > 0) return fail("Ta rezerwacja ma już zwrot pieniędzy. Dodaj nową.");
         try {

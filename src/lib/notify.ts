@@ -10,7 +10,19 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 export const appUrl = () =>
   process.env.APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3200");
 
-type Ctx = { biz?: Pick<Business, "id" | "demo"> | null; bookingId?: string | null; secret?: boolean };
+type Ctx = { biz?: Pick<Business, "id" | "demo"> | null; bookingId?: string | null; secret?: boolean; retry?: boolean };
+
+/**
+ * Nieudana prawdziwa wysyłka (jest klucz, nie demo) trafia do trwałej kolejki z ponowieniami (1, 5, 15, 60 min).
+ * Wyjątek: maile z jednorazowym linkiem (secret) nie są kopiowane do kolejki, żeby link nie leżał w bazie; użytkownik prosi o nowy.
+ */
+async function queueRetry(kind: "email" | "sms", payload: Record<string, unknown>, ctx?: Ctx) {
+  if (ctx?.retry || ctx?.secret) return;
+  const { enqueue } = await import("./jobs");
+  await enqueue(kind, { ...payload, businessId: ctx?.biz?.id ?? null, bookingId: ctx?.bookingId ?? null }, prisma)
+    .then((j) => prisma.job.update({ where: { id: j.id }, data: { runAt: new Date(Date.now() + 60e3), attempts: 1 } }))
+    .catch((e) => console.error("[notify] kolejka", e));
+}
 
 async function log(ctx: Ctx | undefined, channel: "EMAIL" | "SMS", to: string, subject: string | null, body: string, status: string, error?: string) {
   if (!ctx?.biz) return;
@@ -36,9 +48,11 @@ export async function sendEmail(to: string, subject: string, html: string, reply
       body: JSON.stringify({ from: process.env.MAIL_FROM || "Rezervly <rezerwacje@rezervly.pl>", to: [to], subject, html, reply_to: replyTo || undefined }),
     });
     await log(ctx, "EMAIL", to, subject, html, res.ok ? "SENT" : "FAILED", res.ok ? undefined : `HTTP ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
+    if (!res.ok && res.status !== 422 && res.status !== 400) await queueRetry("email", { to, subject, html, replyTo: replyTo ?? null }, ctx);
     return res.ok;
   } catch (e) {
     await log(ctx, "EMAIL", to, subject, html, "FAILED", String(e));
+    await queueRetry("email", { to, subject, html, replyTo: replyTo ?? null }, ctx);
     return false;
   }
 }
@@ -59,9 +73,12 @@ export async function sendSms(to: string, message: string, ctx?: Ctx) {
     const d = (await res.json().catch(() => ({}))) as { error?: number; message?: string };
     const ok = res.ok && !d.error;
     await log(ctx, "SMS", to, null, message, ok ? "SENT" : "FAILED", ok ? undefined : `${d.error ?? res.status} ${d.message ?? ""}`);
+    // błędy po stronie odbiorcy (zły numer, brak środków) nie wracają do kolejki; awarie sieci i 5xx tak
+    if (!ok && (res.status >= 500 || res.status === 429)) await queueRetry("sms", { to, message }, ctx);
     return ok;
   } catch (e) {
     await log(ctx, "SMS", to, null, message, "FAILED", String(e));
+    await queueRetry("sms", { to, message }, ctx);
     return false;
   }
 }

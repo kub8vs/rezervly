@@ -117,6 +117,8 @@ export async function reportXlsx(b: Business, r: Range) {
   const s = wb.addWorksheet("Podsumowanie");
   s.columns = [{ header: "Pozycja", key: "k", width: 38 }, { header: "Wartość", key: "v", width: 20 }, { header: "Ile", key: "n", width: 10 }];
   head(s);
+  // ten raport liczy wizyty według DATY WIZYTY; zakładka Finanse liczy wpłaty według DATY WPŁATY (np. przedpłata w grudniu za styczeń)
+  s.addRow({ k: "Raport według daty wizyty. Finanse w panelu liczą według daty wpłaty, więc kwoty mogą się różnić." }).font = { italic: true, size: 9 };
   const add = (k: string, v: number | string, n?: number, isMoney = true) => {
     const row = s.addRow({ k, v: typeof v === "number" && isMoney ? zl(v) : v, n });
     if (typeof v === "number" && isMoney) row.getCell("v").numFmt = money;

@@ -314,7 +314,14 @@ export async function bookingPaid(id: string, ref: { provider: string; ref?: str
       // kolejność blokad: zawsze po id rosnąco (jak przy tworzeniu), żeby dwie synchronizacje się nie zakleszczyły
       await tx.$queryRaw`SELECT id FROM "Booking" WHERE id = ANY(${[...ids].sort()}) ORDER BY id FOR UPDATE`;
       const rows = await tx.booking.findMany({ where: { id: { in: ids } } });
-      if (rows.every((x) => x.status === "PAID")) return 0; // już zaksięgowane (powtórka)
+      if (rows.every((x) => x.status === "PAID")) {
+        // recepcja przyjęła już płatność na miejscu, a gość mimo to zapłacił online: dwie wpłaty, jedna do zwrotu
+        if (ref.provider !== "onsite" && rows.some((x) => x.paymentProvider === "onsite")) {
+          const fresh = await recordPayment({ businessId: first.businessId, provider: ref.provider, ref: payRef, kind: "PAID", amount: ref.check?.amount ?? expected, bookingId: first.id }, tx);
+          if (fresh) await openCase({ businessId: first.businessId, bookingId: first.id, kind: "LATE_PAYMENT", amount: ref.check?.amount ?? expected, reason: `${first.code}: gość zapłacił online (${payRef}), a płatność na miejscu była już przyjęta. Zwróć jedną z wpłat.`, by: "system" }, tx);
+        }
+        return 0; // już zaksięgowane (powtórka)
+      }
       const fresh = await recordPayment({ businessId: first.businessId, provider: ref.provider, ref: payRef, kind: "PAID", amount: ref.check?.amount ?? expected, bookingId: first.id }, tx);
       if (!fresh && rows.some((x) => x.status !== "PENDING" && x.status !== "EXPIRED")) return 0;
       const expired = rows.filter((x) => x.status === "EXPIRED");
