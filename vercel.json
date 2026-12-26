@@ -18,7 +18,8 @@
   ],
   "git": {
     "deploymentEnabled": {
-      "claude/rezervly-wdrozenia": false
+      "claude/rezervly-wdrozenia": false,
+      "claude/rezervly-premiera": false
     }
   }
 }
