@@ -119,9 +119,10 @@ function demoData({ id, now, past }: Target) {
   }));
 
   const bookings: Prisma.BookingCreateManyInput[] = [];
-  // kody rezerwacji są niepowtarzalne w całej bazie, więc losujemy je tak samo jak silnik
+  // Kody rezerwacji są niepowtarzalne w całej bazie, a każda kopia wpisuje ich setki naraz. Osiem znaków zamiast sześciu:
+  // nie zderzają się między kopiami i nie zabierają krótkich kodów prawdziwym firmom.
   const seen = new Set<string>();
-  const code = () => { let c = newCode(); while (seen.has(c)) c = newCode(); seen.add(c); return c; };
+  const code = (): string => { const c = newCode() + newCode().slice(0, 2); if (seen.has(c)) return code(); seen.add(c); return c; };
   const scene = todayScene(now, first);
   const breaks = scene.breaks.map((x) => ({ date: x.date, start: at(x.date, x.open, TZ).getTime(), end: at(x.date, x.close, TZ).getTime() }));
   const service = { from: at(addDays(first, -1), "00:00", TZ).getTime(), to: scene.serviceUntil.getTime() };
