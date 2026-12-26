@@ -13,7 +13,7 @@ export function POST(req: Request) {
     if ((await limitedShared(req, "login", 10)) || (await limitedShared(req, "login-mail", 10, 15 * 60_000, d.email))) return fail("Za dużo prób. Odczekaj chwilę.", 429);
     const user = await prisma.user.findUnique({ where: { email: d.email } });
     if (!user || !user.active || !(await bcrypt.compare(d.haslo, user.passwordHash))) return fail("Zły e-mail albo hasło.", 401);
-    setSession(user.id, user.sessionVersion);
+    await setSession(user.id, user.sessionVersion);
     return ok({ home: homeFor(user.role) });
   });
 }

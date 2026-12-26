@@ -14,12 +14,17 @@ async function load(slug: string) {
   });
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const b = await load(params.slug);
   return { title: b ? `Rezerwacja online · ${b.name}` : "Rezerwacja" };
 }
 
-export default async function Page({ params, searchParams }: { params: { slug: string }; searchParams: { embed?: string } }) {
+export default async function Page(
+  props: { params: Promise<{ slug: string }>; searchParams: Promise<{ embed?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const b = await load(params.slug);
   if (!b) notFound();
   const [days, note] = await Promise.all([bookableDays(b, b.maxDaysAhead + 1), notice(b)]);

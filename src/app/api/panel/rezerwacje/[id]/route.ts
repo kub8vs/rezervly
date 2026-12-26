@@ -24,7 +24,8 @@ const Schema = z.union([
 const LABEL: Record<string, string> = { CONFIRMED: "Przywrócenie", COMPLETED: "Przyszedł", NO_SHOW: "Nie przyszedł" };
 const METHOD: Record<string, string> = { CASH: "gotówka", CARD: "karta", BLIK: "BLIK", TRANSFER: "przelew" };
 
-export function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   return handle(async () => {
     const u = await staff("book");
     const d = await body(req, Schema);

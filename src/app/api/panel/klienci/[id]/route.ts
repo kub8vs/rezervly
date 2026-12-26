@@ -6,7 +6,8 @@ import { staff } from "@/lib/panelApi";
 const Schema = z.object({ note: z.string().max(1000).nullish(), email: z.string().trim().email().or(z.literal("")).nullish(), name: z.string().trim().min(2).max(80).optional() });
 
 /** Karta klienta: notatka recepcji (np. „woli rano”), poprawka maila i nazwiska. */
-export function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   return handle(async () => {
     const u = await staff("customers");
     const d = await body(req, Schema);

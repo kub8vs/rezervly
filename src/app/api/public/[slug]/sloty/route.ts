@@ -4,7 +4,8 @@ import { daySlots } from "@/lib/slots";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: Request, { params }: { params: { slug: string } }) {
+export async function GET(req: Request, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const u = new URL(req.url);
   const date = u.searchParams.get("data") ?? "";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Zła data");

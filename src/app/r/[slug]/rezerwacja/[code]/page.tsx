@@ -9,7 +9,11 @@ export const dynamic = "force-dynamic";
 
 const LABEL: Record<string, string> = { PENDING: "Czeka na płatność", CONFIRMED: "Potwierdzona", PAID: "Opłacona", CANCELLED: "Odwołana", COMPLETED: "Zakończona", NO_SHOW: "Nieobecność", EXPIRED: "Wygasła (brak płatności)" };
 
-export default async function Page({ params, searchParams }: { params: { slug: string; code: string }; searchParams: { t?: string; anulowano?: string } }) {
+export default async function Page(
+  props: { params: Promise<{ slug: string; code: string }>; searchParams: Promise<{ t?: string; anulowano?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const where = { code: params.code, token: searchParams.t ?? "-", business: { slug: params.slug } };
   const first = await prisma.booking.findFirst({ where, include: { business: true } });
   if (!first) notFound();

@@ -19,18 +19,18 @@ export function sessionValue(userId: string, version = 0, days = 30) {
   return `${v}.${sign(v)}`;
 }
 
-export function setSession(userId: string, version = 0) {
-  cookies().set(COOKIE, sessionValue(userId, version), {
+export async function setSession(userId: string, version = 0) {
+  (await cookies()).set(COOKIE, sessionValue(userId, version), {
     httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 30 * 86400,
   });
 }
 
-export function clearSession() {
-  cookies().delete(COOKIE);
+export async function clearSession() {
+  (await cookies()).delete(COOKIE);
 }
 
-function readSession(): { id: string; version: number } | null {
-  const raw = cookies().get(COOKIE)?.value;
+async function readSession(): Promise<{ id: string; version: number } | null> {
+  const raw = (await cookies()).get(COOKIE)?.value;
   if (!raw) return null;
   const i = raw.lastIndexOf(".");
   const v = raw.slice(0, i);
@@ -44,7 +44,7 @@ function readSession(): { id: string; version: number } | null {
 }
 
 export async function currentUser() {
-  const s = readSession();
+  const s = await readSession();
   if (!s) return null;
   const u = await prisma.user.findUnique({ where: { id: s.id }, include: { business: true } });
   return u?.active && u.sessionVersion === s.version ? u : null;

@@ -5,7 +5,8 @@ import { quote } from "@/lib/pricing";
 export const dynamic = "force-dynamic";
 
 /** Sprawdzenie kodu rabatowego / bonu przed rezerwacją: klient widzi nową cenę od razu. */
-export async function GET(req: Request, { params }: { params: { slug: string } }) {
+export async function GET(req: Request, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   if (limited(req, "code", 30)) return fail("Za dużo prób. Odczekaj minutę.", 429);
   const u = new URL(req.url);
   const b = await prisma.business.findUnique({ where: { slug: params.slug } });

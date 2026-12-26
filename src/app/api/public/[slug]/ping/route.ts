@@ -8,7 +8,8 @@ export function OPTIONS() {
   return new Response(null, { status: 204, headers: cors });
 }
 
-export async function POST(req: Request, { params }: { params: { slug: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const raw = await req.text().catch(() => "");
   let host = "";
   try {

@@ -3,7 +3,8 @@ import { LoginForm } from "@/components/AuthForms";
 
 export const metadata = { title: "Logowanie · Rezervly" };
 
-export default function Page({ searchParams }: { searchParams: { potwierdzono?: string; link?: string } }) {
+export default async function Page(props: { searchParams: Promise<{ potwierdzono?: string; link?: string }> }) {
+  const searchParams = await props.searchParams;
   return (
     <main className="narrow" style={{ padding: "28px 20px 80px" }}>
       <Logo />

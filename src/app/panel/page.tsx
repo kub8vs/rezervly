@@ -14,7 +14,8 @@ function state(x: { status: string; checkedInAt: Date | null; start: Date; end: 
   return { cls: "", label: x.status === "PAID" ? "Opłacone" : "Potwierdzona" };
 }
 
-export default async function Page({ searchParams }: { searchParams: { dzien?: string } }) {
+export default async function Page(props: { searchParams: Promise<{ dzien?: string }> }) {
+  const searchParams = await props.searchParams;
   const u = await requireUser("today");
   const mine = u.role === "STAFF" ? u.resourceId ?? "-" : null;
   const act = can(u.role, "book");

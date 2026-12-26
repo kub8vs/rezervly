@@ -5,12 +5,14 @@ import { prisma } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const b = await prisma.business.findUnique({ where: { slug: params.slug } });
   return { title: b ? `Bon podarunkowy · ${b.name}` : "Bon podarunkowy" };
 }
 
-export default async function Page({ params }: { params: { slug: string } }) {
+export default async function Page(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const b = await prisma.business.findUnique({ where: { slug: params.slug }, include: { services: { where: { active: true, price: { gt: 0 } }, orderBy: { sort: "asc" } } } });
   if (!b || !b.vouchersOn) notFound();
   return (

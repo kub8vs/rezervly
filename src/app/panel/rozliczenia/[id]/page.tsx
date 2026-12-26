@@ -5,7 +5,8 @@ import { prisma } from "@/lib/db";
 import { METHOD_LABEL, moneyIn, type Totals } from "@/lib/finance";
 import { fmtDay, fmtLong, zl } from "@/lib/time";
 
-export default async function Page({ params }: { params: { id: string } }) {
+export default async function Page(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const u = await requireUser("finance");
   const b = u.business;
   const s = await prisma.settlement.findFirst({ where: { id: params.id, businessId: b.id } });

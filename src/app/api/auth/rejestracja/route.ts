@@ -31,7 +31,7 @@ export function POST(req: Request) {
       },
       include: { users: true },
     });
-    setSession(business.users[0].id);
+    await setSession(business.users[0].id);
     await sendVerifyEmail(business.users[0], business).catch(() => {});
     return ok({ ok: true, slug });
   });

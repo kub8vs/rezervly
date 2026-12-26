@@ -18,7 +18,7 @@ export function POST(req: Request) {
     if (!u || !u.active) return fail("Link wygasł albo był już użyty. Poproś o nowy.", 410);
     const upd = await prisma.user.update({ where: { id: u.id }, data: { passwordHash: await bcrypt.hash(d.haslo, 10), sessionVersion: { increment: 1 }, emailVerifiedAt: u.emailVerifiedAt ?? new Date() } });
     await audit(u.businessId, u.email, "Nowe hasło (link z maila)", u.email);
-    setSession(upd.id, upd.sessionVersion);
+    await setSession(upd.id, upd.sessionVersion);
     return ok({ home: homeFor(upd.role) });
   });
 }

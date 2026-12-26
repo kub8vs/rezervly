@@ -10,7 +10,8 @@ import { fmtLong, fmtTime, zl, cap } from "@/lib/time";
 
 const PAY: Record<string, string> = { CASH: "gotówka", CARD: "karta", BLIK: "BLIK", TRANSFER: "przelew", blik: "BLIK", card: "karta", gpay: "Google Pay", apay: "Apple Pay" };
 
-export default async function Page({ params }: { params: { id: string } }) {
+export default async function Page(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const u = await requireUser("bookings");
   const biz = u.business;
   const tz = biz.timezone;

@@ -7,7 +7,8 @@ import { MIN } from "@/lib/time";
 const Schema = z.object({ code: z.string(), token: z.string() });
 
 /** Klient odwołuje sam (link z SMS-a / maila). W czasie: opłacona online wraca w całości, bon wraca na saldo. */
-export function POST(req: Request, { params }: { params: { slug: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   return handle(async () => {
     const d = await body(req, Schema);
     const b = await prisma.booking.findFirst({ where: { code: d.code, token: d.token, business: { slug: params.slug } }, include: { business: true } });

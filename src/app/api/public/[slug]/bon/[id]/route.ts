@@ -5,7 +5,8 @@ import { syncVoucher } from "@/lib/vouchers";
 export const dynamic = "force-dynamic";
 
 /** Bon po zakupie, dla strony firmy. Kod pokazujemy dopiero po zapłacie. */
-export async function GET(_req: Request, { params }: { params: { slug: string; id: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ slug: string; id: string }> }) {
+  const params = await props.params;
   const where = { id: params.id, business: { slug: params.slug } };
   const first = await prisma.voucher.findFirst({ where, include: { business: true } });
   if (!first) return fail("Nie znaleziono bonu", 404);

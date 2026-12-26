@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 
 // Powiadomienie Tpay (z 2Real). Każda firma ma swój adres /api/tpay/<firma>, bo każda ma swój kod bezpieczeństwa.
 // Sprawdzamy podpis md5, a status i tak potwierdzamy w API Tpay. Bez odpowiedzi „TRUE” Tpay ponawia.
-export async function POST(req: Request, { params }: { params: { slug: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const b = await prisma.business.findUnique({ where: { slug: params.slug } });
   if (!b) return new Response("FALSE - business", { status: 404 });
   const f = Object.fromEntries((await req.formData()).entries()) as Record<string, string>;

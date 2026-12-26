@@ -3,7 +3,8 @@ import { ResetNewForm } from "@/components/AuthForms";
 
 export const metadata = { title: "Ustaw hasło · Rezervly" };
 
-export default function Page({ searchParams }: { searchParams: { t?: string } }) {
+export default async function Page(props: { searchParams: Promise<{ t?: string }> }) {
+  const searchParams = await props.searchParams;
   return (
     <main className="narrow" style={{ padding: "28px 20px 80px" }}>
       <Logo />

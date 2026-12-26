@@ -6,7 +6,8 @@ import { staff } from "@/lib/panelApi";
 const Schema = z.object({ active: z.boolean() });
 
 /** Włącz / wyłącz kod (nie usuwamy: historia rabatów w raportach zostaje). */
-export function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   return handle(async () => {
     const u = await staff("codes");
     const d = await body(req, Schema);

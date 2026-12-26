@@ -7,7 +7,8 @@ import { prettyPhone } from "@/lib/phone";
 import { STATUS_LABEL } from "@/lib/report";
 import { fmtLong, zl } from "@/lib/time";
 
-export default async function Page({ params }: { params: { id: string } }) {
+export default async function Page(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const u = await requireUser("customers");
   const b = u.business;
   const c = await prisma.customer.findFirst({ where: { id: params.id, businessId: b.id }, include: { bookings: { include: { service: true }, orderBy: { start: "desc" }, take: 100 } } });

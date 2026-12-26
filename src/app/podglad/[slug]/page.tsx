@@ -5,7 +5,8 @@ export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false } };
 
 // Przykładowa „cudza” strona z wklejonym widgetem: pokazuje właścicielowi, jak to wygląda u niego.
-export default async function Page({ params }: { params: { slug: string } }) {
+export default async function Page(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const b = await prisma.business.findUnique({ where: { slug: params.slug } });
   if (!b) notFound();
   return (

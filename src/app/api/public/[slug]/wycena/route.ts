@@ -5,7 +5,8 @@ import { quoteGroup } from "@/lib/pricing";
 export const dynamic = "force-dynamic";
 
 /** Wycena przed rezerwacją: stanowiska × usługa, rabat grupowy / promocja, kod albo bon. */
-export async function GET(req: Request, { params }: { params: { slug: string } }) {
+export async function GET(req: Request, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   if (limited(req, "quote", 60)) return fail("Za dużo prób. Odczekaj minutę.", 429);
   const u = new URL(req.url);
   const b = await prisma.business.findUnique({ where: { slug: params.slug } });

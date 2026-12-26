@@ -12,7 +12,8 @@ const Schema = z.object({
   password: z.string().min(8).max(100).optional(),
 });
 
-export function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   return handle(async () => {
     const u = await staff("team");
     const d = await body(req, Schema);

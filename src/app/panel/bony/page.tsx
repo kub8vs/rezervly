@@ -9,7 +9,8 @@ import { voucherTitle } from "@/lib/vouchers";
 
 const ST: Record<string, string> = { PENDING: "czeka na płatność", ACTIVE: "aktywny", USED: "wykorzystany", CANCELLED: "anulowany" };
 
-export default async function Page({ searchParams }: { searchParams: { q?: string } }) {
+export default async function Page(props: { searchParams: Promise<{ q?: string }> }) {
+  const searchParams = await props.searchParams;
   const u = await requireUser("vouchers");
   const b = u.business;
   const q = (searchParams.q ?? "").trim().toUpperCase();

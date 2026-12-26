@@ -6,7 +6,8 @@ import { MIN } from "@/lib/time";
 export const dynamic = "force-dynamic";
 
 /** Stan rezerwacji dla klienta (link z SMS-a): ?t=token. */
-export async function GET(req: Request, { params }: { params: { slug: string; code: string } }) {
+export async function GET(req: Request, props: { params: Promise<{ slug: string; code: string }> }) {
+  const params = await props.params;
   const t = new URL(req.url).searchParams.get("t") ?? "";
   let b = await prisma.booking.findFirst({ where: { code: params.code, token: t, business: { slug: params.slug } }, include: { business: true } });
   if (!b) return fail("Nie znaleziono rezerwacji", 404);

@@ -20,7 +20,8 @@ const Schema = z.object({
   www: z.string().optional(), // pułapka na boty: człowiek tego pola nie widzi
 });
 
-export function POST(req: Request, { params }: { params: { slug: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   return handle(async () => {
     if (limited(req, "book", 8)) return fail("Za dużo prób. Odczekaj minutę.", 429);
     const d = await body(req, Schema);

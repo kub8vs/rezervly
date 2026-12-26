@@ -6,7 +6,11 @@ import { zl } from "@/lib/time";
 export const dynamic = "force-dynamic";
 
 /** Powrót z płatności za bon. Kod pokazujemy tylko po opłaceniu (i wysyłamy mailem). */
-export default async function Page({ params, searchParams }: { params: { slug: string; id: string }; searchParams: { anulowano?: string } }) {
+export default async function Page(
+  props: { params: Promise<{ slug: string; id: string }>; searchParams: Promise<{ anulowano?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const first = await prisma.voucher.findFirst({ where: { id: params.id, business: { slug: params.slug } }, include: { business: true } });
   if (!first) notFound();
   await syncVoucher(first);

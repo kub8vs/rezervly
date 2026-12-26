@@ -18,7 +18,8 @@ const Schema = z.object({
 });
 
 /** Zakup bonu online: zawsze z góry przez Tpay. */
-export function POST(req: Request, { params }: { params: { slug: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   return handle(async () => {
     if (limited(req, "voucher", 6)) return fail("Za dużo prób. Odczekaj minutę.", 429);
     const d = await body(req, Schema);

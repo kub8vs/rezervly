@@ -5,7 +5,10 @@ import { fmtDay, fmtTime, cap } from "@/lib/time";
 
 const ST: Record<string, string> = { SENT: "wysłane", DEV: "tryb testowy (nie wysłano)", FAILED: "błąd" };
 
-export default async function Page({ searchParams }: { searchParams: { tab?: string; kto?: string; co?: string; q?: string } }) {
+export default async function Page(
+  props: { searchParams: Promise<{ tab?: string; kto?: string; co?: string; q?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const u = await requireUser("history");
   const b = u.business;
   const tab = searchParams.tab === "powiadomienia" ? "powiadomienia" : "zmiany";

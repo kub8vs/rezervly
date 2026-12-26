@@ -4,7 +4,8 @@ import { prisma } from "@/lib/db";
 import { normPhone, prettyPhone } from "@/lib/phone";
 import { fmtDay, zl } from "@/lib/time";
 
-export default async function Page({ searchParams }: { searchParams: { q?: string } }) {
+export default async function Page(props: { searchParams: Promise<{ q?: string }> }) {
+  const searchParams = await props.searchParams;
   const u = await requireUser("customers");
   const b = u.business;
   const q = (searchParams.q ?? "").trim();

@@ -6,7 +6,8 @@ import { addDays, at, fmtDay, fmtTime, MIN, today, cap } from "@/lib/time";
 
 const PX = 1.6; // pikseli na minutę
 
-export default async function Page({ searchParams }: { searchParams: { dzien?: string } }) {
+export default async function Page(props: { searchParams: Promise<{ dzien?: string }> }) {
+  const searchParams = await props.searchParams;
   const u = await requireUser("bookings");
   const b = u.business;
   const tz = b.timezone;

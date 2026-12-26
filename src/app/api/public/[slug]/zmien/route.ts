@@ -8,7 +8,8 @@ import { MIN } from "@/lib/time";
 const Schema = z.object({ code: z.string(), token: z.string(), start: z.string().datetime() });
 
 /** Klient zmienia termin sam (link z SMS-a / maila), najpóźniej cancelHours przed wizytą. Grupa przenosi się w całości. */
-export function POST(req: Request, { params }: { params: { slug: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   return handle(async () => {
     if (limited(req, "move", 10)) return fail("Za dużo prób. Odczekaj minutę.", 429);
     const d = await body(req, Schema);

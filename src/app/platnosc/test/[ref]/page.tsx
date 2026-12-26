@@ -3,7 +3,8 @@ import { TestPay } from "@/components/TestPay";
 export const metadata = { title: "Płatność testowa · Rezervly", robots: { index: false } };
 
 /** Bramka testowa (zamiast Tpay), gdy firma nie ma jeszcze kluczy. Pieniądze nie są pobierane. */
-export default function Page({ params }: { params: { ref: string } }) {
+export default async function Page(props: { params: Promise<{ ref: string }> }) {
+  const params = await props.params;
   return (
     <main className="pay-test">
       <p className="eyebrow">Płatność testowa</p>

@@ -5,7 +5,8 @@ import { prisma } from "@/lib/db";
 import { addDays, at, fmtDay, fmtTime, today, zl, cap } from "@/lib/time";
 
 // Lista dnia na papier: jedna kartka A4 na stanowisko (plan awaryjny bez internetu). Recepcja odhacza przyjście w kratce.
-export default async function Page({ searchParams }: { searchParams: { dzien?: string } }) {
+export default async function Page(props: { searchParams: Promise<{ dzien?: string }> }) {
+  const searchParams = await props.searchParams;
   const u = await requireUser("bookings");
   const b = u.business;
   const tz = b.timezone;

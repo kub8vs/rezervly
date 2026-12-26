@@ -7,7 +7,8 @@ import type { GroupRule, Promo } from "@/lib/pricing";
 export const dynamic = "force-dynamic";
 
 /** Konfiguracja firmy dla strony rezerwacji (własnej albo zewnętrznej): usługi, stanowiska z cenami, rabaty, dni. */
-export async function GET(_req: Request, { params }: { params: { slug: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const b = await prisma.business.findUnique({ where: { slug: params.slug } });
   if (!b) return fail("Nie ma takiej firmy", 404);
   const [services, resources, prices, days, msg] = await Promise.all([

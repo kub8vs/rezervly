@@ -10,7 +10,8 @@ const shift = (ym: string, n: number) => {
   return d.toISOString().slice(0, 7);
 };
 
-export default async function Page({ searchParams }: { searchParams: { miesiac?: string } }) {
+export default async function Page(props: { searchParams: Promise<{ miesiac?: string }> }) {
+  const searchParams = await props.searchParams;
   const u = await requireUser("reports");
   const b = u.business;
   const cur = today(b.timezone).slice(0, 7);

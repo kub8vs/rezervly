@@ -6,7 +6,8 @@ import { can } from "@/lib/roles";
 import { prisma } from "@/lib/db";
 import { fmtDay, fmtTime, zl } from "@/lib/time";
 
-export default async function Page({ searchParams }: { searchParams: { q?: string; widok?: string } }) {
+export default async function Page(props: { searchParams: Promise<{ q?: string; widok?: string }> }) {
+  const searchParams = await props.searchParams;
   const u = await requireUser("bookings");
   const b = u.business;
   const past = searchParams.widok === "minione";

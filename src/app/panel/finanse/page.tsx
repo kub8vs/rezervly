@@ -22,7 +22,10 @@ function range(p: string, t: string, from?: string, to?: string) {
 }
 const diff = (a: string, c: string) => Math.round((Date.parse(c) - Date.parse(a)) / 864e5);
 
-export default async function Page({ searchParams }: { searchParams: { okres?: string; od?: string; do?: string } }) {
+export default async function Page(
+  props: { searchParams: Promise<{ okres?: string; od?: string; do?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const u = await requireUser("finance");
   const b = u.business;
   const t = today(b.timezone);

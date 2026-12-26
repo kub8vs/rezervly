@@ -7,7 +7,8 @@ import { staff } from "@/lib/panelApi";
 const Schema = z.object({ off: z.boolean().optional(), note: z.string().trim().max(120).nullish(), until: z.string().datetime().nullish() });
 
 /** Serwis stanowiska: wyłączone z rezerwacji do `until` (albo do odwołania). */
-export function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   return handle(async () => {
     const u = await staff("blocks");
     const d = await body(req, Schema);
