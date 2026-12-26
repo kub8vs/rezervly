@@ -23,7 +23,9 @@ const Schema = z.object({
 export function PUT(req: Request) {
   return handle(async () => {
     const u = await staff("settings");
-    const d = await body(req, Schema);
+    const d0 = await body(req, Schema);
+    // demo: klucze Tpay są fikcyjne i nigdy nie trafiają do Tpay
+    const d = u.business.demo ? { ...d0, tpayClientId: null, tpaySecret: null, tpaySecurity: null } : d0;
     const data = {
       payMode: d.payMode, holdMin: d.holdMin, tpaySandbox: d.tpaySandbox, vatRate: d.vatRate, vouchersOn: d.vouchersOn, voucherMonths: d.voucherMonths,
       tpayClientId: d.tpayClientId || null,

@@ -21,7 +21,8 @@ export function Chat({ onPick }: { onPick: () => void }) {
 
   useEffect(() => { if (cfg) api.assistant().then((x) => setMode(x.on ? x.mode : "")).catch(() => setMode("")); }, [cfg]);
   useEffect(() => { try { sessionStorage.setItem(KEY, JSON.stringify(list.slice(-24))); } catch {} }, [list]);
-  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [list, busy, open, err]);
+  // ostatnie pytanie gościa ląduje u góry, żeby odpowiedź czytać od początku
+  useEffect(() => { const mine = log.current?.querySelectorAll<HTMLElement>(".me"); const q = mine?.[mine.length - 1]; if (q) log.current!.scrollTop = q.offsetTop - 12; }, [list, busy, open, err]);
   // klawiatura ekranowa: okno rozmowy mieści się nad nią, a zamknięty przycisk nie zasłania pól formularza
   useEffect(() => {
     const v = window.visualViewport;
@@ -80,7 +81,7 @@ export function Chat({ onPick }: { onPick: () => void }) {
   const label = open ? t("Zamknij rozmowę", "Close the chat") : t("Zapytaj o rezerwację", "Ask about booking");
   return (
     <>
-      <button ref={opener} className={`chat-btn${open ? " on" : ""}${typing && !open ? " away" : ""}`} aria-expanded={open} aria-controls="rozmowa" aria-label={label} title={label} onClick={() => (open ? close() : setOpen(true))}>
+      <button ref={opener} className={`chat-btn${open ? " on" : ""}${typing && !open ? " away" : ""}`} aria-expanded={open} aria-controls="rozmowa" aria-label={label} title={label} onClick={() => (open ? close() : (setOpen(true), api.opened()))}>
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 5h16v11H11l-5 4v-4H4z" />}</svg>
       </button>
       {open && (

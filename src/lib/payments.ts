@@ -31,6 +31,7 @@ const base = (b: Creds) => (!isProduction() && process.env.TPAY_API_BASE) || (b.
 
 const tokens = new Map<string, { value: string; until: number }>();
 async function auth(b: Creds) {
+  if ((b as { demo?: boolean }).demo) throw Object.assign(new Error("W demo płatności są symulowane."), { expose: true });
   const t = tokens.get(b.id);
   if (t && t.until > Date.now() + 60_000) return t.value;
   const r = await fetch(`${base(b)}/oauth/auth`, {
@@ -46,6 +47,8 @@ async function auth(b: Creds) {
 }
 
 export async function tpay<T = Record<string, unknown>>(b: Creds, path: string, body?: unknown, retry = true): Promise<T> {
+  // twarda blokada: firma demo (także sesje odwiedzających) nigdy nie łączy się z prawdziwym Tpay
+  if ((b as { demo?: boolean }).demo) throw Object.assign(new Error("W demo płatności są symulowane."), { expose: true });
   const r = await fetch(`${base(b)}${path}`, {
     method: body === undefined ? "GET" : "POST",
     headers: { Authorization: `Bearer ${await auth(b)}`, "Content-Type": "application/json", Accept: "application/json" },

@@ -49,7 +49,7 @@ function App() {
   useEffect(() => { demo.get().then(load).finally(() => setReady(true)); }, [load]);
   const ensure = useCallback(() => {
     if (ses.current) return Promise.resolve(ses.current);
-    opening.current ??= demo.open().then(async (s) => { await load(s); setStop(""); return s; }).finally(() => { opening.current = null; });
+    opening.current ??= demo.open(location.pathname.startsWith("/demo/wlasciciel")).then(async (s) => { await load(s); setStop(""); return s; }).finally(() => { opening.current = null; });
     return opening.current;
   }, [load]);
   const toPanel = useCallback(async (booking = false) => {

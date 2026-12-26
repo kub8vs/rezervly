@@ -62,11 +62,14 @@ const qs = (o: Record<string, string>) => new URLSearchParams(Object.entries(o).
 export const demo = {
   /** Bieżąca sesja albo null. Odczyt niczego nie zakłada. */
   get: () => call<Session>("/api/demo/sesja").catch(() => null),
-  open: () => call<Session>("/api/demo/sesja", {}),
+  open: (owner = false) => call<Session>(`/api/demo/sesja?rola=${owner ? "wlasciciel" : "gosc"}`, {}),
   reset: () => call<Session>("/api/demo/reset", {}),
 };
 
+let counted = false;
 export const api = {
+  /** Liczy samo otwarcie rozmowy (raz na wizytę), bez treści. */
+  opened: () => { if (!counted) { counted = true; call("/api/metryki", { event: "assistant_open" }).catch(() => {}); } },
   assistant: () => call<{ on: boolean; mode: "ai" | "pomoc" }>(`${base()}/asystent`),
   ask: (messages: { role: string; text: string }[], lang: Lang, signal: AbortSignal) => call<Omit<ChatMsg, "role"> & { mode: "ai" | "pomoc" }>(`${base()}/asystent`, { messages, lang }, signal),
   config: () => call<Config>(base()),

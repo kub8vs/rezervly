@@ -38,12 +38,14 @@ export function PUT(req: Request) {
     const u = await staff("settings");
     const d = await body(req, Schema);
     if (d.hours?.some((h) => h && h.open >= h.close)) return fail("Godzina zamknięcia musi być po otwarciu.");
+    if (u.business.demo) d.slug = undefined; // demo nie może zająć adresu prawdziwej firmy
     if (d.slug) {
       d.slug = slugify(d.slug);
       const taken = await prisma.business.findFirst({ where: { slug: d.slug, id: { not: u.businessId } } });
       if (taken) return fail("Ten adres jest zajęty. Wybierz inny.", 409);
     }
-    const { invoiceToken, testInvoice, ...rest } = d;
+    // demo: integracja z Fakturownią symulowana (bez prawdziwych kluczy i połączeń)
+    const { invoiceToken, testInvoice, ...rest } = u.business.demo ? { ...d, invoiceToken: null, testInvoice: false, invoiceDomain: null } : d;
     const data = { ...rest, ...(invoiceToken ? { invoiceToken: seal(invoiceToken) } : {}), ...(d.invoiceDomain === null ? { invoiceToken: null } : {}) };
     const b = await prisma.business.update({ where: { id: u.businessId }, data });
     if (d.groupRules || d.promos) await audit(u.businessId, u.email, "Rabaty automatyczne", `${b.name}: ${(b.groupRules as unknown[]).length} grupowe, ${(b.promos as unknown[]).length} promocje`);

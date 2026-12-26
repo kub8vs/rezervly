@@ -45,9 +45,14 @@ async function readSession(): Promise<{ id: string; version: number } | null> {
 
 export async function currentUser() {
   const s = await readSession();
-  if (!s) return null;
-  const u = await prisma.user.findUnique({ where: { id: s.id }, include: { business: true } });
-  return u?.active && u.sessionVersion === s.version ? u : null;
+  if (s) {
+    const u = await prisma.user.findUnique({ where: { id: s.id }, include: { business: true } });
+    if (u?.active && u.sessionVersion === s.version) return Object.assign(u, { demo: false as boolean });
+  }
+  // Bez zwykłej sesji: sesja demo (tylko firma demo odwiedzającego, sprawdzana przy każdym żądaniu, wyłączona bez DEMO_SESSIONS=1)
+  const { demoUser } = await import("./demoSession");
+  const d = await demoUser();
+  return d ? Object.assign(d, { demo: true as boolean }) : null;
 }
 
 /** Jednorazowy token (reset hasła, potwierdzenie maila): w bazie tylko skrót SHA-256. */

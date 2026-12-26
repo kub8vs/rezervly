@@ -20,8 +20,8 @@ const CSS = `
 @media (max-width: 1100px) { .dbar-l span { display: none; } }
 @media (max-width: 700px) {
   :root .pn, :root .dbar-host { --demo-h: 94px; }
-  .dbar { flex-wrap: wrap; justify-content: space-between; align-content: center; gap: 0 10px; height: 94px; padding: 0 16px 6px; font-size: 14px; }
-  .dbar-l { flex: 1; } .dbar-b { order: 1; } .dbar .dbar-sw { order: 2; margin: 0; } .dbar .dbar-sw > * { padding: 0 14px; } .dbar-r { order: 3; } .dbar .dbar-m { left: 16px; right: 16px; }
+  .dbar { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-content: center; gap: 0 10px; height: 94px; padding: 0 16px 6px; font-size: 14px; }
+  .dbar .dbar-sw { order: 2; margin: 0; } .dbar .dbar-sw > * { padding: 0 14px; } .dbar-r { order: 3; } .dbar-b, .dbar-r { justify-self: end; } .dbar .dbar-m { left: 16px; right: 16px; }
 }
 @media print { .dbar { display: none; } }
 `;
