@@ -17,6 +17,7 @@ export async function PATCH(req: Request, props: { params: Promise<{ id: string 
   return handle(async () => {
     const u = await staff("team");
     const d = await body(req, Schema);
+    if (u.business.demo && d.password) return ok({ simulated: true, message: "Demo: zmiana hasła zasymulowana." });
     const t = await prisma.user.findFirst({ where: { id: params.id, businessId: u.businessId } });
     if (!t) return fail("Nie ma takiego konta", 404);
     if (t.id === u.id && (d.active === false || (d.role && d.role !== "OWNER"))) return fail("Nie możesz odebrać dostępu samemu sobie.");

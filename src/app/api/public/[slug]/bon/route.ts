@@ -1,3 +1,4 @@
+import { isDemoTemplate } from "@/lib/demoSession";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { InvoiceBuyer } from "@/lib/invoices";
@@ -25,6 +26,7 @@ export async function POST(req: Request, props: { params: Promise<{ slug: string
     const d = await body(req, Schema);
     if (d.www) return ok({});
     const b = await prisma.business.findUnique({ where: { slug: params.slug } });
+    if (b && isDemoTemplate(b)) return fail("To jest wzorzec demo. Otwórz demo jeszcze raz, żeby dostać własną kopię.", 409);
     if (!b || !b.vouchersOn) return fail("Ta firma nie sprzedaje bonów online.", 404);
     const { checkoutUrl } = await createVoucher(b, d, { source: "ONLINE" });
     return ok({ checkoutUrl });

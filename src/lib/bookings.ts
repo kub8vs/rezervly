@@ -10,6 +10,8 @@ import { quoteGroup, split } from "./pricing";
 import { ACTIVE, breakFor, inService } from "./slots";
 import { MIN } from "./time";
 import { openCase, recordPayment } from "./money";
+import { isDemoTemplate } from "./demoSession";
+import { countMetric } from "./launch";
 import { returnToVoucher, takeFromVoucher } from "./vouchers";
 
 export class BookingError extends Error {
@@ -91,6 +93,7 @@ async function replay(input: NewBooking) {
 async function createBookingOnce(input: NewBooking) {
   await expireHolds(input.businessId);
   const business = await prisma.business.findUniqueOrThrow({ where: { id: input.businessId } });
+  if (isDemoTemplate(business)) throw Object.assign(new BookingError("To jest wzorzec demo. Otwórz demo jeszcze raz, żeby dostać własną kopię."), { status: 409 });
   const service = await prisma.service.findFirst({ where: { id: input.serviceId, businessId: business.id, active: true } });
   if (!service) throw new BookingError("Ta usługa nie jest już dostępna.");
   const end = new Date(input.start.getTime() + service.durationMin * MIN);
@@ -181,6 +184,11 @@ async function createBookingOnce(input: NewBooking) {
         return out;
       }, TX);
       const booking = list[0];
+      if (business.demo && business.demoExpiresAt) {
+        // sesja demo: zapamiętujemy ostatnią rezerwację gościa (przełącznik Gość / Właściciel) i liczymy zdarzenie bez danych osobowych
+        await prisma.business.update({ where: { id: business.id }, data: { demoLastCode: booking.code } }).catch(() => {});
+        if (input.source === "ONLINE") await countMetric("demo_booking").catch(() => {});
+      }
       const codes = list.map((x) => x.code);
       if (input.createdBy) await audit(business.id, input.createdBy, "Nowa rezerwacja", `${codes.join(", ")} ${booking.name}`, booking.id);
       if (online) {
