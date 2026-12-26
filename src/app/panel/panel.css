@@ -92,6 +92,8 @@
 .pn table.t a { text-underline-offset: 3px; }
 .pn .eyebrow { letter-spacing: 0; text-transform: none; font-size: 14px; }
 
+.pn select { appearance: none; -webkit-appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23354B60' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center; padding-right: 32px !important; text-overflow: ellipsis; border-radius: 8px; color: var(--ink); }
+
 /* stan słowami */
 .tag { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 9px; border-radius: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; background: var(--mist); color: var(--navy); }
 .tag.ok { background: #E0F1E8; color: #17603C; } .tag.warn { background: #FFEFD2; color: #6B4000; } .tag.bad { background: #FBE3E1; color: #97190F; } .tag.sky { background: #DCE9F1; color: #274056; }
