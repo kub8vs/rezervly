@@ -109,7 +109,7 @@ export function Chat({ onPick }: { onPick: () => void }) {
           </div>
           <form onSubmit={(e) => { e.preventDefault(); send(text); }}>
             <input ref={input} value={text} maxLength={400} onChange={(e) => setText(e.target.value)} placeholder={t("Napisz pytanie", "Type a question")} aria-label={t("Twoje pytanie", "Your question")} enterKeyHint="send" autoComplete="off" />
-            {busy ? <button type="button" className="btn line" onClick={stop}>{t("Anuluj", "Cancel")}</button> : <button className="btn" disabled={!text.trim()}>{t("Wyślij", "Send")}</button>}
+            {busy ? <button key="stop" type="button" className="btn line" onClick={stop}>{t("Anuluj", "Cancel")}</button> : <button key="send" className="btn" disabled={!text.trim()}>{t("Wyślij", "Send")}</button>}
           </form>
         </section>
       )}

@@ -104,9 +104,9 @@ function App() {
   const page =
     over || stop ? (
       <main className="page narrow">
-        <h1>{over ? t("Ta sesja demo się skończyła", "This demo session has ended") : t("Demo jest teraz niedostępne", "The demo isn't available right now")}</h1>
-        <p>{over ? t("Dane z poprzedniej sesji zostały usunięte. Nowe demo otworzysz jednym kliknięciem, bez hasła.", "Data from the previous session has been removed. Open a new demo with one click, no password.") : stop}</p>
-        <div className="acts"><button className="btn" onClick={again}>{over ? t("Otwórz demo od nowa", "Open a new demo") : t("Spróbuj jeszcze raz", "Try again")}</button><a className="btn line" href={PRODUCT}>{t("Wróć do Rezervly", "Back to Rezervly")}</a></div>
+        <h1>{at === "/logowanie" && session ? t("Demo działa bez logowania", "The demo needs no login") : over ? t("Ta sesja demo się skończyła", "This demo session has ended") : t("Demo jest teraz niedostępne", "The demo isn't available right now")}</h1>
+        <p>{at === "/logowanie" && session ? t("Twoje demo nadal czeka, razem z rezerwacjami i zmianami.", "Your demo is still here, with your bookings and changes.") : over ? t("Dane z poprzedniej sesji zostały usunięte. Nowe demo otworzysz jednym kliknięciem, bez hasła.", "Data from the previous session has been removed. Open a new demo with one click, no password.") : stop}</p>
+        <div className="acts"><button className="btn" onClick={again}>{at === "/logowanie" && session ? t("Wróć do panelu", "Back to the panel") : over ? t("Otwórz demo od nowa", "Open a new demo") : t("Spróbuj jeszcze raz", "Try again")}</button><a className="btn line" href={PRODUCT}>{t("Wróć do Rezervly", "Back to Rezervly")}</a></div>
       </main>
     )
     : needs && (!session || at.startsWith("/demo/")) ? <main className="page narrow"><p className="hint loading" role="status">{t("Przygotowuję Twoje demo…", "Setting up your demo…")}</p></main>
