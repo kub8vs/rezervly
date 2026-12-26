@@ -1,0 +1,67 @@
+/* Rezervly · konfigurator oferty. Ładowany tylko w trybie PUBLIC_LAUNCH (decyzja operatora).
+   Kwoty, nazwy wersji i zobowiązania bez zmian względem wersji z 26.12 (NIEZATWIERDZONE). */
+(()=>{
+const CENY={
+ wdrozenie:1490,      // jednorazowo, ze szkoleniem
+ pakiet1:590,         // System w stronie / mies.
+ pakiet2:790,         // System + aplikacja / mies.
+ ai:290,              // Dodatek AI / mies.
+ komplet:990,         // Pakiet 2 + AI / mies. (wersja Pro)
+ samodzielne:0,       // dawne wdrożenie samodzielne; NIE wyświetlane (opcja „Mam opiekuna strony” = kwota do ustalenia)
+ gratisMies:2,        // płatność za rok z góry = tyle miesięcy gratis
+ minMies:6            // minimalna umowa
+};
+
+const ST={ok:['Działa','ok'],konto:['Wymaga konta','konto'],plan:['W przygotowaniu','plan']};
+
+const WERSJE=[
+ {id:'Start',what:'Rezerwacje i panel na Twojej stronie',cena:'pakiet1',
+  li:[['Rezerwacje online na Twojej stronie','ok'],['Kilka stanowisk w jednej rezerwacji','ok'],['Panel recepcji i kalendarz','ok'],['Płatności online na Twoim koncie Tpay','konto'],['Maile i SMS-y do gości','konto'],['Hosting i utrzymanie','ok']],
+  usp:['Klient rezerwuje u Ciebie','Gość rezerwuje na Twojej stronie, pod Twoją marką. Rezervly nie pobiera prowizji od rezerwacji. Operator płatności pobiera swoją opłatę za transakcję według Twojej umowy z nim.']},
+ {id:'Plus',what:'Start + aplikacja z Twoim logo',cena:'pakiet2',
+  li:[['Wszystko ze Start','ok'],['Aplikacja na telefon z Twoim logo','plan'],['Powiadomienia o rezerwacjach na telefon','plan'],['Osobne konta: właściciel, recepcja, księgowość, pracownik','ok']]},
+ {id:'Pro',what:'Plus + asystent AI',cena:'komplet',
+  li:[['Wszystko z Plus','ok'],['Czat na stronie, który odpowiada i rezerwuje','plan'],['Asystent w panelu, polecenia tekstem','plan'],['Każda zmiana z „Potwierdź” i historią','plan']]},
+ {id:'Na wymiar',what:'Funkcje dopisane pod Twoją firmę',cena:null,
+  li:[['Wszystko, co działa w Start','ok'],['Funkcje dopisane pod Twój sposób pracy','ok'],['Wycena indywidualna w planie wdrożenia','ok']],
+  more:[['Lista oczekujących','Odwołany termin trafia do osób, które na niego czekały.'],
+   ['Odzyskiwanie klientów','Wiadomość do gości, którzy dawno nie byli, z kodem rabatowym.'],
+   ['Karnety i pakiety wejść','Gość kupuje kilka wizyt, a system odlicza kolejne rezerwacje.'],
+   ['Program lojalnościowy','Punkty za wizyty i nagrody.'],
+   ['Prośba o opinię Google','Po wizycie każdy gość dostaje ten sam link do opinii.'],
+   ['Grafik i rozliczenie pracowników','Godziny pracy i obsłużone wizyty policzone na koniec miesiąca.'],
+   ['Eventy i rezerwacje firmowe','Wynajem całego lokalu z zaliczką w jednym miejscu.']]}
+];
+const WDROZ=[
+ {id:'rezervly',nm:'Wdrożenie przez Rezervly',p:'Konfigurujemy usługi, stanowiska, godziny i ceny według Twojego cennika, podłączamy rezerwacje do Twojej strony i szkolimy zespół.',cena:'wdrozenie',sub:'jednorazowo, ze szkoleniem'},
+ {id:'opiekun',nm:'Mam opiekuna strony',p:'Konfigurujemy system, a osoba, która prowadzi Twoją stronę, dostaje gotowy link lub kod do wklejenia i czasowy dostęp tylko do tej części.',cena:null,sub:'kwota w planie wdrożenia'}
+];
+
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const nz=n=>Math.round(n).toLocaleString('pl-PL');
+const badge=s=>s==='ok'?'':`<span class="st ${s==='plan'?'plan':'part'}" style="margin-left:6px;padding:1px 6px;font-size:12px">${ST[s][0]}</span>`;
+const KEY='rezervly.wybor.v1';
+const S=(()=>{let s={};try{s=JSON.parse(localStorage.getItem(KEY))||{}}catch(_){}
+ return {wer:WERSJE.some(w=>w.id===s.wer)?s.wer:null,okres:s.okres==='y'?'y':'m',wdr:WDROZ.some(d=>d.id===s.wdr)?s.wdr:'rezervly'}})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
+const perMonth=k=>S.okres==='y'?CENY[k]*(12-CENY.gratisMies)/12:CENY[k];
+function render(){
+ $('#tiers').innerHTML=WERSJE.map((v,i)=>`<div class="tier" role="radio" tabindex="${(S.wer?v.id===S.wer:i===0)?0:-1}" aria-checked="${v.id===S.wer}" data-w="${v.id}">
+  <h3>${v.id}</h3><p style="color:var(--muted);font-size:15px">${v.what}</p>
+  ${v.cena?`<div class="pr">${nz(perMonth(v.cena))} <small>zł netto / mies.</small></div>`:`<div class="pr" style="font-size:22px">Wycena indywidualna</div>`}
+  <ul>${v.li.map(([t,s])=>`<li>${t}${badge(s)}</li>`).join('')}</ul></div>`).join('');
+ const w=WERSJE.find(x=>x.id===S.wer),d=WDROZ.find(x=>x.id===S.wdr),wd=d.cena?CENY[d.cena]:null,custom=w&&!w.cena;
+ const rows=[['Wdrożenie, jednorazowo',custom?'w wycenie':wd!=null?nz(wd)+' zł netto':'do ustalenia'],
+  ['Abonament Rezervly',!w?'zależy od wersji':custom?'w wycenie':S.okres==='y'?`${nz(CENY[w.cena]*(12-CENY.gratisMies))} zł netto za rok z góry`:`${nz(CENY[w.cena])} zł netto / mies.`],
+  ['Prowizja Rezervly od rezerwacji','0 zł'],['Opłaty operatora płatności','według Twojej umowy z operatorem']];
+ $('#costs').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+ $$('#bill button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===S.okres));
+ const items=$$('#tiers .tier');
+ items.forEach((t,i)=>{t.onclick=()=>{S.wer=t.dataset.w;save();render();$(`#tiers [data-w="${S.wer}"]`).focus()};
+  t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t.click()}else if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();const n=items[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:items.length-1))%items.length];n.click()}}});
+}
+$$('#bill button').forEach(b=>b.onclick=()=>{S.okres=b.dataset.b;save();render()});
+$('#bill button[data-b=y]').textContent=`Rok z góry, ${CENY.gratisMies} mies. gratis`;
+render();
+})();
