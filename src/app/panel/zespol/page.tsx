@@ -12,7 +12,6 @@ export default async function Page() {
   ]);
   return (
     <div style={{ maxWidth: 900 }}>
-      <h1 className="page">Zespół</h1>
       <p className="lead">Każdy loguje się swoim e-mailem i widzi tylko to, czego potrzebuje.</p>
       <div className="rows" style={{ marginBottom: 32 }}>
         {ROLES.map((r) => <div className="row" key={r}><strong style={{ width: 130 }}>{ROLE_LABEL[r]}</strong><span className="grow mute">{ROLE_HINT[r]}</span></div>)}

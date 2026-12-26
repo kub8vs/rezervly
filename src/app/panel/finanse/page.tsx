@@ -60,15 +60,14 @@ export default async function Page(
   };
   return (
     <>
-      <p className="eyebrow">Finanse</p>
-      <h1 className="page">{r.label}: {zl(T.total)}</h1>
+      <h2 className="pn-h">{r.label}: {zl(T.total)}</h2>
       <p className="lead">
         {fmtDay(start, b.timezone, { day: "numeric", month: "long" })} – {fmtDay(addDays(r.to, 0) === r.from ? start : new Date(end.getTime() - 1), b.timezone, { day: "numeric", month: "long", year: "numeric" })}
         {trend !== null && <> · <span className={`trend ${trend >= 0 ? "up" : "down"}`}>{trend >= 0 ? "▲" : "▼"} {Math.abs(trend)}%</span> wobec poprzednich {len} dni ({zl(P.total)})</>}
       </p>
       <div className="chips no-print" style={{ margin: "16px 0" }}>
         {PERIODS.map(([k, l]) => <Link key={k} className={`chip ${!searchParams.od && p === k ? "on" : ""}`} href={`/panel/finanse?okres=${k}`}>{l}</Link>)}
-        <form style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+        <form className="pn-dates" style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
           <input className="input" type="date" name="od" defaultValue={r.from} style={{ width: 150 }} />–<input className="input" type="date" name="do" defaultValue={r.to} style={{ width: 150 }} />
           <button className="btn ghost small">Pokaż</button>
         </form>

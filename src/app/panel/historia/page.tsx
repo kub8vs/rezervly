@@ -29,8 +29,6 @@ export default async function Page(
   const dayHead = (d: Date) => { const s = fmtDay(d, b.timezone); if (s === lastDay) return null; lastDay = s; return s; };
   return (
     <>
-      <p className="eyebrow">Historia</p>
-      <h1 className="page">Kto, co i kiedy</h1>
       <p className="lead">Każda zmiana w panelu i każdy SMS albo mail do klienta jest tu zapisany. Nic nie da się po cichu usunąć.</p>
       <div className="chips" style={{ margin: "16px 0" }}>
         <Link className={`chip ${tab === "zmiany" ? "on" : ""}`} href="/panel/historia">Zmiany w panelu</Link>

@@ -21,8 +21,7 @@ export default async function Page(props: { searchParams: Promise<{ miesiac?: st
   const maxS = Math.max(1, ...d.byService.map((x) => x.gross));
   return (
     <>
-      <p className="eyebrow">Raport miesięczny</p>
-      <h1 className="page">{cap(name)}</h1>
+      <h2 className="pn-h">{cap(name)}</h2>
       <div className="daynav" style={{ margin: "16px 0 28px" }}>
         <Link className="btn ghost small" href={`/panel/raporty?miesiac=${shift(ym, -1)}`}>← Poprzedni</Link>
         {ym !== cur && <Link className="btn ghost small" href="/panel/raporty">Ten miesiąc</Link>}

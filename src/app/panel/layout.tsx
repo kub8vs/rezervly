@@ -1,49 +1,37 @@
-import { Logo } from "@/components/Logo";
-import { PanelNav } from "@/components/PanelNav";
+import type { Viewport } from "next";
+import { cookies } from "next/headers";
+import { DemoBar } from "@/components/DemoBar";
+import { navFor } from "@/components/panel/nav";
+import { Shell } from "@/components/panel/Shell";
 import { requireUser } from "@/lib/auth";
+import { prisma } from "@/lib/db";
 import { can, ROLE_LABEL, type Role } from "@/lib/roles";
+import { inService } from "@/lib/slots";
+import { today } from "@/lib/time";
+import "./panel.css";
 
 export const dynamic = "force-dynamic";
+// klawiatura ekranowa zmniejsza okno (przyciski na dole zostają widoczne), powiększanie palcami zostaje włączone
+export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1, viewportFit: "cover", interactiveWidget: "resizes-content" };
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const u = await requireUser();
-  const r = u.role;
-  // Każda rola widzi tylko swoje zakładki. Kolejność = częstotliwość użycia.
-  const links = [
-    can(r, "today") && { href: "/panel", label: r === "STAFF" ? "Mój grafik" : "Dziś" },
-    can(r, "bookings") && { href: "/panel/kalendarz", label: "Kalendarz" },
-    can(r, "bookings") && { href: "/panel/rezerwacje", label: "Rezerwacje" },
-    can(r, "customers") && { href: "/panel/klienci", label: "Klienci" },
-    can(r, "sales") && { href: "/panel/sprzedaz", label: "Sprzedaż" },
-    can(r, "vouchers") && { href: "/panel/bony", label: "Bony" },
-    can(r, "finance") && { href: "/panel/finanse", label: "Finanse" },
-    can(r, "cases") && { href: "/panel/sprawy", label: "Sprawy" },
-  ].filter(Boolean) as { href: string; label: string }[];
-  const more = [
-    can(r, "bookings") && { href: "/panel/wydruk", label: "Wydruk dnia" },
-    can(r, "blocks") && { href: "/panel/blokady", label: "Blokady, serwis, godziny" },
-    can(r, "codes") && { href: "/panel/kody", label: "Kody rabatowe" },
-    can(r, "finance") && { href: "/panel/rozliczenia", label: "Rozliczenia" },
-    can(r, "finance") && { href: "/panel/faktury", label: "Faktury" },
-    can(r, "reports") && { href: "/panel/raporty", label: "Raporty Excel" },
-    can(r, "team") && { href: "/panel/zespol", label: "Zespół" },
-    can(r, "history") && { href: "/panel/historia", label: "Historia zmian" },
-    can(r, "settings") && { href: "/panel/ustawienia", label: "Ustawienia" },
-  ].filter(Boolean) as { href: string; label: string }[];
+  const b = u.business;
+  const book = can(u.role, "book");
+  const [services, resources, cases, jar] = await Promise.all([
+    book ? prisma.service.findMany({ where: { businessId: b.id, active: true }, orderBy: { sort: "asc" }, select: { id: true, name: true, durationMin: true } }) : [],
+    book ? prisma.resource.findMany({ where: { businessId: b.id, active: true }, orderBy: { sort: "asc" } }) : [],
+    can(u.role, "cases") ? prisma.moneyCase.count({ where: { businessId: b.id, status: "OPEN" } }) : 0,
+    cookies(),
+  ]);
   return (
-    <div>
-      <header className="ph">
-        <div className="wrap ph-in">
-          <Logo href="/panel" sub={u.business.name} />
-          <PanelNav links={links} more={more} />
-          <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-            <span className="ph-role">{ROLE_LABEL[r as Role] ?? r}</span>
-            <form action="/api/auth/wyloguj" method="post" style={{ margin: 0 }}><button className="link mute">Wyloguj</button></form>
-          </div>
-        </div>
-      </header>
-      <main className="wrap" style={{ padding: "36px 24px 64px" }}>{children}</main>
-      <p className="foot-brand">Rezervly by The Domain</p>
-    </div>
+    <Shell
+      nav={navFor(u.role)} business={b.name} person={u.name || u.email} role={ROLE_LABEL[u.role as Role] ?? u.role} today={today(b.timezone)} cases={cases}
+      collapsed={jar.get("rz_menu")?.value === "waskie"} canBook={book} canSearch={can(u.role, "bookings")}
+      setup={can(u.role, "bookings") ? { services, resources: resources.map((r) => ({ id: r.id, name: r.name, off: inService(r) })), label: b.resourceLabel, tz: b.timezone } : null}
+      top={u.demo ? <DemoBar /> : null /* tylko sesja demo bez hasła; wysokość paska w zmiennej --demo-h */}
+    >
+      {children}
+    </Shell>
   );
 }

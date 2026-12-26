@@ -26,7 +26,6 @@ export default async function Page(props: { searchParams: Promise<{ q?: string }
   const active = list.filter((v) => v.status === "ACTIVE");
   return (
     <>
-      <h1 className="page">Bony podarunkowe</h1>
       <p className="lead">Sprzedaj bon na miejscu albo podeślij link do zakupu online: <a href={`${appUrl()}/r/${b.slug}/bon`} target="_blank" rel="noreferrer">{appUrl().replace(/^https?:\/\//, "")}/r/{b.slug}/bon</a>. Kod klient wpisuje przy rezerwacji.</p>
       <div className="kpi" style={{ marginBottom: 32 }}>
         <div><b>{active.length}</b><span>aktywnych bonów</span></div>

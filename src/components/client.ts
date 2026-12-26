@@ -4,7 +4,7 @@ export async function send(url: string, method: string, data: unknown): Promise<
   try {
     const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
     const json = await res.json().catch(() => ({}));
-    if (res.status === 401) location.href = "/logowanie";
+    if (res.status === 401) location.href = location.pathname.startsWith("/panel") ? `/logowanie?dalej=${encodeURIComponent(location.pathname + location.search)}` : "/logowanie";
     return { ok: res.ok, data: json };
   } catch {
     return { ok: false, data: { error: "Brak internetu. Spróbuj jeszcze raz." } };

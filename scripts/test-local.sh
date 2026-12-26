@@ -10,7 +10,7 @@ export AI_GATEWAY_API_KEY=atrapa ASSISTANT_MODEL=atrapa/model ASSISTANT_GATEWAY_
 unset RESEND_API_KEY SMSAPI_TOKEN DATABASE_URL_POOLED || true
 npx prisma migrate reset --force --skip-seed --skip-generate >/dev/null
 node scripts/release.mjs check
-npx next start -p 3300 > "$TEST_SERVER_LOG" 2>&1 &
+node node_modules/next/dist/bin/next start -p 3300 > "$TEST_SERVER_LOG" 2>&1 &
 PID=$!
 trap 'kill $PID 2>/dev/null || true' EXIT
 for i in $(seq 1 60); do curl -sf http://localhost:3300/logowanie >/dev/null && break; sleep 0.5; done

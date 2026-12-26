@@ -13,8 +13,6 @@ export default async function Page() {
   const open = await moneyIn(b, from, new Date());
   return (
     <div style={{ maxWidth: 900 }}>
-      <p className="eyebrow">Rozliczenia</p>
-      <h1 className="page">Rozliczenia okresów</h1>
       <p className="lead">Każde rozliczenie zaczyna się tam, gdzie skończyło się poprzednie, więc nic nie ginie i nic się nie dubluje. Pierwszego dnia miesiąca system sam zamyka poprzedni miesiąc.</p>
       <div className="box" style={{ margin: "20px 0 28px", display: "flex", gap: 24, alignItems: "center", flexWrap: "wrap" }}>
         <div style={{ flex: 1 }}><span className="mute" style={{ fontSize: 13 }}>Otwarty okres od {fmtLong(from, b.timezone)}</span><div style={{ fontSize: 28, fontWeight: 500 }}>{zl(open.totals.total)}</div><span className="mute" style={{ fontSize: 13 }}>{open.items.length} wpływów · gotówka w kasie {zl(open.totals.cash)}</span></div>

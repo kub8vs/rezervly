@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { PrintButton } from "@/components/PrintButton";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -19,14 +18,8 @@ export default async function Page(props: { searchParams: Promise<{ dzien?: stri
   return (
     <>
       <div className="no-print" style={{ marginBottom: 24 }}>
-        <h1 className="page">Wydruk dnia</h1>
         <p className="lead">Każde stanowisko drukuje się na osobnej kartce. Przydaje się, gdy padnie internet.</p>
-        <div className="acts" style={{ alignItems: "center" }}>
-          <Link className="btn ghost small" href={`/panel/wydruk?dzien=${addDays(day, -1)}`}>←</Link>
-          <strong>{cap(title)}</strong>
-          <Link className="btn ghost small" href={`/panel/wydruk?dzien=${addDays(day, 1)}`}>→</Link>
-          <PrintButton />
-        </div>
+        <PrintButton />
       </div>
       {resources.map((r) => {
         const mine = list.filter((x) => x.resourceId === r.id);
