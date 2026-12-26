@@ -70,6 +70,8 @@ Nowe zmienne (tylko nazwy; żadna nie jest ustawiona w Vercelu):
 - `LEGAL_DOCS_APPROVED=1` – bez niej formularze zgłoszeń na produkcji zwracają 503 (brak zatwierdzonej polityki prywatności i regulaminu).
 - `PRICES_APPROVED=1` – bez niej tryb PUBLIC_LAUNCH nie pokazuje cen ani zakupu.
 - `ORDERS_ENABLED=1` – jw. (akceptacja ofert online).
+- `DEMO_MAX_ACTIVE` – opcjonalnie, górny limit aktywnych kopii demo (domyślnie 300).
+- `AI_GATEWAY_API_KEY`, `ASSISTANT_MODEL` – opcjonalnie; bez nich asystent działa jako „Pomoc demo” (FAQ + dostępność).
 - `SITE_URL` – adres strony produktu do podglądu trybów w /operator (domyślnie rezervly-strona.vercel.app).
 - Nadal brak: `RESEND_API_KEY`, `SMSAPI_TOKEN`, `LEADS_TO`, `OPERATOR_EMAILS`, `INTEGRATIONS_KEY`, `APP_URL`.
 
@@ -77,8 +79,8 @@ Nowe zmienne (tylko nazwy; żadna nie jest ustawiona w Vercelu):
 1. Osobna baza dla Preview (blokada z raportu): w Vercel → Storage nowa baza Prisma Postgres Free, podpięta TYLKO do środowiska Preview; ustawić `PRODUCTION_DB_HOST` = host produkcji. Do tego czasu podglądy gałęzi zostają wyłączone w vercel.json.
 2. Kopia produkcji (`pg_dump -Fc`), migracje 0003–0006 przez `release.mjs migrate --target=production --confirm=<host>`.
 3. Zmienne: `OPERATOR_EMAILS`, `LEADS_TO`, `DEMO_SESSIONS=1`; `LEGAL_DOCS_APPROVED=1` dopiero po zatwierdzeniu dokumentów.
-4. Scalenie claude/rezervly-premiera do main (wdrożenie silnika i panelu), potem rezervly-strona i gokart4you.
-5. Kontrola po wydaniu: /api/premiera zwraca FOUNDING_PARTNERS i 0 z 5; „Otwórz panel właściciela” na gokart4you otwiera Dzisiaj bez hasła; /panel bez sesji przekierowuje do logowania; zgłoszenie testowe trafia do /operator; cron zwraca demosRemoved.
+4. Scalenie claude/rezervly-premiera do main (wdrożenie silnika i panelu), odświeżenie wzorca demo (/api/demo/odswiez), potem rezervly-strona i gokart4you.
+5. Kontrola po wydaniu: /api/premiera zwraca FOUNDING_PARTNERS i 0 z 5; „Otwórz panel właściciela” na gokart4you otwiera Dzisiaj bez hasła; /panel bez sesji przekierowuje do logowania; zgłoszenie testowe trafia do /operator; cron zwraca demosRemoved. Sprawdzić, czy silnik widzi prawdziwy adres gościa przez rewrite gokart4you (inaczej limit 60 nowych sesji na godzinę na IP jest wspólny dla wszystkich); twardy limit aktywnych kopii: `DEMO_MAX_ACTIVE` (domyślnie 300).
 
 ### Cofnięcie
 - Najszybsze wyłączenie bez wdrażania: usunąć `DEMO_SESSIONS` (demo bez hasła znika), w /operator „Zamknij nabór wcześniej” albo tryb WAITLIST, usunąć `LEGAL_DOCS_APPROVED` (formularz przestaje przyjmować dane).
