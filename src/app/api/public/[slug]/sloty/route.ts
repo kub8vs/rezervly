@@ -15,6 +15,7 @@ export async function GET(req: Request, { params }: { params: { slug: string } }
   let resources = await prisma.resource.findMany({ where: { businessId: b.id, active: true }, orderBy: { sort: "asc" } });
   const who = u.searchParams.get("osoba");
   if (who) resources = resources.filter((r) => r.id === who);
-  const slots = await daySlots(b, resources, service, date);
+  const need = Math.max(1, Math.min(50, Number(u.searchParams.get("ile")) || 1));
+  const slots = await daySlots(b, resources, service, date, new Date(), false, need);
   return ok({ date, slots }, { headers: { "Cache-Control": "no-store" } });
 }

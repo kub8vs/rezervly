@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function Page({ params, searchParams }: { params: { slug: string }; searchParams: { embed?: string } }) {
   const b = await load(params.slug);
   if (!b) notFound();
-  const days = await bookableDays(b, Math.min(b.maxDaysAhead + 1, 28));
+  const days = await bookableDays(b, b.maxDaysAhead + 1);
   return (
     <main>
       <BookingFlow

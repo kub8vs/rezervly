@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { prisma } from "@/lib/db";
+import { InvoiceBuyer } from "@/lib/invoices";
 import { body, fail, handle, limited, ok } from "@/lib/http";
 import { createVoucher } from "@/lib/vouchers";
 
@@ -12,6 +13,7 @@ const Schema = z.object({
   buyerName: z.string().trim().min(2).max(80),
   buyerEmail: z.string().trim().email().max(120),
   buyerPhone: z.string().trim().max(20).nullish(),
+  invoice: InvoiceBuyer.nullish(),
   www: z.string().optional(),
 });
 

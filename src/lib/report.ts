@@ -1,5 +1,6 @@
 import ExcelJS from "exceljs";
 import type { Business } from "@prisma/client";
+import { loadRules, planFor, windowOf } from "./closures";
 import { prisma } from "./db";
 import { netOf } from "./pricing";
 import type { Hours } from "./templates";
@@ -56,11 +57,11 @@ export async function reportData(b: Business, r: Range) {
   for (const v of vouchers) inc(byMethod, `Sprzedaż bonów (${v.source === "PANEL" ? "na miejscu" : "online"})`, v.price);
 
   // Obłożenie: zajęte minuty / minuty otwarcia (bez dni wolnych).
-  const closures = new Set((await prisma.closure.findMany({ where: { businessId: b.id, date: { gte: r.from, lte: r.to } } })).map((c) => c.date));
+  const rules = await loadRules(b.id, addDays(r.from, -400));
   let openMin = 0;
   for (let d = r.from; d <= r.to; d = addDays(d, 1)) {
-    const h = (b.hours as Hours)[dowOf(d)];
-    if (h && !closures.has(d)) openMin += (at(d, h.close, b.timezone).getTime() - at(d, h.open, b.timezone).getTime()) / MIN;
+    const w = windowOf(b, planFor(b, rules, d));
+    if (w) openMin += (w.close.getTime() - w.open.getTime() - w.breaks.reduce((s, x) => s + (x.end.getTime() - x.start.getTime()), 0)) / MIN;
   }
   const occupancy = resources.map((res) => {
     const mine = counted.filter((x) => x.resourceId === res.id && x.status !== "NO_SHOW");

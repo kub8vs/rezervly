@@ -22,7 +22,7 @@ export const paymentsLive = (b: Creds) => !!(b.tpayClientId && b.tpaySecret);
 export const paymentsMode = (b: Creds) => (!paymentsLive(b) ? "brak kluczy" : b.tpaySandbox ? "testowy (sandbox)" : "prawdziwe płatności");
 
 /** Bramka testowa: tylko gdy firma nie ma kluczy i nie jesteśmy na produkcji (albo TEST_PAY=1, np. firma demo). */
-export const testPayAllowed = (b: Creds) => !paymentsLive(b) && (process.env.VERCEL_ENV !== "production" || process.env.TEST_PAY === "1");
+export const testPayAllowed = (b: Creds & { demo?: boolean }) => !paymentsLive(b) && (!!b.demo || process.env.VERCEL_ENV !== "production" || process.env.TEST_PAY === "1");
 
 const base = (b: Creds) => (b.tpaySandbox ? "https://openapi.sandbox.tpay.com" : "https://api.tpay.com");
 
