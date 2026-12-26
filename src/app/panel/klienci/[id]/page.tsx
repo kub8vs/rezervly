@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CustomerNote } from "@/components/CustomerNote";
 import { requireUser } from "@/lib/auth";
@@ -30,7 +31,7 @@ export default async function Page({ params }: { params: { id: string } }) {
           <tbody>
             {c.bookings.map((x) => (
               <tr key={x.id} className={`st-${x.status}`}>
-                <td>{fmtLong(x.start, b.timezone)}</td><td>{x.service.name}</td><td>{zl(x.price + x.voucherAmount)}</td><td className="mute">{STATUS_LABEL[x.status]}</td>
+                <td><Link href={`/panel/rezerwacje/${x.id}`}>{fmtLong(x.start, b.timezone)}</Link></td><td>{x.service.name}</td><td>{zl(x.price + x.voucherAmount)}</td><td className="mute">{STATUS_LABEL[x.status]}</td>
               </tr>
             ))}
           </tbody>

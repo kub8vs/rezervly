@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { body, fail, handle, ok } from "@/lib/http";
 import { staff } from "@/lib/panelApi";
 
-const Schema = z.array(z.object({ id: z.string().optional(), name: z.string().trim().min(1).max(60) })).max(50);
+const Schema = z.array(z.object({ id: z.string().optional(), name: z.string().trim().min(1).max(60), description: z.string().trim().max(300).nullish() })).max(50);
 
 export function PUT(req: Request) {
   return handle(async () => {
@@ -15,8 +15,8 @@ export function PUT(req: Request) {
       ...existing.filter((e) => !list.some((s) => s.id === e.id)).map((e) => prisma.resource.update({ where: { id: e.id }, data: { active: false } })),
       ...list.map((s, sort) =>
         s.id && existing.some((e) => e.id === s.id)
-          ? prisma.resource.update({ where: { id: s.id }, data: { name: s.name, sort, active: true } })
-          : prisma.resource.create({ data: { businessId: u.businessId, name: s.name, sort } }),
+          ? prisma.resource.update({ where: { id: s.id }, data: { name: s.name, description: s.description ?? undefined, sort, active: true } })
+          : prisma.resource.create({ data: { businessId: u.businessId, name: s.name, description: s.description ?? null, sort } }),
       ),
     ]);
     return ok();

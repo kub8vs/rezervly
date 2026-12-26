@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BookingFlow } from "@/components/BookingFlow";
 import { prisma } from "@/lib/db";
+import { notice } from "@/lib/closures";
 import { bookableDays } from "@/lib/slots";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function Page({ params, searchParams }: { params: { slug: string }; searchParams: { embed?: string } }) {
   const b = await load(params.slug);
   if (!b) notFound();
-  const days = await bookableDays(b, Math.min(b.maxDaysAhead + 1, 28));
+  const [days, note] = await Promise.all([bookableDays(b, b.maxDaysAhead + 1), notice(b)]);
   return (
     <main>
       <BookingFlow
@@ -30,6 +31,7 @@ export default async function Page({ params, searchParams }: { params: { slug: s
         services={b.services.map(({ id, name, description, durationMin, price }) => ({ id, name, description, durationMin, price }))}
         resources={b.resources.map(({ id, name }) => ({ id, name }))}
         days={days}
+        notice={note}
       />
     </main>
   );

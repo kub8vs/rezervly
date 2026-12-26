@@ -42,6 +42,7 @@ export type VoucherInput = {
   buyerName: string;
   buyerEmail?: string | null;
   buyerPhone?: string | null;
+  invoice?: Prisma.InputJsonValue | null; // dane firmy do faktury
 };
 
 async function valueOf(b: Business, i: VoucherInput) {
@@ -67,7 +68,7 @@ export async function createVoucher(b: Business, i: VoucherInput, opts: { source
       businessId: b.id, code, kind: i.kind, serviceId: i.kind === "SERVICE" ? i.serviceId : null, value, balance: value,
       price: opts.price ?? value, recipient: i.recipient?.trim() || null, message: i.message?.trim() || null,
       buyerName: i.buyerName.trim(), buyerEmail: i.buyerEmail?.trim().toLowerCase() || null, buyerPhone: i.buyerPhone?.trim() || null,
-      source: opts.source, createdBy: opts.createdBy ?? null, validUntil: until,
+      source: opts.source, createdBy: opts.createdBy ?? null, validUntil: until, invoiceBuyer: i.invoice ?? undefined,
     },
   });
   if (opts.source === "PANEL") return { voucher: await voucherPaid(v.id, { provider: "onsite", method: "ONSITE" }), checkoutUrl: null };
@@ -84,9 +85,13 @@ export async function voucherPaid(id: string, ref: { provider: string; ref?: str
     data: { status: "ACTIVE", paidAt: new Date(), paymentProvider: ref.provider, paymentRef: ref.ref ?? undefined, paymentMethod: ref.method ?? null },
   });
   const v = await prisma.voucher.findUniqueOrThrow({ where: { id }, include: { business: true, service: true } });
+  if (count && v.invoiceBuyer) {
+    const { issueVoucherInvoice } = await import("./invoices");
+    await issueVoucherInvoice(v).catch(() => {});
+  }
   if (count && v.buyerEmail) {
     const m = voucherMail(v.business, v, voucherTitle(v));
-    await sendEmail(v.buyerEmail, m.subject, m.html, v.business.email).catch(() => {});
+    await sendEmail(v.buyerEmail, m.subject, m.html, v.business.email, { biz: v.business }).catch(() => {});
   }
   return v;
 }

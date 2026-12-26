@@ -1,5 +1,6 @@
 import ExcelJS from "exceljs";
 import type { Business } from "@prisma/client";
+import { loadRules, planFor, windowOf } from "./closures";
 import { prisma } from "./db";
 import { netOf } from "./pricing";
 import type { Hours } from "./templates";
@@ -42,7 +43,7 @@ export async function reportData(b: Business, r: Range) {
   const counted = bookings.filter((x) => DONE.includes(x.status));
   const cancelled = bookings.filter((x) => x.status === "CANCELLED");
   // Przychód z wizyt = to, co klient płaci (po rabacie i bonie) − zwroty. Bon liczy się w dniu sprzedaży bonu.
-  const visitsGross = counted.reduce((s, x) => s + x.price, 0) - bookings.reduce((s, x) => s + x.refundAmount, 0);
+  const visitsGross = counted.reduce((s, x) => s + x.price + x.priceAdjust, 0) - bookings.reduce((s, x) => s + x.refundAmount, 0);
   const vouchersGross = vouchers.reduce((s, v) => s + v.price, 0);
   const totalGross = visitsGross + vouchersGross;
   const { net, vat } = netOf(totalGross, b.vatRate);
@@ -50,22 +51,22 @@ export async function reportData(b: Business, r: Range) {
   const byService = new Map<string, { count: number; gross: number }>();
   const byMethod = new Map<string, { count: number; gross: number }>();
   for (const x of counted) {
-    inc(byService, x.service.name, x.price);
-    inc(byMethod, x.status === "PAID" ? PAY_LABEL[x.paymentProvider ?? ""] ?? "Online" : x.price === 0 && x.voucherAmount ? "Bon" : "Na miejscu", x.price);
+    inc(byService, x.service.name, x.price + x.priceAdjust);
+    inc(byMethod, x.status === "PAID" ? PAY_LABEL[x.paymentProvider ?? ""] ?? "Online" : x.price === 0 && x.voucherAmount ? "Bon" : "Na miejscu", x.price + x.priceAdjust);
   }
   for (const v of vouchers) inc(byMethod, `Sprzedaż bonów (${v.source === "PANEL" ? "na miejscu" : "online"})`, v.price);
 
   // Obłożenie: zajęte minuty / minuty otwarcia (bez dni wolnych).
-  const closures = new Set((await prisma.closure.findMany({ where: { businessId: b.id, date: { gte: r.from, lte: r.to } } })).map((c) => c.date));
+  const rules = await loadRules(b.id, addDays(r.from, -400));
   let openMin = 0;
   for (let d = r.from; d <= r.to; d = addDays(d, 1)) {
-    const h = (b.hours as Hours)[dowOf(d)];
-    if (h && !closures.has(d)) openMin += (at(d, h.close, b.timezone).getTime() - at(d, h.open, b.timezone).getTime()) / MIN;
+    const w = windowOf(b, planFor(b, rules, d));
+    if (w) openMin += (w.close.getTime() - w.open.getTime() - w.breaks.reduce((s, x) => s + (x.end.getTime() - x.start.getTime()), 0)) / MIN;
   }
   const occupancy = resources.map((res) => {
     const mine = counted.filter((x) => x.resourceId === res.id && x.status !== "NO_SHOW");
     const minutes = mine.reduce((s, x) => s + (x.end.getTime() - x.start.getTime()) / MIN, 0);
-    return { name: res.name, visits: mine.length, minutes, pct: openMin ? minutes / openMin : 0, gross: mine.reduce((s, x) => s + x.price, 0) };
+    return { name: res.name, visits: mine.length, minutes, pct: openMin ? minutes / openMin : 0, gross: mine.reduce((s, x) => s + x.price + x.priceAdjust, 0) };
   });
 
   const phones = [...new Set(counted.map((x) => x.customerId).filter(Boolean))] as string[];

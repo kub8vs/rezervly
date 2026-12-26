@@ -9,6 +9,8 @@ const Schema = z.object({
   serviceId: z.string(),
   start: z.string().datetime(),
   resourceId: z.string().nullish(),
+  resourceIds: z.array(z.string()).max(50).nullish(),
+  payOnline: z.boolean().optional(), // wyślij klientowi link do zapłaty
   name: z.string().trim().min(2).max(80),
   phone: z.string().trim().min(7).max(20),
   email: z.string().trim().email().or(z.literal("")).nullish(),
@@ -25,8 +27,8 @@ export function POST(req: Request) {
     const service = await prisma.service.findFirst({ where: { id: d.serviceId, businessId: b.id } });
     if (!service) return fail("Nie ma takiej usługi");
     const start = new Date(d.start);
-    if (!validStart(b, service, start, new Date(), true)) return fail("Ta godzina jest poza godzinami otwarcia.");
-    const { booking } = await createBooking({ ...d, start, businessId: b.id, source: "PANEL", createdBy: u.email });
-    return ok({ code: booking.code });
+    if (!(await validStart(b, service, start, new Date(), true))) return fail("Ta godzina jest poza godzinami otwarcia.");
+    const { booking, bookings, paymentUrl } = await createBooking({ ...d, start, businessId: b.id, source: "PANEL", createdBy: u.email });
+    return ok({ code: booking.code, codes: bookings.map((x) => x.code), paymentUrl });
   });
 }

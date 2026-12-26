@@ -46,6 +46,20 @@ model Business {
   vatRate         Int       @default(23)
   vouchersOn      Boolean   @default(true)
   voucherMonths   Int       @default(12)
+  // Firma demonstracyjna: bramka testowa także na produkcji, SMS-y i maile tylko do logu
+  demo            Boolean   @default(false)
+  // Rabat grupowy: [{"minResources":3,"maxDurationMin":60,"percent":10,"label":"3+ stanowiska"}]
+  groupRules      Json      @default("[]")
+  // Promocje: [{"weekdays":[1,2,3],"from":"12:00","to":"16:00","percent":20,"label":"Happy hours"}]
+  promos          Json      @default("[]")
+  // Faktury VAT przez Fakturownię firmy (token zaszyfrowany)
+  invoiceDomain   String?
+  invoiceToken    String?
+  invoicePlace    String?
+  // Prośba o opinię po wizycie (link do opinii Google)
+  reviewUrl       String?
+  // Lista dnia mailem rano (adresy po przecinku)
+  dailyEmails     String?
   createdAt       DateTime  @default(now())
   users           User[]
   resources       Resource[]
@@ -57,6 +71,10 @@ model Business {
   vouchers        Voucher[]
   blocks          ResourceBlock[]
   audit           AuditLog[]
+  prices          ResourcePrice[]
+  sales           Sale[]
+  settlements     Settlement[]
+  notifications   NotificationLog[]
 }
 
 model User {
@@ -78,10 +96,16 @@ model Resource {
   businessId String
   business   Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
   name       String
+  description String?
   active     Boolean         @default(true)
   sort       Int             @default(0)
+  // Serwis: od teraz do serviceUntil (puste = do odwołania) stanowiska nie da się rezerwować
+  serviceNote  String?
+  serviceUntil DateTime?
+  serviceBy    String?
   bookings   Booking[]
   blocks     ResourceBlock[]
+  prices     ResourcePrice[]
 
   @@index([businessId])
 }
@@ -99,7 +123,23 @@ model Service {
   sort          Int       @default(0)
   bookings      Booking[]
   vouchers      Voucher[]
+  prices        ResourcePrice[]
 
+  @@index([businessId])
+}
+
+/// Cena usługi na konkretnym stanowisku (np. symulator z ruchem droższy). Brak wpisu = Service.price.
+model ResourcePrice {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  resourceId String
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  serviceId  String
+  service    Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  price      Int
+
+  @@unique([resourceId, serviceId])
   @@index([businessId])
 }
 
@@ -159,6 +199,19 @@ model Booking {
   checkedInAt     DateTime?
   createdBy       String?
   remindedAt      DateTime?
+  remind2hAt      DateTime?
+  reviewAt        DateTime?
+  groupId         String? // rezerwacja kilku stanowisk naraz: kod pierwszej rezerwacji
+  // Korekta ceny na miejscu: dopłata (+) albo upust (−) w groszach, z powodem
+  priceAdjust     Int       @default(0)
+  priceAdjustNote String?
+  checkedInBy     String?
+  // Faktura na firmę: dane nabywcy z formularza, numer po wystawieniu
+  invoiceBuyer    Json?
+  invoiceId       String?
+  invoiceNumber   String?
+  invoiceToken    String?
+  invoiceError    String?
   cancelledAt     DateTime?
   createdAt       DateTime  @default(now())
 
@@ -166,16 +219,27 @@ model Booking {
   @@index([status])
   @@index([customerId])
   @@index([paymentRef])
+  @@index([groupId])
 }
 
+/// Reguła dnia: CLOSED = zamknięte, HOURS = inne godziny (open/close), BREAK = przerwa od open do close.
+/// Na dzień (date) albo zakres (date..dateTo), opcjonalnie tylko wybrane dni tygodnia. message = komunikat dla klientów.
 model Closure {
   id         String   @id @default(cuid())
   businessId String
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  date       String // YYYY-MM-DD, firma zamknięta cały dzień
+  date       String // YYYY-MM-DD (początek)
+  dateTo     String? // koniec zakresu (puste = jeden dzień)
+  kind       String   @default("CLOSED")
+  weekdays   Int[]    @default([])
+  open       String?
+  close      String?
   note       String?
+  message    String?
+  createdBy  String?
+  createdAt  DateTime @default(now())
 
-  @@unique([businessId, date])
+  @@index([businessId, date])
 }
 
 /// Blokada: stanowisko (albo wszystkie, gdy resourceId = null) wyłączone w danych godzinach (event, serwis, impreza).
@@ -207,6 +271,7 @@ model DiscountCode {
   uses       Int       @default(0)
   active     Boolean   @default(true)
   panelOnly  Boolean   @default(false) // działa tylko w panelu (telefon, na miejscu)
+  stacks     Boolean   @default(true) // sumuje się z rabatem grupowym / promocją; false = liczy się większy
   createdAt  DateTime  @default(now())
 
   @@unique([businessId, code])
@@ -237,6 +302,11 @@ model Voucher {
   paymentRef      String?
   paymentMethod   String?
   createdBy       String?
+  invoiceBuyer    Json?
+  invoiceNumber   String?
+  invoiceToken    String?
+  invoiceError    String?
+  printedAt       DateTime?
   createdAt       DateTime     @default(now())
   uses            VoucherUse[]
 
@@ -266,6 +336,55 @@ model AuditLog {
   action     String
   bookingId  String?
   details    String?
+  createdAt  DateTime @default(now())
+
+  @@index([businessId, createdAt])
+}
+
+/// Sprzedaż na miejscu (gadżety, napoje, karnety) – trafia do finansów i rozliczeń.
+model Sale {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  product    String
+  qty        Int      @default(1)
+  amount     Int // grosze brutto razem
+  method     String // CASH | CARD | BLIK | TRANSFER
+  createdBy  String?
+  createdAt  DateTime @default(now())
+
+  @@index([businessId, createdAt])
+}
+
+/// Rozliczenie okresu (R/2026/001): od końca poprzedniego do `to`. Podsumowanie zamrożone.
+model Settlement {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  number     String
+  from       DateTime
+  to         DateTime
+  auto       Boolean  @default(false)
+  createdBy  String?
+  totals     Json
+  createdAt  DateTime @default(now())
+
+  @@unique([businessId, number])
+  @@index([businessId, to])
+}
+
+/// Każdy wysłany (albo nie) mail i SMS.
+model NotificationLog {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  channel    String // EMAIL | SMS
+  to         String
+  subject    String?
+  body       String
+  status     String // SENT | DEV | FAILED
+  error      String?
+  bookingId  String?
   createdAt  DateTime @default(now())
 
   @@index([businessId, createdAt])

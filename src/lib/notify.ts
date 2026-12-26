@@ -1,6 +1,7 @@
 // E-mail przez Resend (RESEND_API_KEY, MAIL_FROM), SMS przez SMSAPI.pl (SMSAPI_TOKEN, SMS_FROM).
 // Bez kluczy nic nie wychodzi: wiadomość ląduje tylko w logach (tryb testowy).
 import type { Booking, Business, Resource, Service, Voucher } from "@prisma/client";
+import { prisma } from "./db";
 import { fmtLong, zl } from "./time";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -8,37 +9,56 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 export const appUrl = () =>
   process.env.APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3200");
 
-export async function sendEmail(to: string, subject: string, html: string, replyTo?: string) {
+type Ctx = { biz?: Pick<Business, "id" | "demo"> | null; bookingId?: string | null };
+
+async function log(ctx: Ctx | undefined, channel: "EMAIL" | "SMS", to: string, subject: string | null, body: string, status: string, error?: string) {
+  if (!ctx?.biz) return;
+  await prisma.notificationLog
+    .create({ data: { businessId: ctx.biz.id, channel, to, subject, body: body.slice(0, 4000), status, error: error?.slice(0, 300) ?? null, bookingId: ctx.bookingId ?? null } })
+    .catch(() => {});
+}
+
+/** Mail przez Resend. Firma demo i brak klucza = tylko wpis w logu (status DEV). */
+export async function sendEmail(to: string, subject: string, html: string, replyTo?: string | null, ctx?: Ctx) {
   const key = process.env.RESEND_API_KEY;
-  if (!key) {
+  if (!key || ctx?.biz?.demo) {
     console.log(`[mail:test] → ${to} | ${subject}`);
+    await log(ctx, "EMAIL", to, subject, html, "DEV");
     return false;
   }
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.MAIL_FROM || "Rezervly <rezerwacje@rezervly.pl>", to: [to], subject, html, reply_to: replyTo }),
+      body: JSON.stringify({ from: process.env.MAIL_FROM || "Rezervly <rezerwacje@rezervly.pl>", to: [to], subject, html, reply_to: replyTo || undefined }),
     });
+    await log(ctx, "EMAIL", to, subject, html, res.ok ? "SENT" : "FAILED", res.ok ? undefined : `HTTP ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
     return res.ok;
-  } catch {
+  } catch (e) {
+    await log(ctx, "EMAIL", to, subject, html, "FAILED", String(e));
     return false;
   }
 }
 
-export async function sendSms(to: string, message: string) {
+/** SMS przez SMSAPI. Firma demo i brak klucza = tylko wpis w logu. */
+export async function sendSms(to: string, message: string, ctx?: Ctx) {
   const token = process.env.SMSAPI_TOKEN;
   const digits = to.replace(/\D/g, "");
-  if (!token || digits.length < 9) {
+  if (!token || digits.length < 9 || ctx?.biz?.demo) {
     console.log(`[sms:test] → ${to} | ${message}`);
+    await log(ctx, "SMS", to, null, message, "DEV");
     return false;
   }
   const body = new URLSearchParams({ to: digits.length === 9 ? "48" + digits : digits, message, format: "json", encoding: "utf-8" });
   if (process.env.SMS_FROM) body.set("from", process.env.SMS_FROM);
   try {
     const res = await fetch("https://api.smsapi.pl/sms.do", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body });
-    return res.ok;
-  } catch {
+    const d = (await res.json().catch(() => ({}))) as { error?: number; message?: string };
+    const ok = res.ok && !d.error;
+    await log(ctx, "SMS", to, null, message, ok ? "SENT" : "FAILED", ok ? undefined : `${d.error ?? res.status} ${d.message ?? ""}`);
+    return ok;
+  } catch (e) {
+    await log(ctx, "SMS", to, null, message, "FAILED", String(e));
     return false;
   }
 }
@@ -67,15 +87,17 @@ function priceLine(b: Booking) {
   return b.price || b.voucherAmount || b.discountAmount ? parts.join(", ") : "bezpłatnie";
 }
 
-export async function notifyNewBooking(b: Full) {
+export async function notifyNewBooking(b: Full, group: Full[] = [b]) {
   const tz = b.business.timezone;
   const when = fmtLong(b.start, tz);
+  const ctx = { biz: b.business, bookingId: b.id };
+  const many = group.length > 1;
   const lines: [string, string][] = [
     ["Usługa", b.service.name],
     ["Kiedy", when],
-    [b.business.resourceLabel, b.resource.name],
-    ["Cena", priceLine(b)],
-    ["Kod", b.code],
+    [many ? `${b.business.resourceLabel} (${group.length})` : b.business.resourceLabel, group.map((x) => x.resource.name).join(", ")],
+    ["Cena", many ? groupPrice(group) : priceLine(b)],
+    [many ? "Kody" : "Kod", group.map((x) => x.code).join(", ")],
   ];
   if (b.business.address) lines.push(["Adres", b.business.address]);
   const jobs: Promise<unknown>[] = [];
@@ -84,40 +106,82 @@ export async function notifyNewBooking(b: Full) {
       sendEmail(
         b.email,
         `Rezerwacja potwierdzona: ${b.business.name}, ${when}`,
-        mail(`Do zobaczenia, ${esc(b.name.split(" ")[0])}!`, lines, { href: manageUrl(b), label: "Zmień albo odwołaj" }, b.business.phone ? `Pytania? Zadzwoń: ${esc(b.business.phone)}` : undefined, b.business.accent),
+        mail(`Do zobaczenia, ${esc(b.name.split(" ")[0])}!`, lines, { href: manageUrl(b), label: "Zmień termin albo odwołaj" }, b.business.phone ? `Pytania? Zadzwoń: ${esc(b.business.phone)}` : undefined, b.business.accent),
         b.business.email,
+        ctx,
       ),
     );
   }
-  jobs.push(sendSms(b.phone, `${b.business.name}: rezerwacja ${when}, ${b.service.name}. Kod ${b.code}. Zmiana: ${manageUrl(b)}`));
+  jobs.push(sendSms(b.phone, `${b.business.name}: rezerwacja ${when}, ${b.service.name}${many ? ` x${group.length}` : ""}. Kod ${b.code}. Zmiana terminu lub odwolanie: ${manageUrl(b)}`, ctx));
   if (b.source === "ONLINE") {
     jobs.push(
       sendEmail(
         b.business.email,
         `Nowa rezerwacja: ${b.name}, ${when}`,
         mail("Nowa rezerwacja", [["Klient", b.name], ["Telefon", b.phone], ...lines], { href: `${appUrl()}/panel`, label: "Otwórz panel" }),
+        null,
+        ctx,
       ),
     );
   }
   await Promise.allSettled(jobs);
 }
 
+function groupPrice(list: Booking[]) {
+  const total = list.reduce((s, x) => s + x.price, 0);
+  const disc = list.reduce((s, x) => s + x.discountAmount, 0);
+  return `${zl(total)}${list[0].status === "PAID" ? " (opłacone online)" : " na miejscu"}${disc ? `, rabat ${zl(disc)}` : ""}`;
+}
+
+/** Rezerwacja z panelu z płatnością online: klient dostaje link do zapłaty SMS-em i mailem. */
+export async function notifyPayLink(b: Full, url: string, total: number) {
+  const when = fmtLong(b.start, b.business.timezone);
+  const ctx = { biz: b.business, bookingId: b.id };
+  const until = b.holdExpiresAt ? fmtLong(b.holdExpiresAt, b.business.timezone) : "";
+  await Promise.allSettled([
+    sendSms(b.phone, `${b.business.name}: termin ${when} czeka na Ciebie. Zaplac ${zl(total)}${until ? ` do ${until}` : ""}: ${url}`, ctx),
+    b.email ? sendEmail(b.email, `Opłać rezerwację: ${b.business.name}, ${when}`, mail("Termin czeka na płatność", [["Usługa", b.service.name], ["Kiedy", when], ["Do zapłaty", zl(total)], ["Ważne do", until]], { href: url, label: "Zapłać teraz" }, undefined, b.business.accent), b.business.email, ctx) : Promise.resolve(),
+  ]);
+}
+
+export async function notifyRescheduled(b: Full, from: Date) {
+  const tz = b.business.timezone;
+  const when = fmtLong(b.start, tz);
+  const ctx = { biz: b.business, bookingId: b.id };
+  await Promise.allSettled([
+    sendSms(b.phone, `${b.business.name}: nowy termin ${when} (zamiast ${fmtLong(from, tz)}). Kod ${b.code}.`, ctx),
+    b.email ? sendEmail(b.email, `Nowy termin: ${b.business.name}, ${when}`, mail("Termin zmieniony", [["Usługa", b.service.name], ["Było", fmtLong(from, tz)], ["Jest", when], ["Kod", b.code]], { href: manageUrl(b), label: "Szczegóły rezerwacji" }, undefined, b.business.accent), b.business.email, ctx) : Promise.resolve(),
+    sendEmail(b.business.email, `Zmiana terminu: ${b.name}, ${when}`, mail("Zmiana terminu", [["Klient", b.name], ["Było", fmtLong(from, tz)], ["Jest", when]]), null, ctx),
+  ]);
+}
+
+/** Po wizycie: prośba o opinię (link Google z ustawień). */
+export async function notifyReview(b: Full) {
+  if (!b.business.reviewUrl) return;
+  const ctx = { biz: b.business, bookingId: b.id };
+  if (b.email) await sendEmail(b.email, `Jak było w ${b.business.name}?`, mail(`Dzięki za wizytę, ${esc(b.name.split(" ")[0])}!`, [], { href: b.business.reviewUrl, label: "Zostaw opinię (30 sekund)" }, "Twoja opinia bardzo nam pomaga.", b.business.accent), b.business.email, ctx);
+  else await sendSms(b.phone, `${b.business.name}: dzieki za wizyte! Zostaw opinie: ${b.business.reviewUrl}`, ctx);
+}
+
 export async function notifyCancelled(b: Full, byOwner: boolean) {
   const when = fmtLong(b.start, b.business.timezone);
+  const ctx = { biz: b.business, bookingId: b.id };
   const jobs: Promise<unknown>[] = [];
   if (byOwner) {
-    if (b.email) jobs.push(sendEmail(b.email, `Rezerwacja odwołana: ${b.business.name}`, mail("Rezerwacja odwołana", [["Usługa", b.service.name], ["Kiedy", when]], { href: `${appUrl()}/r/${b.business.slug}`, label: "Wybierz inny termin" })));
-    jobs.push(sendSms(b.phone, `${b.business.name}: Twoja rezerwacja ${when} została odwołana. Nowy termin: ${appUrl()}/r/${b.business.slug}`));
+    if (b.email) jobs.push(sendEmail(b.email, `Rezerwacja odwołana: ${b.business.name}`, mail("Rezerwacja odwołana", [["Usługa", b.service.name], ["Kiedy", when]], { href: `${appUrl()}/r/${b.business.slug}`, label: "Wybierz inny termin" }), null, ctx));
+    jobs.push(sendSms(b.phone, `${b.business.name}: Twoja rezerwacja ${when} została odwołana. Nowy termin: ${appUrl()}/r/${b.business.slug}`, ctx));
   } else {
-    jobs.push(sendEmail(b.business.email, `Klient odwołał: ${b.name}, ${when}`, mail("Klient odwołał rezerwację", [["Klient", b.name], ["Telefon", b.phone], ["Usługa", b.service.name], ["Kiedy", when]])));
+    jobs.push(sendEmail(b.business.email, `Klient odwołał: ${b.name}, ${when}`, mail("Klient odwołał rezerwację", [["Klient", b.name], ["Telefon", b.phone], ["Usługa", b.service.name], ["Kiedy", when]]), null, ctx));
   }
   await Promise.allSettled(jobs);
 }
 
 export async function notifyReminder(b: Full) {
   const when = fmtLong(b.start, b.business.timezone);
-  await sendSms(b.phone, `Przypomnienie: ${b.business.name}, ${when}. Nie możesz? Odwołaj: ${manageUrl(b)}`);
+  await sendSms(b.phone, `Przypomnienie: ${b.business.name}, ${when}. Nie mozesz? Zmien termin lub odwolaj: ${manageUrl(b)}`, { biz: b.business, bookingId: b.id });
 }
+
+export { mail };
 
 export function voucherMail(biz: Business, v: Voucher, title: string) {
   const until = new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "long", year: "numeric" }).format(v.validUntil);
