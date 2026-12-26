@@ -1,0 +1,382 @@
+[
+ [
+  "OK",
+  "360px: tytuł i główny przycisk widoczne od razu",
+  "{\"sw\":366,\"vw\":366,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "360px: brak poziomego przewijania",
+  "{\"sw\":366,\"vw\":366,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "360px: zdjęcie sprzętu wczytane",
+  "{\"sw\":366,\"vw\":366,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "360px: przyciski mają co najmniej 42 px wysokości",
+  "0"
+ ],
+ [
+  "OK",
+  "390px: tytuł i główny przycisk widoczne od razu",
+  "{\"sw\":390,\"vw\":390,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "390px: brak poziomego przewijania",
+  "{\"sw\":390,\"vw\":390,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "390px: zdjęcie sprzętu wczytane",
+  "{\"sw\":390,\"vw\":390,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "390px: przyciski mają co najmniej 42 px wysokości",
+  "0"
+ ],
+ [
+  "OK",
+  "430px: tytuł i główny przycisk widoczne od razu",
+  "{\"sw\":430,\"vw\":430,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "430px: brak poziomego przewijania",
+  "{\"sw\":430,\"vw\":430,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "430px: zdjęcie sprzętu wczytane",
+  "{\"sw\":430,\"vw\":430,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "430px: przyciski mają co najmniej 42 px wysokości",
+  "0"
+ ],
+ [
+  "OK",
+  "768px: tytuł i główny przycisk widoczne od razu",
+  "{\"sw\":768,\"vw\":768,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "768px: brak poziomego przewijania",
+  "{\"sw\":768,\"vw\":768,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "768px: zdjęcie sprzętu wczytane",
+  "{\"sw\":768,\"vw\":768,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "768px: przyciski mają co najmniej 42 px wysokości",
+  "0"
+ ],
+ [
+  "OK",
+  "1024px: tytuł i główny przycisk widoczne od razu",
+  "{\"sw\":1024,\"vw\":1024,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "1024px: brak poziomego przewijania",
+  "{\"sw\":1024,\"vw\":1024,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "1024px: zdjęcie sprzętu wczytane",
+  "{\"sw\":1024,\"vw\":1024,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "1024px: przyciski mają co najmniej 42 px wysokości",
+  "0"
+ ],
+ [
+  "OK",
+  "1366px: tytuł i główny przycisk widoczne od razu",
+  "{\"sw\":1366,\"vw\":1366,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "1366px: brak poziomego przewijania",
+  "{\"sw\":1366,\"vw\":1366,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "1366px: zdjęcie sprzętu wczytane",
+  "{\"sw\":1366,\"vw\":1366,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "1366px: przyciski mają co najmniej 42 px wysokości",
+  "0"
+ ],
+ [
+  "OK",
+  "1440px: tytuł i główny przycisk widoczne od razu",
+  "{\"sw\":1440,\"vw\":1440,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "1440px: brak poziomego przewijania",
+  "{\"sw\":1440,\"vw\":1440,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "1440px: zdjęcie sprzętu wczytane",
+  "{\"sw\":1440,\"vw\":1440,\"h1\":true,\"cta\":true,\"img\":true}"
+ ],
+ [
+  "OK",
+  "1440px: przyciski mają co najmniej 42 px wysokości",
+  "0"
+ ],
+ [
+  "OK",
+  "Menu: /#demo działa po wejściu z adresu",
+  ""
+ ],
+ [
+  "OK",
+  "Menu: /#jak działa po wejściu z adresu",
+  ""
+ ],
+ [
+  "OK",
+  "Menu: /#2real działa po wejściu z adresu",
+  ""
+ ],
+ [
+  "OK",
+  "Menu: /founding-partners działa po wejściu z adresu",
+  ""
+ ],
+ [
+  "OK",
+  "Menu: /#faq działa po wejściu z adresu",
+  ""
+ ],
+ [
+  "OK",
+  "Telefon: menu otwiera się, Escape zamyka, link przewija do sekcji",
+  "{\"vis\":true,\"hid\":true,\"y\":88.328125}"
+ ],
+ [
+  "OK",
+  "Demo: „Zarezerwuj jako gość” prowadzi do /demo/gosc w gokart4you",
+  "[\"https://gokart4you.vercel.app/demo/gosc\",\"https://gokart4you.vercel.app/demo/wlasciciel\"]"
+ ],
+ [
+  "OK",
+  "Demo: „Otwórz panel właściciela” prowadzi do /demo/wlasciciel, nie do logowania",
+  "[\"https://gokart4you.vercel.app/demo/gosc\",\"https://gokart4you.vercel.app/demo/wlasciciel\"]"
+ ],
+ [
+  "OK",
+  "2Real: link opisany jako realizacja, osobno od demo",
+  "Zobacz realizację: 2realsimracing.com"
+ ],
+ [
+  "OK",
+  "2Real: miejsce na wywiad ukryte",
+  ""
+ ],
+ [
+  "OK",
+  "FOUNDING_PARTNERS: pasek „Przyjmujemy zgłoszenia od pięciu firm”",
+  "Founding Partners · Przyjmujemy zgłoszenia od pięciu firm\nSprawdź warunki"
+ ],
+ [
+  "OK",
+  "FOUNDING_PARTNERS: licznik z API (wolne 3 z 5, 1 przyjęta, 1 w finalizacji)",
+  "Miejsca w programie\nWolne: 3 z 5\nPrzyjęte firmy: 1 · W trakcie finalizacji: 1\n\nJedno miejsce jest w trakcie finalizacji.\n\nZgłoś firmę\n\nMiejsce zajmuje dopiero zaakceptowana współpraca i potwierdzona wpłata za wdrożenie. Samo zgłoszenie miejsca nie blokuje."
+ ],
+ [
+  "OK",
+  "FOUNDING_PARTNERS: pakiety i ceny ukryte",
+  "{\"bar\":\"Founding Partners · Przyjmujemy zgłoszenia od pięciu firm\\nSprawdź warunki\",\"seats\":\"Miejsca w programie\\nWolne: 3 z 5\\nPrzyjęte firmy: 1 · W trakcie finalizacji: 1\\n\\nJedno miejsce jest w trakcie finalizacji.\\n\\nZgłoś firmę\\n\\nMiejsce zajmuje dopiero zaakceptowana współpraca i potwierdzona wpłata za wdrożenie. Samo zgłoszenie miejsca nie blokuje.\",\"offer\":true,\"prices\":false,\"cta\":[\"Zgłoś firmę\",\"Zgłoś firmę\"],\"terms\":\"Warunki programu (rabat na wdrożenie, gwarancja ceny, okres priorytetowej obsługi) podamy tutaj po ich zatwierdzeniu. Do tego czasu przedstawiamy je indywidualnie, przed akceptacją.\"}"
+ ],
+ [
+  "OK",
+  "FOUNDING_PARTNERS: niezatwierdzone warunki nie są publikowane",
+  "Warunki programu (rabat na wdrożenie, gwarancja ceny, okres priorytetowej obsługi) podamy tutaj po ich zatwierdzeniu. Do tego czasu przedstawiamy je indywidualnie, przed akceptacją."
+ ],
+ [
+  "OK",
+  "Ostatnie miejsce w finalizacji: prawdziwy komunikat i lista oczekujących",
+  "{\"bar\":\"Founding Partners · Ostatnie miejsca są w trakcie finalizacji\\nZapisz się na listę oczekujących\",\"seats\":\"Miejsca w programie\\nWolne: 0 z 5\\nPrzyjęte firmy: 4 · W trakcie finalizacji: 1\\n\\nOstatnie miejsce jest w trakcie finalizacji. Jeśli finalizacja się nie uda, miejsce wróci do naboru.\\n\\nZapisz się na listę oczekujących\\n\\nMiejsce zajmuje dopiero zaakceptowana współpraca i potwierdzona wpłata za wdrożenie. Samo zgłoszenie miejsca nie blokuje.\",\"form\":\"Napiszemy jedną wiadomość, gdy otworzymy kolejne miejsca.\\n\\nImię\\nE-mail\\nFirma (opcjonalnie)\\nZgadzam się na wiadomość e-mail o otwarciu kolejnych miejsc w programie.\\nZostaw puste\\nZapisz mnie na listę\\nMam pytanie\\n\\nDane z formularza wykorzystamy tylko do odpowiedzi na to zgłoszenie.\"}"
+ ],
+ [
+  "OK",
+  "WAITLIST: przyciski naboru zamienione na zapis na listę",
+  "[\"Zapisz się na listę\",\"Zapisz się na listę\"]"
+ ],
+ [
+  "OK",
+  "WAITLIST: formularz listy oczekujących ze zgodą, demo i realizacja zostają",
+  "{\"cta\":[\"Zapisz się na listę\",\"Zapisz się na listę\"],\"form\":\"Napiszemy jedną wiadomość, gdy otworzymy kolejne miejsca.\\n\\nImię\\nE-mail\\nFirma (opcjonalnie)\\nZgadzam się na wiadomość e-mail o otwarciu kolejnych miejsc w programie.\\nZostaw puste\\nZapisz mnie na listę\\nMam pytanie\\n\\nDane z formularza wykorzystamy tylko do odpowiedzi na to zgłoszenie.\",\"demo\":true,\"real\":true}"
+ ],
+ [
+  "OK",
+  "WAITLIST: bez zgody nie wysyła",
+  ""
+ ],
+ [
+  "OK",
+  "WAITLIST: zapis ze zgodą, kind=WAITLIST",
+  "[{\"kind\":\"WAITLIST\",\"name\":\"Ala\",\"email\":\"ala@przyklad.pl\",\"idempotencyKey\":\"c665e059-f542-407a-8506-fd318c3dc5d9\",\"utm\":{},\"source\":\"strona-glowna\",\"www\":\"\",\"company\":null,\"waitlistConsent\":true,\"noWebsite\":true}]"
+ ],
+ [
+  "OK",
+  "PUBLIC_LAUNCH: istniejący konfigurator wraca (4 wersje, kwoty bez zmian)",
+  "{\"offer\":true,\"tiers\":4,\"fp\":true,\"txt\":\"Start\\n\\nRezerwacje i panel na Twojej stronie\\n\\n590 zł netto / mies.\\nRezerwacje online na Twojej stronie\\nKilka stanowisk w jednej rezerwacji\\nPanel recepcji i kalendarz\\nPłatności online na Twoim koncie TpayWymaga konta\\nMaile i SMS-y do gościWymaga konta\\nHosting i utrzymanie\\nPlus\\n\\nStart + aplikacja z Twoim logo\\n\\n790 zł netto / mies.\\nWszystko ze Start\\nAplikacja na telefon z Twoim logoW przygotowaniu\\nPowiadomienia o rezerwacjach na telefonW przygotowaniu\\nOsobne konta: właściciel, recepcja, księgowość, pracownik\\nPro\\n\\nPlus + asystent AI\\n\\n990 zł netto / mies.\\nWszystko z Plus\\nCzat na stronie, który odpowiada i rezerwujeW przygotowaniu\\nAsystent w panelu, polecenia tekstemW przygotowaniu\\nKażda zmiana z „Potwierdź” i historiąW przygotowaniu\\nNa wymiar\\n\\nFunkcje dopisane pod Twoją firmę\\n\\nWycena indywidualna\\nWszystko, co działa w Start\\nFunkcje dopisane pod Twój sposób pracy\\nWycena indywidualna w planie wdrożenia\"}"
+ ],
+ [
+  "OK",
+  "Brak API: demo i kontakt zostają, nabór i ceny ukryte",
+  "{\"bar\":true,\"fp\":true,\"offer\":true,\"form\":\"Pytanie ogólne, niezależnie od naboru.\\n\\nImię\\nE-mail\\nWiadomość\\nZostaw puste\\nWyślij wiadomość\\n\\nDane z formularza wykorzystamy tylko do odpowiedzi na to zgłoszenie.\",\"demo\":true}"
+ ],
+ [
+  "OK",
+  "Stary link #oferta prowadzi do #founding-partners",
+  "{\"h\":\"#founding-partners\",\"top\":88.125}"
+ ],
+ [
+  "OK",
+  "Stary link #kontakt prowadzi do #zglos",
+  "{\"h\":\"#zglos\",\"top\":98.625}"
+ ],
+ [
+  "OK",
+  "Stary link #realizacja prowadzi do #2real",
+  "{\"h\":\"#2real\",\"top\":87.546875}"
+ ],
+ [
+  "OK",
+  "Stary link #wdrozenie prowadzi do #jak",
+  "{\"h\":\"#jak\",\"top\":87.546875}"
+ ],
+ [
+  "OK",
+  "Krok 1: puste pola → błędy i fokus na imieniu",
+  ""
+ ],
+ [
+  "OK",
+  "Krok 1: brak adresu strony i brak zaznaczenia → błąd przy adresie",
+  ""
+ ],
+ [
+  "OK",
+  "„Nie mam jeszcze strony” wyłącza pole adresu",
+  ""
+ ],
+ [
+  "OK",
+  "Krok 2 po poprawnym kroku 1",
+  ""
+ ],
+ [
+  "OK",
+  "Wstecz: dane z kroku 1 zostają",
+  ""
+ ],
+ [
+  "OK",
+  "Po odświeżeniu dane i krok zostają",
+  ""
+ ],
+ [
+  "OK",
+  "Błąd serwera: brak sukcesu, dane zostają",
+  ""
+ ],
+ [
+  "OK",
+  "429: komunikat o limicie",
+  ""
+ ],
+ [
+  "OK",
+  "503: formularz chwilowo wyłączony, dane zostają",
+  ""
+ ],
+ [
+  "OK",
+  "422 dla pola z kroku 1: powrót do kroku 1 i błąd przy polu",
+  "Podaj nazwę firmy."
+ ],
+ [
+  "OK",
+  "409 (zmiana trybu w trakcie): komunikat i propozycja listy, dane zostają",
+  ""
+ ],
+ [
+  "OK",
+  "Sukces dopiero po zapisie, podwójne wysłanie = jedno żądanie",
+  "1"
+ ],
+ [
+  "OK",
+  "Treść zgłoszenia zgodna z /api/leads",
+  "{\"kind\":\"FOUNDING\",\"name\":\"Jan\",\"email\":\"jan@przyklad.pl\",\"idempotencyKey\":\"5e0b456d-bbac-487f-860f-a5881963212f\",\"utm\":{},\"source\":\"strona-glowna\",\"www\":\"\",\"company\":\"Tor Testowy\",\"phone\":null,\"website\":null,\"noWebsite\":true,\"industry\":\"Gokarty\",\"intake\":\"Telefonicznie\",\"scale\":null,\"problem\":\"Telefony w czasie obsługi gości\",\"desiredDate\":\"W lutym 2027\",\"interviews\":true}"
+ ],
+ [
+  "OK",
+  "Sukces: kolejny krok bez obietnicy czasu odpowiedzi",
+  ""
+ ],
+ [
+  "OK",
+  "Warstwa danych bez danych osobowych",
+  "[{\"event\":\"form_submit\",\"ts\":1798322728533}]"
+ ],
+ [
+  "OK",
+  "Po sukcesie szkic formularza usunięty",
+  ""
+ ],
+ [
+  "OK",
+  "Kontakt ogólny niezależnie od naboru (kind=CONTACT, treść w note)",
+  "{\"kind\":\"CONTACT\",\"name\":\"Ola\",\"email\":\"ola@przyklad.pl\",\"idempotencyKey\":\"45ee3cf1-816a-471f-83c2-c044c20ddae9\",\"utm\":{},\"source\":\"strona-glowna\",\"www\":\"\",\"note\":\"Pytanie o system\",\"noWebsite\":true}"
+ ],
+ [
+  "OK",
+  "/founding-partners: tytuł, licznik, ten sam formularz, menu zaznaczone",
+  "{\"h1\":\"Pięć firm. Wspólny start.\",\"cur\":\"Founding Partners\",\"form\":true,\"seats\":\"Miejsca w programie\\nWolne: 4 z 5\\nPrzyjęte firmy: 1 · W trakcie finalizacji: 0\\nZgłoś firmę\\n\\nMiejsce zajmuje dopiero zaakceptowana współpraca i potwierdzona wpłata za wdrożenie. Samo zgłoszenie miejsca nie blokuje.\",\"sw\":true}"
+ ],
+ [
+  "OK",
+  "/founding-partners 390 px: brak poziomego przewijania",
+  ""
+ ],
+ [
+  "OK",
+  "Klawiatura: pierwszy Tab to „Przejdź do treści”",
+  "[\"skip\",\"Przejdź do treści\"]"
+ ],
+ [
+  "OK",
+  "Klawiatura: widoczny fokus",
+  "solid"
+ ],
+ [
+  "OK",
+  "Ograniczony ruch: płynne przewijanie wyłączone",
+  ""
+ ],
+ [
+  "OK",
+  "Brak błędów JavaScript",
+  "[]"
+ ]
+]
