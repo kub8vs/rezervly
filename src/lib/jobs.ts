@@ -2,7 +2,7 @@
 // Ponowienia: 1, 5, 15, 60 min; po 5 nieudanych próbach zadanie trafia do ręcznej kolejki (failedAt).
 import { Prisma } from "@prisma/client";
 import { prisma } from "./db";
-import { sendEmail } from "./notify";
+import { sendEmail, sendSms } from "./notify";
 
 const BACKOFF_MIN = [1, 5, 15, 60];
 export const MAX_ATTEMPTS = 5;
@@ -13,6 +13,15 @@ const handlers: Record<string, Handler> = {
   async mail(p) {
     if (!p.to) throw new Error("Brak adresu odbiorcy (LEADS_TO)");
     return sendEmail(String(p.to), String(p.subject), String(p.html), (p.replyTo as string) ?? null);
+  },
+  // ponowienie nieudanej wysyłki do gościa (z notify.ts); retry: true = bez kolejnego wpisu do kolejki
+  async email(p) {
+    const biz = p.businessId ? await prisma.business.findUnique({ where: { id: String(p.businessId) }, select: { id: true, demo: true } }) : null;
+    return sendEmail(String(p.to), String(p.subject), String(p.html), (p.replyTo as string) ?? null, { biz, bookingId: (p.bookingId as string) ?? null, retry: true });
+  },
+  async sms(p) {
+    const biz = p.businessId ? await prisma.business.findUnique({ where: { id: String(p.businessId) }, select: { id: true, demo: true } }) : null;
+    return sendSms(String(p.to), String(p.message), { biz, bookingId: (p.bookingId as string) ?? null, retry: true });
   },
 };
 
@@ -32,7 +41,7 @@ export async function runJobs(limit = 50) {
     try {
       ok = h ? await h(j.payload as Record<string, unknown>) : false;
       if (!h) err = `Nieznany rodzaj zadania: ${j.kind}`;
-      else if (!ok) err = process.env.RESEND_API_KEY ? "Wysyłka nieudana" : "Brak klucza wysyłki (tryb testowy)";
+      else if (!ok) err = (j.kind === "sms" ? process.env.SMSAPI_TOKEN : process.env.RESEND_API_KEY) ? "Wysyłka nieudana" : "Brak klucza wysyłki (tryb testowy)";
     } catch (e) { err = String(e).slice(0, 300); }
     const attempts = j.attempts + 1;
     if (ok) { await prisma.job.update({ where: { id: j.id }, data: { doneAt: new Date(), lastError: null } }); out.done++; }
