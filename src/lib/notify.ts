@@ -1,5 +1,6 @@
 // E-mail przez Resend (RESEND_API_KEY, MAIL_FROM), SMS przez SMSAPI.pl (SMSAPI_TOKEN, SMS_FROM).
 // Bez kluczy nic nie wychodzi: wiadomość ląduje tylko w logach (tryb testowy).
+import { isProduction } from "./env";
 import type { Booking, Business, Resource, Service, Voucher } from "@prisma/client";
 import { prisma } from "./db";
 import { fmtLong, zl } from "./time";
@@ -9,12 +10,12 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 export const appUrl = () =>
   process.env.APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3200");
 
-type Ctx = { biz?: Pick<Business, "id" | "demo"> | null; bookingId?: string | null };
+type Ctx = { biz?: Pick<Business, "id" | "demo"> | null; bookingId?: string | null; secret?: boolean };
 
 async function log(ctx: Ctx | undefined, channel: "EMAIL" | "SMS", to: string, subject: string | null, body: string, status: string, error?: string) {
   if (!ctx?.biz) return;
   await prisma.notificationLog
-    .create({ data: { businessId: ctx.biz.id, channel, to, subject, body: body.slice(0, 4000), status, error: error?.slice(0, 300) ?? null, bookingId: ctx.bookingId ?? null } })
+    .create({ data: { businessId: ctx.biz.id, channel, to, subject, body: ctx.secret ? "[treść ukryta: jednorazowy link]" : body.slice(0, 4000), status, error: error?.slice(0, 300) ?? null, bookingId: ctx.bookingId ?? null } })
     .catch(() => {});
 }
 
@@ -23,6 +24,8 @@ export async function sendEmail(to: string, subject: string, html: string, reply
   const key = process.env.RESEND_API_KEY;
   if (!key || ctx?.biz?.demo) {
     console.log(`[mail:test] → ${to} | ${subject}`);
+    // lokalnie (bez Resend) link jednorazowy trafia do konsoli serwera, żeby dało się przetestować reset; nigdy w produkcji
+    if (ctx?.secret && !isProduction()) console.log(`[mail:test] link: ${html.match(/href="([^"]+)"/)?.[1] ?? "-"}`);
     await log(ctx, "EMAIL", to, subject, html, "DEV");
     return false;
   }

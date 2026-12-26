@@ -86,9 +86,36 @@ model User {
   role         String    @default("OWNER")
   resourceId   String? // pracownik przypisany do stanowiska / osoby z grafiku
   active       Boolean   @default(true)
+  // Zmiana hasła, roli albo wyłączenie konta podbija wersję: stare sesje przestają działać
+  sessionVersion  Int       @default(0)
+  emailVerifiedAt DateTime?
   businessId   String
   business     Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
   createdAt    DateTime  @default(now())
+  tokens       AuthToken[]
+}
+
+// Jednorazowe linki: reset hasła (RESET) i potwierdzenie maila (VERIFY). W bazie tylko skrót tokenu.
+model AuthToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, kind])
+}
+
+// Wspólne limity zapytań (działają na wielu instancjach): klucz + początek okna.
+model RateHit {
+  key    String
+  window DateTime
+  count  Int      @default(1)
+
+  @@id([key, window])
 }
 
 model Resource {

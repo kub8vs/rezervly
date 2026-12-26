@@ -3,12 +3,15 @@ import { LoginForm } from "@/components/AuthForms";
 
 export const metadata = { title: "Logowanie · Rezervly" };
 
-export default function Page() {
+export default function Page({ searchParams }: { searchParams: { potwierdzono?: string; link?: string } }) {
   return (
     <main className="narrow" style={{ padding: "28px 20px 80px" }}>
       <Logo />
       <h1 style={{ fontSize: 48, margin: "48px 0 28px" }}>Panel <em>firmy</em></h1>
+      {searchParams.potwierdzono && <p className="okmsg" style={{ marginBottom: 16 }}>E-mail potwierdzony. Zaloguj się.</p>}
+      {searchParams.link && <p className="err" style={{ marginBottom: 16 }}>Link wygasł albo był już użyty.</p>}
       <LoginForm />
+      <p style={{ marginTop: 12, fontSize: 14 }}><a href="/reset">Nie pamiętasz hasła?</a></p>
       <p className="mute" style={{ marginTop: 20, fontSize: 14 }}>Nie masz konta? <a href="/start">Załóż za darmo</a></p>
     </main>
   );

@@ -61,3 +61,45 @@ export function LoginForm() {
     </form>
   );
 }
+
+export function ResetRequestForm() {
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState("");
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError("");
+    const r = await send("/api/auth/reset", "POST", { email });
+    setBusy(false);
+    if (r.ok) setDone(true); else setError(r.data.error ?? "Nie udało się.");
+  }
+  if (done) return <p>Jeśli to konto istnieje, wysłaliśmy na <b>{email}</b> link do ustawienia nowego hasła. Link działa 1 godzinę.</p>;
+  return (
+    <form onSubmit={submit}>
+      <label className="field"><span>E-mail konta</span><input className="input" required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+      {error && <p className="err">{error}</p>}
+      <button className="btn wide" disabled={busy}>{busy ? "Wysyłam…" : "Wyślij link"}</button>
+    </form>
+  );
+}
+
+export function ResetNewForm({ token }: { token: string }) {
+  const [haslo, setHaslo] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError("");
+    const r = await send("/api/auth/reset/nowe", "POST", { token, haslo });
+    if (r.ok) location.href = r.data.home ?? "/panel";
+    else { setError(r.data.error ?? "Nie udało się."); setBusy(false); }
+  }
+  return (
+    <form onSubmit={submit}>
+      <label className="field"><span>Nowe hasło (min. 8 znaków)</span><input className="input" required minLength={8} type="password" autoComplete="new-password" value={haslo} onChange={(e) => setHaslo(e.target.value)} /></label>
+      {error && <p className="err">{error} <a href="/reset">Poproś o nowy link</a></p>}
+      <button className="btn wide" disabled={busy}>{busy ? "Zapisuję…" : "Ustaw hasło i zaloguj"}</button>
+    </form>
+  );
+}

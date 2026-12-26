@@ -2,7 +2,8 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { setSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { body, fail, handle, limited, ok, slugify } from "@/lib/http";
+import { body, fail, handle, limitedShared, ok, slugify } from "@/lib/http";
+import { sendVerifyEmail } from "@/lib/account";
 import { template } from "@/lib/templates";
 
 const Schema = z.object({
@@ -14,7 +15,7 @@ const Schema = z.object({
 
 export function POST(req: Request) {
   return handle(async () => {
-    if (limited(req, "signup", 5)) return fail("Za dużo prób. Odczekaj minutę.", 429);
+    if (await limitedShared(req, "signup", 5)) return fail("Za dużo prób. Odczekaj minutę.", 429);
     const d = await body(req, Schema);
     if (await prisma.user.findUnique({ where: { email: d.email } })) return fail("To konto już istnieje. Zaloguj się.", 409);
     const t = template(d.branza ?? "inne");
@@ -31,6 +32,7 @@ export function POST(req: Request) {
       include: { users: true },
     });
     setSession(business.users[0].id);
+    await sendVerifyEmail(business.users[0], business).catch(() => {});
     return ok({ ok: true, slug });
   });
 }

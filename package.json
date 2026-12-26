@@ -11,7 +11,9 @@
     "db:demo": "node prisma/demo.mjs",
     "postinstall": "prisma generate",
     "db:check": "node --env-file-if-exists=.env scripts/release.mjs check",
-    "db:release": "node --env-file-if-exists=.env scripts/release.mjs migrate"
+    "db:release": "node --env-file-if-exists=.env scripts/release.mjs migrate",
+    "test": "./scripts/test-local.sh",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@prisma/client": "^5.20.0",

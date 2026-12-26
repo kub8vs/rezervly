@@ -26,6 +26,8 @@ export function PATCH(req: Request, { params }: { params: { id: string } }) {
         ...(d.resourceId !== undefined ? { resourceId: d.resourceId || null } : {}),
         ...(d.active !== undefined ? { active: d.active } : {}),
         ...(d.password ? { passwordHash: await bcrypt.hash(d.password, 10) } : {}),
+        // odebranie roli, wyłączenie albo nowe hasło: wylogowanie ze wszystkich urządzeń
+        ...((d.role && d.role !== t.role) || d.active === false || d.password ? { sessionVersion: { increment: 1 } } : {}),
       },
     });
     await audit(u.businessId, u.email, "Zmiana konta", `${t.email}${d.active === false ? " (wyłączone)" : ""}${d.role ? ` → ${d.role}` : ""}${d.password ? " (nowe hasło)" : ""}`);
