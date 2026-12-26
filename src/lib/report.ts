@@ -43,7 +43,7 @@ export async function reportData(b: Business, r: Range) {
   const counted = bookings.filter((x) => DONE.includes(x.status));
   const cancelled = bookings.filter((x) => x.status === "CANCELLED");
   // Przychód z wizyt = to, co klient płaci (po rabacie i bonie) − zwroty. Bon liczy się w dniu sprzedaży bonu.
-  const visitsGross = counted.reduce((s, x) => s + x.price, 0) - bookings.reduce((s, x) => s + x.refundAmount, 0);
+  const visitsGross = counted.reduce((s, x) => s + x.price + x.priceAdjust, 0) - bookings.reduce((s, x) => s + x.refundAmount, 0);
   const vouchersGross = vouchers.reduce((s, v) => s + v.price, 0);
   const totalGross = visitsGross + vouchersGross;
   const { net, vat } = netOf(totalGross, b.vatRate);
@@ -51,8 +51,8 @@ export async function reportData(b: Business, r: Range) {
   const byService = new Map<string, { count: number; gross: number }>();
   const byMethod = new Map<string, { count: number; gross: number }>();
   for (const x of counted) {
-    inc(byService, x.service.name, x.price);
-    inc(byMethod, x.status === "PAID" ? PAY_LABEL[x.paymentProvider ?? ""] ?? "Online" : x.price === 0 && x.voucherAmount ? "Bon" : "Na miejscu", x.price);
+    inc(byService, x.service.name, x.price + x.priceAdjust);
+    inc(byMethod, x.status === "PAID" ? PAY_LABEL[x.paymentProvider ?? ""] ?? "Online" : x.price === 0 && x.voucherAmount ? "Bon" : "Na miejscu", x.price + x.priceAdjust);
   }
   for (const v of vouchers) inc(byMethod, `Sprzedaż bonów (${v.source === "PANEL" ? "na miejscu" : "online"})`, v.price);
 
@@ -66,7 +66,7 @@ export async function reportData(b: Business, r: Range) {
   const occupancy = resources.map((res) => {
     const mine = counted.filter((x) => x.resourceId === res.id && x.status !== "NO_SHOW");
     const minutes = mine.reduce((s, x) => s + (x.end.getTime() - x.start.getTime()) / MIN, 0);
-    return { name: res.name, visits: mine.length, minutes, pct: openMin ? minutes / openMin : 0, gross: mine.reduce((s, x) => s + x.price, 0) };
+    return { name: res.name, visits: mine.length, minutes, pct: openMin ? minutes / openMin : 0, gross: mine.reduce((s, x) => s + x.price + x.priceAdjust, 0) };
   });
 
   const phones = [...new Set(counted.map((x) => x.customerId).filter(Boolean))] as string[];

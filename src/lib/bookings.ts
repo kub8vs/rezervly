@@ -247,7 +247,23 @@ export async function bookingPaid(id: string, ref: { provider: string; ref?: str
   const ids = first.groupId ? (await prisma.booking.findMany({ where: { groupId: first.groupId }, select: { id: true } })).map((x) => x.id) : [id];
   let count = 0;
   try {
-    ({ count } = await prisma.$transaction(async (tx) => tx.booking.updateMany({ where: { id: { in: ids }, status: { in: ["PENDING", "EXPIRED"] } }, data }), TX));
+    let short: string[] = [];
+    ({ count, short } = await prisma.$transaction(async (tx) => {
+      const expired = await tx.booking.findMany({ where: { id: { in: ids }, status: "EXPIRED", voucherAmount: { gt: 0 }, voucherCode: { not: null } } });
+      const r = await tx.booking.updateMany({ where: { id: { in: ids }, status: { in: ["PENDING", "EXPIRED"] } }, data });
+      const miss: string[] = [];
+      for (const x of expired) {
+        // expireHolds oddało kwotę na bon: zdejmujemy ją jeszcze raz (jeśli bon wciąż ma saldo)
+        const net = (await tx.voucherUse.aggregate({ where: { bookingId: x.id }, _sum: { amount: true } }))._sum.amount ?? 0;
+        const owed = x.voucherAmount - net;
+        if (owed > 0 && !(await takeFromVoucher(tx, x.voucherCode!, x.id, owed))) miss.push(x.code);
+      }
+      return { count: r.count, short: miss };
+    }, TX));
+    if (short.length) {
+      await prisma.booking.updateMany({ where: { code: { in: short }, businessId: first.businessId }, data: { note: "UWAGA: opłacona po czasie, bonu nie dało się zdjąć ponownie – dopłata na miejscu" } });
+      await audit(first.businessId, "system", "Płatność po czasie – bon już wykorzystany", short.join(", "), first.id);
+    }
   } catch (e) {
     // zapłacił po wygaśnięciu, a termin zajął już ktoś inny: zostawiamy wpis do zwrotu
     if (!isOverlap(e)) throw e;
@@ -276,7 +292,7 @@ export async function syncBooking(b: Booking & { business: Business }) {
 export async function cancelBooking(id: string, by: { actor: string; byOwner: boolean; refundAmount?: number }) {
   const b = await prisma.booking.findUniqueOrThrow({ where: { id }, include });
   if (!["PENDING", "CONFIRMED", "PAID"].includes(b.status)) return b;
-  const paidOnline = b.status === "PAID" && b.paymentProvider !== "voucher";
+  const paidOnline = b.status === "PAID" && !!b.paymentProvider && !["voucher", "onsite"].includes(b.paymentProvider);
   const toRefund = paidOnline ? Math.min(b.price, by.byOwner ? by.refundAmount ?? 0 : b.price) : 0;
   if (toRefund > 0) await refund(b.business, b.paymentRef, b.paymentProvider, toRefund);
   const upd = await prisma.booking.update({ where: { id }, data: { status: "CANCELLED", cancelledAt: new Date(), refundAmount: toRefund, holdExpiresAt: null }, include });
