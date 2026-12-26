@@ -40,7 +40,7 @@ export default async function Page(props: { searchParams: Promise<{ status?: str
   const slugs = new Map((await prisma.business.findMany({ where: { id: { in: orders.map((o) => o.businessId!).filter(Boolean) } }, select: { id: true, slug: true } })).map((b) => [b.id, b.slug]));
   const qr = new Map(await Promise.all([...slugs.entries()].map(async ([id, slug]) => [id, await QRCode.toString(`${appUrl()}/r/${slug}`, { type: "svg", margin: 1, width: 120 })] as const)));
   return (
-    <main className="wrap stack" style={{ padding: "24px 20px 80px" }}>
+    <main className="wrap stack op" style={{ padding: "24px 20px 80px" }}>
       <Logo />
       <h1>Zamówienia i wdrożenia</h1>
       {!ordersEnabled() && <p className="err">Sprzedaż wyłączona (brak ORDERS_ENABLED=1). Oferty można tworzyć, ale klient nie zaakceptuje ich online.</p>}

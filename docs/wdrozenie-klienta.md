@@ -8,7 +8,7 @@ Automatycznego importu z Booksy nie ma. Booksy nie daje publicznego API do ekspo
 2. Operator sprawdza zgodę: dane klientów przenosimy tylko na podstawie umowy powierzenia z firmą (RODO). Bez niej nie importujemy.
 3. Klienci: import do „Klienci” (imię, telefon, mail, notatka). Przyszłe wizyty: wpisujemy w panelu jako rezerwacje „z telefonu”, od najbliższej daty, i porównujemy liczbę z eksportem.
 4. Bony z poprzedniego systemu: wpisujemy jako bony sprzedane na miejscu z tym samym saldem i datą ważności; stary kod zapisujemy w notatce.
-5. Przez tydzień oba systemy działają równolegle; potem klient wyłącza rezerwacje w Booksy.
+5. Bez równoległych rezerwacji w dwóch systemach (ryzyko podwójnych terminów). Ustalamy dzień i godzinę przełączenia: klient wyłącza przyjmowanie nowych rezerwacji w Booksy, my przenosimy wizyty, które przyszły do tej chwili, sprawdzamy liczbę z eksportem i dopiero wtedy włączamy przycisk Rezervly na stronie. Stare wizyty z Booksy klient obsługuje do końca, ale nowych już tam nie przyjmuje.
 6. Dane 2Real nie są migrowane (zostają w swoim systemie).
 
 ## Lista startowa (te same punkty co w /operator)
