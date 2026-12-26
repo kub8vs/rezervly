@@ -20,7 +20,7 @@ export function Voucher() {
   const [amount, setAmount] = useState(200);
   const [own, setOwn] = useState("");
   const [svcId, setSvc] = useState("");
-  const [f, setF] = useState({ recipient: "", message: "", buyerName: "", buyerEmail: "", buyerPhone: "", terms: false });
+  const [f, setF] = useState({ recipient: "", message: "", buyerName: "Jan Przykładowy", buyerEmail: "gosc@example.com", buyerPhone: "", terms: false });
   const [invOn, setInvOn] = useState(false);
   const [inv, setInv] = useState<Invoice>({ nip: "", company: "", street: "", postCode: "", city: "", email: "" });
   const [busy, setBusy] = useState(false);

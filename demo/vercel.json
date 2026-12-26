@@ -6,6 +6,26 @@
       "destination": "https://domain-rezerwacje.vercel.app/api/:path*"
     },
     {
+      "source": "/panel",
+      "destination": "https://domain-rezerwacje.vercel.app/panel"
+    },
+    {
+      "source": "/panel/:path*",
+      "destination": "https://domain-rezerwacje.vercel.app/panel/:path*"
+    },
+    {
+      "source": "/_next/:path*",
+      "destination": "https://domain-rezerwacje.vercel.app/_next/:path*"
+    },
+    {
+      "source": "/podglad/:path*",
+      "destination": "https://domain-rezerwacje.vercel.app/podglad/:path*"
+    },
+    {
+      "source": "/widget.js",
+      "destination": "https://domain-rezerwacje.vercel.app/widget.js"
+    },
+    {
       "source": "/((?!assets/|favicon.svg).*)",
       "destination": "/index.html"
     }

@@ -35,7 +35,7 @@ function ics(b: BookingState, place: string) {
 }
 
 export function Manage({ code, token }: { code: string; token: string }) {
-  const { cfg, t, lang, go } = useApp();
+  const { cfg, t, lang, go, toPanel } = useApp();
   const [b, setB] = useState<BookingState | null>(null);
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
@@ -60,7 +60,7 @@ export function Manage({ code, token }: { code: string; token: string }) {
     try { await fn(); await load(); setMode(""); setMsg(ok); } catch (e) { setErr((e as Error).message); }
     setBusy(false);
   }
-  if (!b) return <main className="page narrow">{err ? <><h1>{t("Nie znaleźliśmy tej rezerwacji", "We couldn't find this booking")}</h1><p>{t("Otwórz link z potwierdzenia jeszcze raz. Rezerwacje na stronie pokazowej kasujemy co noc.", "Open the link from your confirmation again. Demo bookings are wiped every night.")}</p><a className="btn" href="/rezerwacja">{t("Nowa rezerwacja", "New booking")}</a></> : <p className="hint loading">{t("Wczytuję rezerwację…", "Loading your booking…")}</p>}</main>;
+  if (!b) return <main className="page narrow">{err ? <><h1>{t("Nie znaleźliśmy tej rezerwacji", "We couldn't find this booking")}</h1><p>{t("Otwórz link z potwierdzenia jeszcze raz. Rezerwacje z demo znikają po resecie i po końcu sesji.", "Open the link from your confirmation again. Demo bookings disappear after a reset or when the session ends.")}</p><a className="btn" href="/rezerwacja">{t("Nowa rezerwacja", "New booking")}</a></> : <p className="hint loading">{t("Wczytuję rezerwację…", "Loading your booking…")}</p>}</main>;
   const live = ["PAID", "CONFIRMED"].includes(b.status);
   const first = b.name.split(" ")[0];
   const label = b.status === "CONFIRMED" && b.total === 0 ? t("Potwierdzona, nic do zapłaty", "Confirmed, nothing to pay") : t(L[b.status]?.[0] ?? b.status, L[b.status]?.[1] ?? b.status);
@@ -84,13 +84,14 @@ export function Manage({ code, token }: { code: string; token: string }) {
       {err && <p className="err" role="alert">{err}</p>}
       <div className="acts">
         {b.status === "PENDING" && b.paymentUrl && <button className="btn" onClick={() => (b.paymentUrl!.startsWith("/") ? go(b.paymentUrl!) : (location.href = b.paymentUrl!))}>{t("Zapłać", "Pay")} {zl(b.total)}</button>}
-        {live && <a className="btn" href={ics(b, cfg?.business.address ?? "")} download="gokart4you.ics">{t("Dodaj do kalendarza", "Add to calendar")}</a>}
+        {live && <button className="btn" onClick={() => toPanel(true)}>{t("Zobacz tę rezerwację w panelu", "See this booking in the owner's panel")}</button>}
+        {live && <a className="btn line" href={ics(b, cfg?.business.address ?? "")} download="gokart4you.ics">{t("Dodaj do kalendarza", "Add to calendar")}</a>}
         {b.canReschedule && <button className="btn line" onClick={() => { setMode(mode === "move" ? "" : "move"); setDate(date || cfg?.days.find((d) => d.open)?.date || ""); }}>{t("Zmień termin", "Reschedule")}</button>}
         {b.canCancel && <button className="btn line" onClick={() => setMode(mode === "cancel" ? "" : "cancel")}>{t("Odwołaj", "Cancel")}</button>}
         {!live && b.status !== "PENDING" && <a className="btn" href="/rezerwacja">{t("Zarezerwuj ponownie", "Book again")}</a>}
       </div>
       {live && !b.canCancel && <p className="hint">{t(`Do jazdy zostało mniej niż ${cfg?.business.cancelHours ?? 3} h, więc zmiany załatwisz telefonicznie: ${cfg?.business.phone ?? ""}`, `It's less than ${cfg?.business.cancelHours ?? 3} h to go, so call us for changes: ${cfg?.business.phone ?? ""}`)}</p>}
-      {mode === "cancel" && <div className="box" role="alertdialog" aria-label={t("Odwołanie", "Cancellation")}><p>{b.refund && b.total > 0 ? t(`Odwołać? Zwrócimy ${zl(b.total)}.`, `Cancel? We'll refund ${zl(b.total)}.`) : t("Na pewno odwołać?", "Cancel for sure?")}</p><div className="acts"><button className="btn" disabled={busy} onClick={() => run(() => api.cancel(code, token), t("Odwołane.", "Cancelled."))}>{t("Tak, odwołaj", "Yes, cancel")}</button><button className="btn line" onClick={() => setMode("")}>{t("Zostaw", "Keep it")}</button></div></div>}
+      {mode === "cancel" && <div className="box" role="alertdialog" aria-label={t("Odwołanie", "Cancellation")}><p>{b.refund && b.total > 0 ? t(`Odwołać? Zwrócimy ${zl(b.total)}.`, `Cancel? We'll refund ${zl(b.total)}.`) : t("Na pewno odwołać?", "Cancel for sure?")}</p><div className="acts"><button className="btn" disabled={busy} onClick={() => run(() => api.cancel(code, token), b.refund && b.total > 0 ? t("Odwołane. Zwrot jest symulowany, żadne pieniądze się nie ruszyły.", "Cancelled. The refund is simulated, no money moved.") : t("Odwołane.", "Cancelled."))}>{t("Tak, odwołaj", "Yes, cancel")}</button><button className="btn line" onClick={() => setMode("")}>{t("Zostaw", "Keep it")}</button></div></div>}
       {mode === "move" && cfg && (
         <div className="box">
           <div className="days" role="radiogroup" aria-label={t("Nowy dzień", "New day")}>{cfg.days.map((d) => <button key={d.date} type="button" role="radio" aria-checked={d.date === date} disabled={!d.open} onClick={() => setDate(d.date)}><span>{fmtDay(d.date, lang, { weekday: "short" })}</span><b>{+d.date.slice(8)}</b><span>{fmtDay(d.date, lang, { month: "short" })}</span></button>)}</div>

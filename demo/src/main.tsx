@@ -1,16 +1,18 @@
 import "@fontsource-variable/archivo/wdth.css";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { api, Ctx, type Config, type Lang, type T } from "./api";
-import { Booking } from "./Booking";
+import { api, Ctx, demo, setSlug, TEMPLATE, type Config, type Lang, type Session, type T } from "./api";
+import { Bar, MEM, mem, PRODUCT } from "./Bar";
+import { Booking, readPick, savePick } from "./Booking";
+import { Chat } from "./Chat";
 import { FAQ, TERMS } from "./content";
 import { Home, Hours, PriceTable } from "./Home";
 import { Manage, Pay, VoucherDone } from "./Manage";
 import "./style.css";
 import { Voucher } from "./Voucher";
 
-const PANEL = "https://domain-rezerwacje.vercel.app/logowanie";
-const PRODUCT = "https://rezervly-strona.vercel.app";
+/** Adresy, na których coś się zapisuje: potrzebują prywatnej kopii demo. */
+const NEEDS = /^\/(rezerwacja|bony|demo\/|r\/)/;
 
 const Logo = () => <a className="logo" href="/" aria-label="gokart4you"><span>gokart</span><b>4</b><span>you</span></a>;
 
@@ -34,14 +36,46 @@ function App() {
   const [lang, setLang] = useState<Lang>(() => (localStorage.getItem("lang") === "en" ? "en" : "pl"));
   const t = useCallback<T>((pl, en) => (lang === "en" ? en : pl), [lang]);
   const go = useCallback((to: string) => { history.pushState(null, "", to); setPath(location.pathname + location.search); setMenu(false); window.scrollTo(0, 0); }, []);
-  useEffect(() => { api.config().then(setCfg).catch(() => setFailed(true)); }, []);
+  const [session, setSession] = useState<Session | null>(null);
+  const [ready, setReady] = useState(false); // wiadomo już, czy ta przeglądarka ma sesję demo
+  const [stop, setStop] = useState<"" | "koniec" | string>("");
+  const [pickNo, setPickNo] = useState(0);
+  const ses = useRef<Session | null>(null), opening = useRef<Promise<Session> | null>(null);
+
+  const load = useCallback(async (s: Session | null) => {
+    ses.current = s; setSlug(s?.slug ?? TEMPLATE); setSession(s);
+    try { setCfg(await api.config()); setFailed(false); } catch { setFailed(true); }
+  }, []);
+  useEffect(() => { demo.get().then(load).finally(() => setReady(true)); }, [load]);
+  const ensure = useCallback(() => {
+    if (ses.current) return Promise.resolve(ses.current);
+    opening.current ??= demo.open().then(async (s) => { await load(s); setStop(""); return s; }).finally(() => { opening.current = null; });
+    return opening.current;
+  }, [load]);
+  const toPanel = useCallback(async (booking = false) => {
+    await ensure();
+    const s = (await demo.get()) ?? ses.current;
+    const b = s?.lastBooking, pick = readPick();
+    const to = b && (booking || mem.get(MEM.shown) !== b.code) ? `/panel/kalendarz?dzien=${b.date}&rezerwacja=${encodeURIComponent(b.id)}`
+      : pick.rigs?.length && pick.date ? `/panel/kalendarz?dzien=${pick.date}` : mem.get(MEM.panel) ?? "/panel";
+    if (b) mem.set(MEM.shown, b.code);
+    location.assign(to);
+  }, [ensure]);
+  // koniec sesji: po czasie albo gdy serwer nie zna już tej kopii
+  useEffect(() => {
+    const end = () => { ses.current = null; setSession(null); mem.clear(); setStop("koniec"); };
+    addEventListener("demo-koniec", end);
+    const left = session ? new Date(session.expiresAt).getTime() - Date.now() : 0;
+    const id = session ? setTimeout(end, Math.max(0, Math.min(left, 2 ** 31 - 1))) : undefined;
+    return () => { removeEventListener("demo-koniec", end); clearTimeout(id); };
+  }, [session]);
   useEffect(() => { document.documentElement.lang = lang; localStorage.setItem("lang", lang); }, [lang]);
   useEffect(() => {
     const pop = () => setPath(location.pathname + location.search);
     // zwykłe linki <a href="/…"> przełączamy bez przeładowania strony
     const click = (e: MouseEvent) => {
       const a = (e.target as Element).closest?.("a");
-      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button || a.target || a.hasAttribute("download") || a.origin !== location.origin || !a.getAttribute("href")!.startsWith("/")) return;
+      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button || a.target || a.hasAttribute("download") || a.origin !== location.origin || a.pathname.startsWith("/panel") || !a.getAttribute("href")!.startsWith("/")) return;
       e.preventDefault();
       if (a.hash && a.pathname === location.pathname) return document.querySelector(a.hash)?.scrollIntoView({ behavior: "smooth" });
       go(a.pathname + a.search);
@@ -49,16 +83,36 @@ function App() {
     addEventListener("popstate", pop); document.addEventListener("click", click);
     return () => { removeEventListener("popstate", pop); document.removeEventListener("click", click); };
   }, [go]);
-  const ctx = useMemo(() => ({ cfg, failed, lang, t, go }), [cfg, failed, lang, t, go]);
+  const ctx = useMemo(() => ({ cfg, failed, lang, t, go, session, ensure, toPanel }), [cfg, failed, lang, t, go, session, ensure, toPanel]);
 
   const [p, search] = path.split("?");
   const at = p.replace(/\/$/, "") || "/";
-  const mBook = at.match(/^\/r\/gokart4you\/rezerwacja\/([^/]+)$/), mBon = at.match(/^\/r\/gokart4you\/bon\/([^/]+)$/), mPay = at.match(/^\/platnosc\/test\/([^/]+)$/);
+  const needs = NEEDS.test(at);
+  useEffect(() => { if (!/^\/(demo\/|logowanie|platnosc)/.test(at)) mem.set(MEM.guest, path); }, [at, path]);
+  useEffect(() => {
+    if (!ready || !needs || stop) return;
+    ensure().then(() => {
+      if (at === "/demo/wlasciciel") location.replace("/panel");
+      else if (at.startsWith("/demo/")) { history.replaceState(null, "", "/rezerwacja"); setPath("/rezerwacja"); }
+    }).catch((e: Error) => setStop(e.message));
+  }, [ready, needs, at, stop, ensure]);
+  const again = () => { setStop(""); if (at === "/logowanie") location.assign("/demo/wlasciciel"); else if (at.startsWith("/r/")) go("/rezerwacja"); };
+  const reset = async () => { mem.clear(); savePick({}); await load(await demo.get()); setPickNo((n) => n + 1); if (/^\/(r|platnosc)\//.test(at)) go("/rezerwacja"); };
+  const mBook = at.match(/^\/r\/[^/]+\/rezerwacja\/([^/]+)$/), mBon = at.match(/^\/r\/[^/]+\/bon\/([^/]+)$/), mPay = at.match(/^\/platnosc\/test\/([^/]+)$/);
   const links: [string, string][] = [["/", t("Tor", "Track")], ["/cennik", t("Cennik", "Prices")], ["/bony", t("Bony", "Vouchers")], ["/pytania", t("Pytania", "Questions")]];
+  const over = stop === "koniec" || at === "/logowanie";
   const page =
-    at === "/" ? <Home />
-    : at === "/rezerwacja" || at === "/r/gokart4you" ? <Booking />
-    : at === "/bony" || at === "/r/gokart4you/bon" ? <Voucher />
+    over || stop ? (
+      <main className="page narrow">
+        <h1>{over ? t("Ta sesja demo się skończyła", "This demo session has ended") : t("Demo jest teraz niedostępne", "The demo isn't available right now")}</h1>
+        <p>{over ? t("Dane z poprzedniej sesji zostały usunięte. Nowe demo otworzysz jednym kliknięciem, bez hasła.", "Data from the previous session has been removed. Open a new demo with one click, no password.") : stop}</p>
+        <div className="acts"><button className="btn" onClick={again}>{over ? t("Otwórz demo od nowa", "Open a new demo") : t("Spróbuj jeszcze raz", "Try again")}</button><a className="btn line" href={PRODUCT}>{t("Wróć do Rezervly", "Back to Rezervly")}</a></div>
+      </main>
+    )
+    : needs && (!session || at.startsWith("/demo/")) ? <main className="page narrow"><p className="hint loading" role="status">{t("Przygotowuję Twoje demo…", "Setting up your demo…")}</p></main>
+    : at === "/" ? <Home />
+    : at === "/rezerwacja" || /^\/r\/[^/]+$/.test(at) ? <Booking key={pickNo} />
+    : at === "/bony" || /^\/r\/[^/]+\/bon$/.test(at) ? <Voucher />
     : mPay ? <Pay key={at} refId={decodeURIComponent(mPay[1])} />
     : mBook ? <Manage key={path} code={mBook[1]} token={new URLSearchParams(search).get("t") ?? ""} />
     : mBon ? <VoucherDone key={path} id={mBon[1]} />
@@ -69,7 +123,7 @@ function App() {
 
   return (
     <Ctx.Provider value={ctx}>
-      <p className="demo">{t("Strona pokazowa. Firma jest wymyślona, płatności są testowe.", "Demo site. The business is made up and payments are simulated.")} <a href={PANEL} target="_blank" rel="noreferrer">{t("Panel właściciela", "Owner's panel")}</a></p>
+      <Bar onReset={reset} />
       <header className="nav">
         <Logo />
         <nav className={menu ? "open" : ""} id="menu">{links.map(([h, l]) => <a key={h} href={h} aria-current={at === h ? "page" : undefined}>{l}</a>)}</nav>
@@ -78,6 +132,7 @@ function App() {
         <button className="burger" aria-expanded={menu} aria-controls="menu" aria-label="Menu" onClick={() => setMenu(!menu)}><i /><i /></button>
       </header>
       {page}
+      <Chat onPick={() => setPickNo((n) => n + 1)} />
       <footer>
         <div><Logo /><p>{cfg?.business.address}<br />{cfg?.business.phone}</p></div>
         <nav>{links.map(([h, l]) => <a key={h} href={h}>{l}</a>)}<a href="/regulamin">{t("Regulamin i dane", "Terms and data")}</a></nav>
