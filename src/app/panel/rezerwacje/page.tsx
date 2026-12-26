@@ -40,7 +40,7 @@ export default async function Page({ searchParams }: { searchParams: { q?: strin
               {list.map((x) => (
                 <tr key={x.id} className={`st-${x.status}`}>
                   <td><strong>{fmtTime(x.start, b.timezone)}</strong><div className="mute" style={{ fontSize: 13 }}>{fmtDay(x.start, b.timezone, { weekday: "short", day: "numeric", month: "short" })}</div></td>
-                  <td><strong>{x.name}</strong><div><a href={`tel:${x.phone.replace(/\s/g, "")}`}>{x.phone}</a></div></td>
+                  <td><Link href={`/panel/rezerwacje/${x.id}`}><strong>{x.name}</strong></Link> <span className="mute" style={{ fontSize: 13 }}>{x.code}</span><div><a href={`tel:${x.phone.replace(/\s/g, "")}`}>{x.phone}</a></div></td>
                   <td>{x.service.name}<div className="mute" style={{ fontSize: 13 }}>{x.status === "PAID" ? `opłacone ${zl(x.price)}` : x.price ? zl(x.price) : "0 zł"}{x.status !== "CONFIRMED" ? ` · ${STATUS_LABEL[x.status]?.toLowerCase() ?? ""}` : ""}</div></td>
                   <td>{x.resource.name}</td>
                   <td style={{ letterSpacing: ".08em" }}>{x.code}</td>

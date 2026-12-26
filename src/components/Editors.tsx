@@ -108,7 +108,7 @@ export function ServicesEditor({ initial, onDone, cta }: { initial: Svc[]; onDon
   );
 }
 
-export function ResourcesEditor({ initial, label, onDone, cta }: { initial: { id?: string; name: string }[]; label: string; onDone?: () => void; cta?: string }) {
+export function ResourcesEditor({ initial, label, onDone, cta }: { initial: { id?: string; name: string; description?: string | null }[]; label: string; onDone?: () => void; cta?: string }) {
   const [list, setList] = useState(initial);
   const [lab, setLab] = useState(label);
   const s = useSave(onDone);
@@ -124,6 +124,7 @@ export function ResourcesEditor({ initial, label, onDone, cta }: { initial: { id
         {list.map((x, i) => (
           <div key={x.id ?? i} className="row">
             <input className="input grow" required value={x.name} onChange={(e) => setList(list.map((y, j) => (j === i ? { ...y, name: e.target.value } : y)))} />
+            <input className="input grow" placeholder="Opis dla klienta (opcjonalnie)" value={x.description ?? ""} onChange={(e) => setList(list.map((y, j) => (j === i ? { ...y, description: e.target.value } : y)))} />
             <button type="button" className="btn ghost small" onClick={() => setList(list.filter((_, j) => j !== i))} disabled={list.length === 1}>Usuń</button>
           </div>
         ))}

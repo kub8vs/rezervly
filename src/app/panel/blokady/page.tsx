@@ -4,7 +4,7 @@ import { ServiceToggle } from "@/components/ServiceToggle";
 import { inService } from "@/lib/slots";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { fmtDay, fmtTime, today } from "@/lib/time";
+import { fmtDay, fmtTime, today, cap } from "@/lib/time";
 
 export default async function Page() {
   const u = await requireUser("blocks");
@@ -26,7 +26,7 @@ export default async function Page() {
             {blocks.map((x) => (
               <div className="row" key={x.id}>
                 <div className="grow">
-                  <strong style={{ textTransform: "capitalize" }}>{fmtDay(x.start, b.timezone, { weekday: "short", day: "numeric", month: "short" })}, {fmtTime(x.start, b.timezone)}–{fmtTime(x.end, b.timezone)}</strong>
+                  <strong>{cap(fmtDay(x.start, b.timezone, { weekday: "short", day: "numeric", month: "short" }))}, {fmtTime(x.start, b.timezone)}–{fmtTime(x.end, b.timezone)}</strong>
                   <div className="mute" style={{ fontSize: 14 }}>{x.resource?.name ?? `Wszystkie (${b.resourceLabel.toLowerCase()})`}{x.note ? ` · ${x.note}` : ""}</div>
                 </div>
                 <BlockDelete id={x.id} />

@@ -4,9 +4,9 @@ export const ROLES: Role[] = ["OWNER", "RECEPTION", "STAFF", "ACCOUNTING"];
 export const ROLE_LABEL: Record<Role, string> = { OWNER: "Szef", RECEPTION: "Recepcja", STAFF: "Pracownik", ACCOUNTING: "Księgowość" };
 export const ROLE_HINT: Record<Role, string> = {
   OWNER: "Wszystko, także ustawienia, raporty i zespół.",
-  RECEPTION: "Kalendarz, rezerwacje, klienci, bony i blokady. Bez finansów i ustawień.",
+  RECEPTION: "Kalendarz, rezerwacje, klienci, bony, sprzedaż i blokady. Bez finansów i ustawień.",
   STAFF: "Tylko swój grafik na dziś i kolejne dni.",
-  ACCOUNTING: "Tylko raporty i eksport do Excela.",
+  ACCOUNTING: "Finanse, rozliczenia, faktury i raporty Excel.",
 };
 
 const ACCESS = {
@@ -17,6 +17,9 @@ const ACCESS = {
   vouchers: ["OWNER", "RECEPTION"],
   blocks: ["OWNER", "RECEPTION"],
   codes: ["OWNER"],
+  sales: ["OWNER", "RECEPTION"], // sprzedaż na miejscu
+  finance: ["OWNER", "ACCOUNTING"], // finanse, statystyki, rozliczenia, faktury
+  history: ["OWNER"],
   reports: ["OWNER", "ACCOUNTING"],
   refunds: ["OWNER"],
   settings: ["OWNER"],
@@ -25,4 +28,4 @@ const ACCESS = {
 
 export type Area = keyof typeof ACCESS;
 export const can = (role: string, area: Area) => (ACCESS[area] as readonly string[]).includes(role);
-export const homeFor = (role: string) => (role === "ACCOUNTING" ? "/panel/raporty" : "/panel");
+export const homeFor = (role: string) => (role === "ACCOUNTING" ? "/panel/finanse" : "/panel");

@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { body, fail, handle, ok, slugify } from "@/lib/http";
+import { audit } from "@/lib/audit";
+import { seal } from "@/lib/crypto";
+import { testInvoiceCreds } from "@/lib/invoices";
 import { staff } from "@/lib/panelApi";
 
 const Time = z.string().regex(/^([01]\d|2[0-4]):[0-5]\d$/);
@@ -20,6 +23,14 @@ const Schema = z.object({
   maxDaysAhead: z.number().int().min(1).max(365),
   cancelHours: z.number().int().min(0).max(168),
   setupDone: z.boolean().optional(),
+  reviewUrl: z.string().trim().url().max(500).or(z.literal("")).nullish().transform((v) => v || null),
+  dailyEmails: z.string().trim().max(400).nullish().transform((v) => v || null),
+  groupRules: z.array(z.object({ minResources: z.number().int().min(2).max(50), maxDurationMin: z.number().int().min(15).max(1440).nullish(), percent: z.number().int().min(1).max(90), label: z.string().trim().max(60).optional() })).max(10),
+  promos: z.array(z.object({ weekdays: z.array(z.number().int().min(0).max(6)).max(7), from: Time.nullish(), to: Time.nullish(), percent: z.number().int().min(1).max(90), label: z.string().trim().max(60).optional() })).max(10),
+  invoiceDomain: z.string().trim().max(120).nullish().transform((v) => (v ? v.replace(/^https?:\/\//, "").replace(/\.fakturownia\.pl.*$/, "").replace(/\/.*$/, "") : null)),
+  invoiceToken: z.string().trim().max(200).nullish(), // puste = bez zmian
+  invoicePlace: z.string().trim().max(80).nullish().transform((v) => v || null),
+  testInvoice: z.boolean().optional(),
 }).partial();
 
 export function PUT(req: Request) {
@@ -32,7 +43,13 @@ export function PUT(req: Request) {
       const taken = await prisma.business.findFirst({ where: { slug: d.slug, id: { not: u.businessId } } });
       if (taken) return fail("Ten adres jest zajęty. Wybierz inny.", 409);
     }
-    const b = await prisma.business.update({ where: { id: u.businessId }, data: d });
+    const { invoiceToken, testInvoice, ...rest } = d;
+    const data = { ...rest, ...(invoiceToken ? { invoiceToken: seal(invoiceToken) } : {}), ...(d.invoiceDomain === null ? { invoiceToken: null } : {}) };
+    const b = await prisma.business.update({ where: { id: u.businessId }, data });
+    if (d.groupRules || d.promos) await audit(u.businessId, u.email, "Rabaty automatyczne", `${b.name}: ${(b.groupRules as unknown[]).length} grupowe, ${(b.promos as unknown[]).length} promocje`);
+    if (testInvoice && b.invoiceDomain && b.invoiceToken) {
+      try { await testInvoiceCreds(b); } catch (e) { return fail(`Zapisane, ale Fakturownia nie odpowiada poprawnie: ${String((e as Error).message).slice(0, 160)}`); }
+    }
     return ok({ ok: true, slug: b.slug });
   });
 }

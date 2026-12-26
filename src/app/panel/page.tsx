@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { AddBooking } from "@/components/AddBooking";
-import { BookingActions } from "@/components/BookingActions";
 import { requireUser } from "@/lib/auth";
 import { can } from "@/lib/roles";
-import { STATUS_LABEL } from "@/lib/report";
 import { prisma } from "@/lib/db";
 import { dayBookings, stats } from "@/lib/panelData";
-import { addDays, fmtDay, fmtTime, today, zl } from "@/lib/time";
+import { addDays, fmtDay, fmtTime, today, zl, cap } from "@/lib/time";
 
-const STATUS: Record<string, string> = { ...STATUS_LABEL, CONFIRMED: "", COMPLETED: "przyszedł ✓", NO_SHOW: "nie przyszedł" };
+function state(x: { status: string; checkedInAt: Date | null; start: Date; end: Date }, now: Date) {
+  if (x.status === "CANCELLED") return { cls: "", label: "Odwołana" };
+  if (x.checkedInAt) return x.start <= now && x.end > now ? { cls: "now", label: "Trwa teraz" } : { cls: "in", label: "Przyszedł ✓" };
+  if (x.status === "NO_SHOW") return { cls: "no", label: "Nie przyszedł" };
+  if (x.status === "PENDING") return { cls: "wait", label: "Czeka na płatność" };
+  return { cls: "", label: x.status === "PAID" ? "Opłacone" : "Potwierdzona" };
+}
 
 export default async function Page({ searchParams }: { searchParams: { dzien?: string } }) {
   const u = await requireUser("today");
@@ -26,6 +30,9 @@ export default async function Page({ searchParams }: { searchParams: { dzien?: s
   ]);
   const dayDate = new Date(day + "T12:00:00Z");
   const now = new Date();
+  const allRes = await prisma.resource.findMany({ where: { businessId: b.id, active: true }, orderBy: { sort: "asc" } });
+  const cols = mine ? allRes.filter((r) => r.id === mine) : allRes;
+  const soon = day === t ? list.filter((x) => ["CONFIRMED", "PAID"].includes(x.status) && !x.checkedInAt && x.start.getTime() - now.getTime() < 30 * 60_000 && x.end > now) : [];
 
   return (
     <>
@@ -36,7 +43,7 @@ export default async function Page({ searchParams }: { searchParams: { dzien?: s
       ) : null}
 
       <p className="eyebrow">{day === t ? "Dziś" : "Dzień"}</p>
-      <h1 style={{ fontSize: "clamp(36px,6vw,56px)", textTransform: "capitalize" }}>{fmtDay(dayDate, "UTC")}</h1>
+      <h1 style={{ fontSize: "clamp(36px,6vw,56px)" }}>{cap(fmtDay(dayDate, "UTC"))}</h1>
 
       {u.role !== "STAFF" && <div className="stats">
         <div><b>{s.todayN}</b><span>wizyt dziś</span></div>
@@ -51,25 +58,51 @@ export default async function Page({ searchParams }: { searchParams: { dzien?: s
         <Link className="btn ghost small" href={`/panel?dzien=${addDays(day, 1)}`}>Następny →</Link>
       </div>
 
+      {u.role !== "STAFF" && (
+        <form className="search" action="/panel/rezerwacje">
+          <input className="input" name="q" placeholder="Szukaj: kod, nazwisko albo telefon klienta" autoComplete="off" />
+          <button className="btn">Szukaj</button>
+        </form>
+      )}
+
+      {soon.length > 0 && (
+        <section style={{ marginBottom: 24 }}>
+          <p className="eyebrow">Za chwilę przyjdą</p>
+          <div className="acts" style={{ marginTop: 8 }}>
+            {soon.map((x) => <Link key={x.id} className="bcard" style={{ marginBottom: 0, minWidth: 200 }} href={`/panel/rezerwacje/${x.id}`}><span className="mute">{fmtTime(x.start, tz)} · {x.resource.name}</span><b>{x.name}</b><span className="mute">{x.code}</span></Link>)}
+          </div>
+        </section>
+      )}
+
       {list.length === 0 ? (
-        <p className="mute" style={{ padding: "28px 0", borderTop: "1px solid var(--ink)" }}>Brak rezerwacji tego dnia.</p>
+        <p className="mute" style={{ padding: "28px 0", borderTop: "1px solid var(--line)" }}>Brak rezerwacji tego dnia.</p>
       ) : (
-        <div style={{ overflowX: "auto" }}>
-          <table className="t">
-            <thead><tr><th>Godzina</th><th>Klient</th><th>Usługa</th><th>{b.resourceLabel}</th><th></th></tr></thead>
-            <tbody>
-              {list.map((x) => (
-                <tr key={x.id} className={`st-${x.status}`}>
-                  <td><strong style={{ fontSize: 18 }}>{fmtTime(x.start, tz)}</strong><div className="mute" style={{ fontSize: 13 }}>do {fmtTime(x.end, tz)}</div></td>
-                  <td><strong>{x.name}</strong><div><a href={`tel:${x.phone.replace(/\s/g, "")}`}>{x.phone}</a></div>{x.note && <div className="mute" style={{ fontSize: 13 }}>„{x.note}”</div>}</td>
-                  <td>{x.service.name}<div className="mute" style={{ fontSize: 13 }}>{x.status === "PAID" ? `opłacone online ${zl(x.price)}` : x.price ? `do zapłaty ${zl(x.price)}` : x.voucherAmount ? "opłacone bonem" : "bezpłatnie"}{x.discountCode ? ` · kod ${x.discountCode}` : ""}{x.voucherCode && x.price ? ` · bon ${zl(x.voucherAmount)}` : ""} · {x.source === "ONLINE" ? "online" : "panel"}</div></td>
-                  <td>{x.resource.name}</td>
-                  <td style={{ textAlign: "right" }}>{STATUS[x.status] && <div className="mute" style={{ fontSize: 13, marginBottom: 6 }}>{STATUS[x.status]}</div>}{act && <BookingActions id={x.id} status={x.status} past={x.start < now} paid={x.status === "PAID" ? x.price : 0} canRefund={can(u.role, "refunds")} />}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <p className="mute" style={{ fontSize: 14, margin: "0 0 10px" }}>{list.filter((x) => x.checkedInAt).length} przyjętych · {list.filter((x) => ["CONFIRMED", "PAID"].includes(x.status) && !x.checkedInAt).length} czeka · {list.filter((x) => x.status === "NO_SHOW").length} nie przyszło · {list.filter((x) => x.status === "PENDING").length} czeka na płatność</p>
+          <div className="board" style={{ ["--cols" as string]: cols.length }}>
+            {cols.map((r) => {
+              const mine = list.filter((x) => x.resourceId === r.id);
+              return (
+                <div key={r.id} className="board-col">
+                  <h3>{r.name}<span className="mute">{mine.filter((x) => x.status !== "CANCELLED").length}</span></h3>
+                  {r.serviceNote && <p className="pill bad" style={{ marginBottom: 8 }}>Serwis: {r.serviceNote}</p>}
+                  {mine.length === 0 && <p className="mute" style={{ fontSize: 13, margin: 4 }}>Wolne</p>}
+                  {mine.map((x) => {
+                    const st = state(x, now);
+                    return (
+                      <Link key={x.id} href={`/panel/rezerwacje/${x.id}`} className={`bcard ${st.cls} ${x.status}`}>
+                        <span className="mute">{fmtTime(x.start, tz)}–{fmtTime(x.end, tz)} · {x.service.name}</span>
+                        <b>{x.name}</b>
+                        <span className="mute" style={{ fontSize: 13 }}>{st.label}{x.groupId ? " · grupa" : ""}{x.source === "PANEL" ? " · telefon" : ""}{x.price + x.priceAdjust > 0 && !x.paidAt ? ` · do zapłaty ${zl(x.price + x.priceAdjust)}` : ""}</span>
+                        {x.note && <span style={{ display: "block", fontSize: 13 }}>„{x.note}”</span>}
+                      </Link>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </>
       )}
 
       {act && <div className="sec">

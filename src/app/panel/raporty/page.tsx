@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { monthRange, reportData } from "@/lib/report";
-import { today, zl } from "@/lib/time";
+import { today, zl, cap } from "@/lib/time";
 
 const MONTHS = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
 const shift = (ym: string, n: number) => {
@@ -21,7 +21,7 @@ export default async function Page({ searchParams }: { searchParams: { miesiac?:
   return (
     <>
       <p className="eyebrow">Raport miesięczny</p>
-      <h1 className="page" style={{ textTransform: "capitalize" }}>{name}</h1>
+      <h1 className="page">{cap(name)}</h1>
       <div className="daynav" style={{ margin: "16px 0 28px" }}>
         <Link className="btn ghost small" href={`/panel/raporty?miesiac=${shift(ym, -1)}`}>← Poprzedni</Link>
         {ym !== cur && <Link className="btn ghost small" href="/panel/raporty">Ten miesiąc</Link>}

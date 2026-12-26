@@ -58,4 +58,10 @@ export function fmtDay(date: Date, tz: string, opts: Intl.DateTimeFormatOptions 
 }
 export const fmtTime = (date: Date, tz: string) => zoned(date, tz).timeStr;
 export const fmtLong = (date: Date, tz: string) => `${fmtDay(date, tz)}, ${fmtTime(date, tz)}`;
-export const zl = (grosze: number) => (grosze % 100 ? (grosze / 100).toFixed(2).replace(".", ",") : String(grosze / 100)) + " zł";
+export const zl = (grosze: number) => {
+  const neg = grosze < 0, a = Math.abs(grosze);
+  const whole = String(Math.floor(a / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+  return (neg ? "−" : "") + whole + (a % 100 ? "," + String(a % 100).padStart(2, "0") : "") + "\u00a0zł";
+};
+/** Pierwsza litera wielka (tylko ona: „Sobota, 26 grudnia”). */
+export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

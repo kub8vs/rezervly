@@ -13,6 +13,7 @@ const Schema = z.object({
   validTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullish(),
   maxUses: z.number().int().min(1).nullish(),
   panelOnly: z.boolean().optional(),
+  stacks: z.boolean().optional(),
 });
 
 export function POST(req: Request) {
@@ -27,7 +28,7 @@ export function POST(req: Request) {
     if (exists) return fail("Taki kod już istnieje.", 409);
     await prisma.discountCode.create({
       data: {
-        businessId: u.businessId, code, percent: d.percent ?? null, amountOff: d.amountOff ?? null, maxUses: d.maxUses ?? null, panelOnly: !!d.panelOnly,
+        businessId: u.businessId, code, percent: d.percent ?? null, amountOff: d.amountOff ?? null, maxUses: d.maxUses ?? null, panelOnly: !!d.panelOnly, stacks: d.stacks ?? true,
         validFrom: d.validFrom ? new Date(d.validFrom + "T00:00:00Z") : null, validTo: d.validTo ? new Date(d.validTo + "T23:59:59Z") : null,
       },
     });

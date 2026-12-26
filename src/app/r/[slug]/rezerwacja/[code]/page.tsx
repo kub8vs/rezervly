@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 import { CancelButton } from "@/components/CancelButton";
+import { RescheduleButton } from "@/components/RescheduleButton";
 import { expireHolds, syncBooking } from "@/lib/bookings";
 import { prisma } from "@/lib/db";
-import { fmtLong, MIN, zl } from "@/lib/time";
+import { addDays, fmtLong, MIN, today, zl } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,9 @@ export default async function Page({ params, searchParams }: { params: { slug: s
   const tz = b.business.timezone;
   const active = ["CONFIRMED", "PAID"].includes(b.status);
   const canCancel = (active && b.start.getTime() - Date.now() >= b.business.cancelHours * 60 * MIN) || b.status === "PENDING";
+  const canMove = active && b.start.getTime() - Date.now() >= b.business.cancelHours * 60 * MIN;
+  const group = b.groupId ? await prisma.booking.findMany({ where: { groupId: b.groupId, status: { in: ["CONFIRMED", "PAID", "PENDING"] } }, include: { resource: true } }) : [];
+  const t0 = today(tz);
   const left = b.holdExpiresAt ? Math.max(0, Math.ceil((b.holdExpiresAt.getTime() - Date.now()) / MIN)) : 0;
   const title =
     b.status === "PENDING" ? <>Zostało <em>zapłacić.</em></> :
@@ -40,7 +44,7 @@ export default async function Page({ params, searchParams }: { params: { slug: s
       <div className="rows">
         <div className="row"><span className="grow mute">Kiedy</span><strong>{fmtLong(b.start, tz)}</strong></div>
         <div className="row"><span className="grow mute">Usługa</span><strong>{b.service.name}</strong></div>
-        <div className="row"><span className="grow mute">{b.business.resourceLabel}</span><strong>{b.resource.name}</strong></div>
+        <div className="row"><span className="grow mute">{b.business.resourceLabel}</span><strong>{group.length > 1 ? group.map((x) => x.resource.name).join(", ") : b.resource.name}</strong></div>
         {b.discountAmount > 0 && <div className="row"><span className="grow mute">Rabat ({b.discountCode})</span><strong>−{zl(b.discountAmount)}</strong></div>}
         {b.voucherAmount > 0 && <div className="row"><span className="grow mute">Bon {b.voucherCode}</span><strong>−{zl(b.voucherAmount)}</strong></div>}
         <div className="row"><span className="grow mute">{b.status === "PAID" ? "Zapłacono" : "Do zapłaty"}</span><strong>{b.price ? zl(b.price) : "0 zł"}{b.status === "CONFIRMED" && b.price ? " na miejscu" : ""}</strong></div>
@@ -50,9 +54,10 @@ export default async function Page({ params, searchParams }: { params: { slug: s
         <div className="row"><span className="grow mute">Kod</span><strong style={{ letterSpacing: ".1em" }}>{b.code}</strong></div>
       </div>
       <div className="stack" style={{ marginTop: 28 }}>
+        {canMove && <RescheduleButton slug={b.business.slug} code={b.code} token={b.token} serviceId={b.serviceId} need={Math.max(1, group.length)} minDate={t0} maxDate={addDays(t0, b.business.maxDaysAhead)} />}
         {canCancel && <CancelButton slug={b.business.slug} code={b.code} token={b.token} paid={b.status === "PAID"} />}
         {active && !canCancel && b.start > new Date() && (
-          <p className="mute">Na odwołanie online jest już za późno ({b.business.cancelHours} h przed wizytą). {b.business.phone ? `Zadzwoń: ${b.business.phone}` : ""}</p>
+          <p className="mute">Na zmianę terminu i odwołanie online jest już za późno ({b.business.cancelHours} h przed wizytą). {b.business.phone ? `Zadzwoń: ${b.business.phone}` : ""}</p>
         )}
         <a className="btn ghost wide" href={`/r/${b.business.slug}`}>Zarezerwuj {b.status === "EXPIRED" ? "jeszcze raz" : "kolejny termin"}</a>
       </div>

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { open } from "./crypto";
 import { prisma } from "./db";
 
-// Faktury VAT przez Fakturownię firmy: Panel → Ustawienia → Płatności i faktury (domena konta + token API).
+// Faktury VAT przez Fakturownię firmy: Panel → Ustawienia → Faktury (domena konta + token API).
 // Token: Fakturownia → Ustawienia → Ustawienia konta → Integracja → Kod autoryzacyjny API.
 
 type Creds = Pick<Business, "invoiceDomain" | "invoiceToken">;
@@ -108,8 +108,8 @@ export async function issueInvoice(b0: Booking, buyerOverride?: InvoiceBuyer) {
   const paid = list.filter((x) => x.paidAt || ["COMPLETED"].includes(x.status));
   if (!paid.length) throw Object.assign(new Error("Faktura dopiero po zapłacie (online albo „Opłacone na miejscu”)."), { expose: true });
   if (!invoicesLive(biz)) {
-    await prisma.booking.updateMany({ where: { id: { in: ids } }, data: { invoiceError: "Brak połączenia z Fakturownią (Ustawienia → Płatności)." } });
-    throw Object.assign(new Error("Najpierw podłącz Fakturownię w Ustawienia → Płatności i faktury."), { expose: true });
+    await prisma.booking.updateMany({ where: { id: { in: ids } }, data: { invoiceError: "Brak połączenia z Fakturownią (Ustawienia → Faktury)." } });
+    throw Object.assign(new Error("Najpierw podłącz Fakturownię w Ustawienia → Faktury."), { expose: true });
   }
   const tz = biz.timezone;
   const when = (d: Date) => d.toLocaleString("pl-PL", { timeZone: tz, dateStyle: "short", timeStyle: "short" });
@@ -135,7 +135,7 @@ export async function issueVoucherInvoice(v: Voucher, buyerOverride?: InvoiceBuy
   const parsed = InvoiceBuyer.safeParse(buyerOverride ?? v.invoiceBuyer);
   if (!parsed.success) throw Object.assign(new Error("Błędne dane do faktury"), { expose: true });
   if (!v.paidAt) throw Object.assign(new Error("Bon nie jest opłacony."), { expose: true });
-  if (!invoicesLive(biz)) throw Object.assign(new Error("Najpierw podłącz Fakturownię w Ustawienia → Płatności i faktury."), { expose: true });
+  if (!invoicesLive(biz)) throw Object.assign(new Error("Najpierw podłącz Fakturownię w Ustawienia → Faktury."), { expose: true });
   try {
     const inv = await issue(biz, parsed.data, [{ name: `Bon podarunkowy ${v.code}`, gross: v.price }], { oid: v.code, paidAt: v.paidAt, method: v.paymentMethod, fallbackEmail: v.buyerEmail });
     await prisma.voucher.update({ where: { id: v.id }, data: { invoiceNumber: inv.number, invoiceToken: inv.token, invoiceError: null, ...(buyerOverride ? { invoiceBuyer: buyerOverride as Prisma.InputJsonValue } : {}) } });
