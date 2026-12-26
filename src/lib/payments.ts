@@ -97,8 +97,11 @@ export async function createCheckout(b: Business, c: Checkout, method?: PayMetho
 /** Status transakcji: pending, paid, correct, refund, canceled. */
 export async function paymentStatus(b: Business, ref: string) {
   if (!paymentsLive(b)) return null;
-  const t = await tpay<{ status: string; payments?: { method?: string } }>(b, `/transactions/${ref}`).catch(() => null);
-  return t ? { paid: t.status === "paid" || t.status === "correct", status: t.status, method: t.payments?.method } : null;
+  const t = await tpay<{ status: string; amount?: number | string; currency?: string; hiddenDescription?: string; payments?: { method?: string } }>(b, `/transactions/${ref}`).catch(() => null);
+  if (!t) return null;
+  // kwota i waluta wracają z serwera Tpay (nie od klienta): sprawdzamy je przed potwierdzeniem rezerwacji
+  const amount = t.amount == null ? null : Math.round(Number(t.amount) * 100);
+  return { paid: t.status === "paid" || t.status === "correct", status: t.status, method: t.payments?.method, amount, currency: t.currency ?? null, hidden: t.hiddenDescription ?? null, ref };
 }
 
 /** Nieopłacona transakcja po końcu blokady: zamykamy, żeby nikt nie zapłacił za termin, który wrócił do sprzedaży. */

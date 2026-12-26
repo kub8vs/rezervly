@@ -22,6 +22,8 @@ const ACCESS = {
   history: ["OWNER"],
   reports: ["OWNER", "ACCOUNTING"],
   refunds: ["OWNER"],
+  cases: ["OWNER", "RECEPTION", "ACCOUNTING"], // sprawy pieniężne: podgląd; zamknięcie zwrotu gotówki: szef i recepcja
+  cashOut: ["OWNER", "RECEPTION"],
   settings: ["OWNER"],
   team: ["OWNER"],
 } as const satisfies Record<string, readonly Role[]>;

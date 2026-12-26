@@ -75,14 +75,19 @@ export function BookingFlow({ biz, services, resources, days, embed, notice }: {
     return () => { live = false; };
   }, [svc, date, who, count, step, biz.slug]);
 
+  // klucz ponowienia: ten sam termin i usługa = ten sam klucz, więc ponowne kliknięcie nie robi drugiej rezerwacji
+  const idem = useRef<{ sig: string; key: string } | null>(null);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!svc || !slot) return;
+    const sig = `${svc.id}|${slot.start}|${count}|${who}|${ids.join(",")}`;
+    if (idem.current?.sig !== sig) idem.current = { sig, key: crypto.randomUUID() };
     setBusy(true);
     setError("");
     const res = await fetch(`/api/public/${biz.slug}/rezerwuj`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "Idempotency-Key": idem.current.key },
       body: JSON.stringify({ serviceId: svc.id, start: slot.start, resourceId: count === 1 ? who || null : null, resourceIds: count > 1 ? ids : null, ...form, code: q && !q.error && code.trim() ? code : null, payOnline: online, invoice: wantInvoice ? inv : null }),
     }).catch(() => null);
     const data = await res?.json().catch(() => ({}));

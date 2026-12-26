@@ -9,6 +9,7 @@ import { normPhone } from "./phone";
 import { quoteGroup, split } from "./pricing";
 import { ACTIVE, breakFor, inService } from "./slots";
 import { MIN } from "./time";
+import { openCase, recordPayment } from "./money";
 import { returnToVoucher, takeFromVoucher } from "./vouchers";
 
 export class BookingError extends Error {
@@ -30,6 +31,7 @@ export type NewBooking = {
   invoice?: Prisma.InputJsonValue | null; // dane firmy do faktury
   source: "ONLINE" | "PANEL";
   createdBy?: string;
+  idemKey?: string | null; // ten sam klucz = ta sama rezerwacja (ponowienie po zerwanym połączeniu albo podwójne kliknięcie)
 };
 
 const include = { business: true, service: true, resource: true } as const;
@@ -42,7 +44,7 @@ export async function expireHolds(businessId: string) {
     if (b.paymentRef) {
       const s = await paymentStatus(b.business, b.paymentRef).catch(() => null);
       if (s?.paid) {
-        await bookingPaid(b.id, { provider: "tpay", ref: b.paymentRef, method: s.method });
+        await bookingPaid(b.id, { provider: "tpay", ref: b.paymentRef, method: s.method, check: s });
         continue;
       }
     }
@@ -60,6 +62,33 @@ export async function expireHolds(businessId: string) {
  * Dodatkowo constraint booking_no_overlap w bazie. Dwóch klientów naraz nigdy nie dostanie tego samego terminu.
  */
 export async function createBooking(input: NewBooking) {
+  if (input.idemKey) {
+    const again = await replay(input);
+    if (again) return again;
+  }
+  try {
+    return await createBookingOnce(input);
+  } catch (e) {
+    // dwa równoległe żądania z tym samym kluczem: drugie trafia na unikalny indeks i dostaje wynik pierwszego
+    // (albo na blokadę terminu, który pierwsze właśnie zajęło): sprawdzamy, czy to nie nasz własny zapis
+    if (input.idemKey && ((e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") || e instanceof BookingError)) {
+      const again = await replay(input);
+      if (again) return again;
+    }
+    throw e;
+  }
+}
+
+async function replay(input: NewBooking) {
+  const first = await prisma.booking.findUnique({ where: { businessId_idemKey: { businessId: input.businessId, idemKey: input.idemKey! } }, include });
+  if (!first) return null;
+  if (first.serviceId !== input.serviceId || first.start.getTime() !== input.start.getTime()) throw new BookingError("Ten formularz został już wysłany z innymi danymi. Odśwież stronę.");
+  const list = await sameGroup(first);
+  const total = list.reduce((s, x) => s + x.price, 0);
+  return { booking: first, bookings: list, paymentUrl: first.status === "PENDING" ? first.paymentUrl : null, total, replayed: true as const };
+}
+
+async function createBookingOnce(input: NewBooking) {
   await expireHolds(input.businessId);
   const business = await prisma.business.findUniqueOrThrow({ where: { id: input.businessId } });
   const service = await prisma.service.findFirst({ where: { id: input.serviceId, businessId: business.id, active: true } });
@@ -127,7 +156,7 @@ export async function createBooking(input: NewBooking) {
           const price = q.lines[i].list - disc[i] - vouch[i];
           const b = await tx.booking.create({
             data: {
-              code: i === 0 ? lead : newCode(), token: newToken(), businessId: business.id, serviceId: service.id, resourceId: ids[i], customerId: customer.id,
+              code: i === 0 ? lead : newCode(), token: newToken(), idemKey: i === 0 ? input.idemKey ?? null : null, businessId: business.id, serviceId: service.id, resourceId: ids[i], customerId: customer.id,
               groupId: ids.length > 1 ? lead : null,
               start: input.start, end, blockEnd, name: input.name.trim(), phone: input.phone.trim(),
               email: input.email?.trim() || null, note: input.note?.trim() || null, source: input.source, createdBy: input.createdBy ?? null,
@@ -241,36 +270,69 @@ function isOverlap(e: unknown) {
 }
 
 /** Płatność potwierdzona (powiadomienie Tpay, powrót klienta albo bramka testowa). Idempotentne. */
-export async function bookingPaid(id: string, ref: { provider: string; ref?: string | null; method?: string | null }) {
-  const data = { status: "PAID", paidAt: new Date(), paymentProvider: ref.provider, paymentRef: ref.ref ?? undefined, paymentMethod: ref.method ?? null, holdExpiresAt: null };
+type PayCheck = { amount: number | null; currency: string | null; hidden: string | null; ref?: string | null };
+
+/**
+ * Wpłata za rezerwację (cała grupa naraz). Bezpieczne przy powtórzonych powiadomieniach i równoległej synchronizacji:
+ * wiersze blokujemy FOR UPDATE, a wpłatę zapisujemy w księdze raz (PaymentEvent provider+ref).
+ * Weryfikacja Tpay: kwota (grosze), waluta PLN i opis ukryty B:<id> muszą się zgadzać, inaczej sprawa do wyjaśnienia.
+ * Wpłata po czasie (EXPIRED): jeśli termin jest wolny i bon da się zdjąć ponownie, rezerwacja wraca jako opłacona.
+ * Jeśli termin zajął ktoś inny albo bonu już nie ma: nie zabieramy terminu następnemu klientowi i nie potwierdzamy
+ * rezerwacji z niedopłaconym bonem. Zapisujemy wpłatę i otwieramy sprawę (zwrot albo dopłata), którą zamyka człowiek.
+ */
+export async function bookingPaid(id: string, ref: { provider: string; ref?: string | null; method?: string | null; check?: PayCheck }) {
   const first = await prisma.booking.findUniqueOrThrow({ where: { id } });
-  const ids = first.groupId ? (await prisma.booking.findMany({ where: { groupId: first.groupId }, select: { id: true } })).map((x) => x.id) : [id];
+  const group = first.groupId ? await prisma.booking.findMany({ where: { groupId: first.groupId, businessId: first.businessId } }) : [first];
+  const ids = group.map((x) => x.id);
+  const expected = group.reduce((s, x) => s + x.price, 0);
+  const payRef = ref.ref ?? first.paymentRef ?? `test:${first.id}`;
+
+  if (ref.check) {
+    const c = ref.check;
+    const bad = c.amount !== expected ? `kwota ${c.amount == null ? "?" : (c.amount / 100).toFixed(2)} zł zamiast ${(expected / 100).toFixed(2)} zł`
+      : (c.currency ?? "PLN").toUpperCase() !== "PLN" ? `waluta ${c.currency}`
+      : c.hidden && c.hidden !== `B:${first.id}` && !ids.some((x) => c.hidden === `B:${x}`) ? `opis transakcji ${c.hidden}` : null;
+    if (bad) {
+      await openCase({ businessId: first.businessId, bookingId: first.id, kind: "AMOUNT_MISMATCH", amount: c.amount ?? 0, reason: `Tpay ${payRef}: ${bad}. Rezerwacja NIE została potwierdzona.`, by: "system" });
+      return prisma.booking.findUniqueOrThrow({ where: { id }, include });
+    }
+  }
+
+  const data = { status: "PAID", paidAt: new Date(), paymentProvider: ref.provider, paymentRef: ref.ref ?? undefined, paymentMethod: ref.method ?? null, holdExpiresAt: null };
   let count = 0;
+  let late: null | "taken" | "voucher" = null;
   try {
-    let short: string[] = [];
-    ({ count, short } = await prisma.$transaction(async (tx) => {
-      const expired = await tx.booking.findMany({ where: { id: { in: ids }, status: "EXPIRED", voucherAmount: { gt: 0 }, voucherCode: { not: null } } });
-      const r = await tx.booking.updateMany({ where: { id: { in: ids }, status: { in: ["PENDING", "EXPIRED"] } }, data });
-      const miss: string[] = [];
+    count = await prisma.$transaction(async (tx) => {
+      // kolejność blokad: zawsze po id rosnąco (jak przy tworzeniu), żeby dwie synchronizacje się nie zakleszczyły
+      await tx.$queryRaw`SELECT id FROM "Booking" WHERE id = ANY(${[...ids].sort()}) ORDER BY id FOR UPDATE`;
+      const rows = await tx.booking.findMany({ where: { id: { in: ids } } });
+      if (rows.every((x) => x.status === "PAID")) return 0; // już zaksięgowane (powtórka)
+      const fresh = await recordPayment({ businessId: first.businessId, provider: ref.provider, ref: payRef, kind: "PAID", amount: ref.check?.amount ?? expected, bookingId: first.id }, tx);
+      if (!fresh && rows.some((x) => x.status !== "PENDING" && x.status !== "EXPIRED")) return 0;
+      const expired = rows.filter((x) => x.status === "EXPIRED");
       for (const x of expired) {
-        // expireHolds oddało kwotę na bon: zdejmujemy ją jeszcze raz (jeśli bon wciąż ma saldo)
+        if (!(x.voucherAmount > 0 && x.voucherCode)) continue;
         const net = (await tx.voucherUse.aggregate({ where: { bookingId: x.id }, _sum: { amount: true } }))._sum.amount ?? 0;
         const owed = x.voucherAmount - net;
-        if (owed > 0 && !(await takeFromVoucher(tx, x.voucherCode!, x.id, owed))) miss.push(x.code);
+        if (owed > 0 && !(await takeFromVoucher(tx, x.voucherCode, x.id, owed))) throw new VoucherShort();
       }
-      return { count: r.count, short: miss };
-    }, TX));
-    if (short.length) {
-      await prisma.booking.updateMany({ where: { code: { in: short }, businessId: first.businessId }, data: { note: "UWAGA: opłacona po czasie, bonu nie dało się zdjąć ponownie – dopłata na miejscu" } });
-      await audit(first.businessId, "system", "Płatność po czasie – bon już wykorzystany", short.join(", "), first.id);
-    }
+      const r = await tx.booking.updateMany({ where: { id: { in: ids }, status: { in: ["PENDING", "EXPIRED"] } }, data });
+      return r.count;
+    }, TX);
   } catch (e) {
-    // zapłacił po wygaśnięciu, a termin zajął już ktoś inny: zostawiamy wpis do zwrotu
-    if (!isOverlap(e)) throw e;
-    await prisma.booking.updateMany({ where: { id: { in: ids } }, data: { paidAt: new Date(), paymentRef: ref.ref ?? undefined, note: "UWAGA: opłacona po czasie, termin zajęty – zrób zwrot" } });
-    const b = await prisma.booking.findUniqueOrThrow({ where: { id }, include });
-    await audit(b.businessId, "system", "Płatność po czasie – do zwrotu", b.code, b.id);
-    return b;
+    if (e instanceof VoucherShort) late = "voucher";
+    else if (isOverlap(e)) late = "taken";
+    else throw e;
+  }
+  if (late) {
+    // wpłata zapisana w księdze i na rezerwacji, ale rezerwacja zostaje nieaktywna (termin nie wraca kosztem innego klienta)
+    await recordPayment({ businessId: first.businessId, provider: ref.provider, ref: payRef, kind: "PAID", amount: ref.check?.amount ?? expected, bookingId: first.id });
+    await prisma.booking.updateMany({ where: { id: { in: ids } }, data: { paidAt: new Date(), paymentProvider: ref.provider, paymentRef: ref.ref ?? undefined, paymentMethod: ref.method ?? null } });
+    await openCase({
+      businessId: first.businessId, bookingId: first.id, kind: late === "taken" ? "LATE_PAYMENT" : "VOUCHER_SHORT", amount: ref.check?.amount ?? expected, by: "system",
+      reason: late === "taken" ? `Klient zapłacił po czasie (${first.code}), a termin zajął już ktoś inny. Zaproponuj inny termin albo zrób zwrot.` : `Klient zapłacił po czasie (${first.code}), ale bon ${first.voucherCode} został w międzyczasie wykorzystany. Ustal dopłatę albo zrób zwrot.`,
+    });
+    return prisma.booking.findUniqueOrThrow({ where: { id }, include });
   }
   const b = await prisma.booking.findUniqueOrThrow({ where: { id }, include });
   if (count) await notifyNewBooking(b, await sameGroup(b)).catch(() => {});
@@ -278,11 +340,13 @@ export async function bookingPaid(id: string, ref: { provider: string; ref?: str
   return b;
 }
 
+class VoucherShort extends Error {}
+
 /** Klient wrócił z Tpay: sprawdzamy status od razu, nie czekając na powiadomienie. */
 export async function syncBooking(b: Booking & { business: Business }) {
   if (b.status !== "PENDING" || !b.paymentRef) return;
   const s = await paymentStatus(b.business, b.paymentRef).catch(() => null);
-  if (s?.paid) await bookingPaid(b.id, { provider: "tpay", ref: b.paymentRef, method: s.method });
+  if (s?.paid) await bookingPaid(b.id, { provider: "tpay", ref: b.paymentRef, method: s.method, check: s });
 }
 
 /**
@@ -293,9 +357,23 @@ export async function cancelBooking(id: string, by: { actor: string; byOwner: bo
   const b = await prisma.booking.findUniqueOrThrow({ where: { id }, include });
   if (!["PENDING", "CONFIRMED", "PAID"].includes(b.status)) return b;
   const paidOnline = b.status === "PAID" && !!b.paymentProvider && !["voucher", "onsite"].includes(b.paymentProvider);
-  const toRefund = paidOnline ? Math.min(b.price, by.byOwner ? by.refundAmount ?? 0 : b.price) : 0;
-  if (toRefund > 0) await refund(b.business, b.paymentRef, b.paymentProvider, toRefund);
-  const upd = await prisma.booking.update({ where: { id }, data: { status: "CANCELLED", cancelledAt: new Date(), refundAmount: toRefund, holdExpiresAt: null }, include });
+  // Zwrot online nigdy więcej niż zapłacono online (część z bonu wraca na bon, nie w pieniądzach).
+  const toRefund = paidOnline ? Math.max(0, Math.min(b.price - b.refundAmount, by.byOwner ? by.refundAmount ?? 0 : b.price)) : 0;
+  // Zapłacone gotówką/kartą na miejscu: system NIE zapisuje zwrotu sam. Otwiera sprawę; zwrot liczy się dopiero,
+  // gdy osoba wydająca pieniądze potwierdzi to w panelu (Finanse → Sprawy).
+  const paidOnsite = b.status === "PAID" && b.paymentProvider === "onsite" && b.price > 0;
+  // zmieniamy status warunkowo: dwa równoległe odwołania nie zrobią dwóch zwrotów
+  const { count } = await prisma.booking.updateMany({ where: { id, status: b.status }, data: { status: "CANCELLED", cancelledAt: new Date(), holdExpiresAt: null } });
+  if (!count) return prisma.booking.findUniqueOrThrow({ where: { id }, include });
+  if (toRefund > 0) {
+    await refund(b.business, b.paymentRef, b.paymentProvider, toRefund);
+    await prisma.booking.update({ where: { id }, data: { refundAmount: { increment: toRefund } } });
+    await recordPayment({ businessId: b.businessId, provider: b.paymentProvider!, ref: `${b.paymentRef ?? b.id}:zwrot:${b.id}`, kind: "REFUND", amount: toRefund, bookingId: b.id });
+  }
+  if (paidOnsite && (!by.byOwner || (by.refundAmount ?? 0) > 0)) {
+    await openCase({ businessId: b.businessId, bookingId: b.id, kind: "CASH_REFUND", amount: Math.min(b.price, by.byOwner ? by.refundAmount ?? b.price : b.price), reason: `Odwołana ${b.code} była zapłacona na miejscu (${b.paymentMethod ?? "gotówka/karta"}). Oddaj pieniądze i potwierdź.`, by: by.actor });
+  }
+  const upd = await prisma.booking.findUniqueOrThrow({ where: { id }, include });
   await returnToVoucher(b, "Rezerwacja odwołana");
   if (b.status === "PENDING" && b.paymentRef) await expireCheckout(b.business, b.paymentRef);
   await audit(b.businessId, by.actor, "Odwołanie", `${b.code}${toRefund ? `, zwrot ${(toRefund / 100).toFixed(2)} zł` : ""}`, b.id);

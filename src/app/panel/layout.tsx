@@ -17,6 +17,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     can(r, "sales") && { href: "/panel/sprzedaz", label: "Sprzedaż" },
     can(r, "vouchers") && { href: "/panel/bony", label: "Bony" },
     can(r, "finance") && { href: "/panel/finanse", label: "Finanse" },
+    can(r, "cases") && { href: "/panel/sprawy", label: "Sprawy" },
   ].filter(Boolean) as { href: string; label: string }[];
   const more = [
     can(r, "bookings") && { href: "/panel/wydruk", label: "Wydruk dnia" },

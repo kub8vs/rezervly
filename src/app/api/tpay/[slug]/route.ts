@@ -32,7 +32,7 @@ export async function POST(req: Request, props: { params: Promise<{ slug: string
         if (bk?.paymentRef) {
           const st = await paymentStatus(b, bk.paymentRef);
           if (!st) throw new Error(`Nie udało się sprawdzić transakcji ${bk.paymentRef}`);
-          if (st.paid) await bookingPaid(bk.id, { provider: "tpay", ref: bk.paymentRef, method: st.method });
+          if (st.paid) await bookingPaid(bk.id, { provider: "tpay", ref: bk.paymentRef, method: st.method, check: st });
         }
       }
     }
