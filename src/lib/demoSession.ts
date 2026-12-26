@@ -96,3 +96,8 @@ export async function sweepDemos(limit = 200) {
 
 /** Wzorzec demo (gokart4you bez demoExpiresAt) przy włączonych sesjach jest tylko do odczytu. */
 export const isDemoTemplate = (b: { demo: boolean; demoExpiresAt: Date | null }) => demoSessionsOn() && b.demo && !b.demoExpiresAt;
+
+/** Liczba żywych kopii demo (twardy limit kosztu bazy). */
+export async function activeDemos() {
+  return prisma.business.count({ where: { demo: true, demoExpiresAt: { gt: new Date() } } });
+}
