@@ -355,7 +355,7 @@ export async function syncBooking(b: Booking & { business: Business }) {
  */
 export async function cancelBooking(id: string, by: { actor: string; byOwner: boolean; refundAmount?: number }) {
   const b = await prisma.booking.findUniqueOrThrow({ where: { id }, include });
-  if (!["PENDING", "CONFIRMED", "PAID"].includes(b.status)) return b;
+  if (!["PENDING", "CONFIRMED", "PAID"].includes(b.status)) return Object.assign(b, { refundError: null as string | null });
   const paidOnline = b.status === "PAID" && !!b.paymentProvider && !["voucher", "onsite"].includes(b.paymentProvider);
   // Zwrot online nigdy więcej niż zapłacono online (część z bonu wraca na bon, nie w pieniądzach).
   const toRefund = paidOnline ? Math.max(0, Math.min(b.price - b.refundAmount, by.byOwner ? by.refundAmount ?? 0 : b.price)) : 0;
@@ -364,11 +364,20 @@ export async function cancelBooking(id: string, by: { actor: string; byOwner: bo
   const paidOnsite = b.status === "PAID" && b.paymentProvider === "onsite" && b.price > 0;
   // zmieniamy status warunkowo: dwa równoległe odwołania nie zrobią dwóch zwrotów
   const { count } = await prisma.booking.updateMany({ where: { id, status: b.status }, data: { status: "CANCELLED", cancelledAt: new Date(), holdExpiresAt: null } });
-  if (!count) return prisma.booking.findUniqueOrThrow({ where: { id }, include });
+  if (!count) return Object.assign(await prisma.booking.findUniqueOrThrow({ where: { id }, include }), { refundError: null as string | null });
+  let refundError: string | null = null;
   if (toRefund > 0) {
-    await refund(b.business, b.paymentRef, b.paymentProvider, toRefund);
-    await prisma.booking.update({ where: { id }, data: { refundAmount: { increment: toRefund } } });
-    await recordPayment({ businessId: b.businessId, provider: b.paymentProvider!, ref: `${b.paymentRef ?? b.id}:zwrot:${b.id}`, kind: "REFUND", amount: toRefund, bookingId: b.id });
+    try {
+      await refund(b.business, b.paymentRef, b.paymentProvider, toRefund);
+      await prisma.booking.update({ where: { id }, data: { refundAmount: { increment: toRefund } } });
+      await recordPayment({ businessId: b.businessId, provider: b.paymentProvider!, ref: `${b.paymentRef ?? b.id}:zwrot:${b.id}`, kind: "REFUND", amount: toRefund, bookingId: b.id });
+    } catch (e) {
+      // Tpay odrzucił zwrot (albo nie odpowiedział): rezerwacja zostaje odwołana (termin wraca do sprzedaży),
+      // ale pieniądze NIE są oznaczone jako oddane. Otwieramy sprawę, którą szef zamyka po ręcznym zwrocie.
+      refundError = String((e as Error)?.message ?? e).slice(0, 200);
+      console.error(`[zwrot] ${b.code}: ${refundError}`);
+      await openCase({ businessId: b.businessId, bookingId: b.id, kind: "REFUND_FAILED", amount: toRefund, reason: `Odwołana ${b.code}: zwrot ${(toRefund / 100).toFixed(2)} zł w Tpay nie przeszedł (${refundError}). Zrób zwrot ręcznie w panelu Tpay i potwierdź.`, by: by.actor });
+    }
   }
   if (paidOnsite && (!by.byOwner || (by.refundAmount ?? 0) > 0)) {
     await openCase({ businessId: b.businessId, bookingId: b.id, kind: "CASH_REFUND", amount: Math.min(b.price, by.byOwner ? by.refundAmount ?? b.price : b.price), reason: `Odwołana ${b.code} była zapłacona na miejscu (${b.paymentMethod ?? "gotówka/karta"}). Oddaj pieniądze i potwierdź.`, by: by.actor });
@@ -376,7 +385,7 @@ export async function cancelBooking(id: string, by: { actor: string; byOwner: bo
   const upd = await prisma.booking.findUniqueOrThrow({ where: { id }, include });
   await returnToVoucher(b, "Rezerwacja odwołana");
   if (b.status === "PENDING" && b.paymentRef) await expireCheckout(b.business, b.paymentRef);
-  await audit(b.businessId, by.actor, "Odwołanie", `${b.code}${toRefund ? `, zwrot ${(toRefund / 100).toFixed(2)} zł` : ""}`, b.id);
+  await audit(b.businessId, by.actor, "Odwołanie", `${b.code}${toRefund ? (refundError ? `, ZWROT ${(toRefund / 100).toFixed(2)} zł NIEUDANY – sprawa w „Sprawach”` : `, zwrot ${(toRefund / 100).toFixed(2)} zł`) : ""}`, b.id);
   if (b.status !== "PENDING") await notifyCancelled(upd, by.byOwner).catch(() => {});
-  return upd;
+  return Object.assign(upd, { refundError });
 }

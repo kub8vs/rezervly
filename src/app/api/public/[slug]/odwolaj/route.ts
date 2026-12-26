@@ -15,7 +15,9 @@ export async function POST(req: Request, props: { params: Promise<{ slug: string
     if (!b) return fail("Nie znaleziono rezerwacji", 404);
     if (!["CONFIRMED", "PAID", "PENDING"].includes(b.status)) return fail("Ta rezerwacja jest już nieaktywna.");
     if (b.status !== "PENDING" && b.start.getTime() - Date.now() < b.business.cancelHours * 60 * MIN) return fail(`Odwołać online można najpóźniej ${b.business.cancelHours} h przed wizytą. Zadzwoń do nas.`);
-    for (const x of await sameGroup(b)) await cancelBooking(x.id, { actor: `klient ${b.phone}`, byOwner: false });
+    let failed = false;
+    for (const x of await sameGroup(b)) if ((await cancelBooking(x.id, { actor: `klient ${b.phone}`, byOwner: false })).refundError) failed = true;
+    if (failed) return ok({ refundPending: true, message: "Rezerwacja odwołana. Zwrot pieniędzy nie przeszedł automatycznie: zrobimy go ręcznie i damy znać." });
     return ok();
   });
 }

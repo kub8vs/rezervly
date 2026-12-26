@@ -10,8 +10,10 @@ export function CancelButton({ slug, code, token, paid = false }: { slug: string
     setBusy(true);
     const res = await fetch(`/api/public/${slug}/odwolaj`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, token }) });
     setBusy(false);
-    if (res.ok) location.reload();
-    else setError((await res.json().catch(() => ({}))).error ?? "Nie udało się odwołać.");
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.refundPending) { setError(data.message); setTimeout(() => location.reload(), 8000); }
+    else if (res.ok) location.reload();
+    else setError(data.error ?? "Nie udało się odwołać.");
   }
   if (!ask) return <button className="btn danger wide" onClick={() => setAsk(true)}>Odwołaj rezerwację</button>;
   return (

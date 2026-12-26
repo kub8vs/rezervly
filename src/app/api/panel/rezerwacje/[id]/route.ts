@@ -85,7 +85,9 @@ export async function PATCH(req: Request, props: { params: Promise<{ id: string 
     const list = d.group ? await sameGroup(b) : [b];
     if (d.status === "CANCELLED") {
       if (d.refund && !can(u.role, "refunds")) return fail("Zwrot może zrobić tylko szef.", 403);
-      for (const x of list) await cancelBooking(x.id, { actor: u.email, byOwner: true, refundAmount: x.id === b.id ? d.refund ?? 0 : d.refund ? x.price : 0 });
+      let failed = 0;
+      for (const x of list) if ((await cancelBooking(x.id, { actor: u.email, byOwner: true, refundAmount: x.id === b.id ? d.refund ?? 0 : d.refund ? x.price : 0 })).refundError) failed++;
+      if (failed) return ok({ warning: "Rezerwacja odwołana, ale zwrot w Tpay NIE przeszedł. Zrób go ręcznie w panelu Tpay i zamknij sprawę w zakładce „Sprawy”." });
       return ok();
     }
     for (const x of list) {

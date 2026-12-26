@@ -13,7 +13,8 @@ export function BookingActions({ id, status, past, paid = 0, canRefund = false }
     setBusy(true);
     setErr("");
     const r = await send(`/api/panel/rezerwacje/${id}`, "PATCH", { status: s, ...extra });
-    if (r.ok) location.reload();
+    if (r.ok && r.data?.warning) { setErr(r.data.warning); setBusy(false); setTimeout(() => location.reload(), 8000); }
+    else if (r.ok) location.reload();
     else { setErr(r.data.error ?? "Nie udało się."); setBusy(false); }
   }
   const error = err && <div className="err" style={{ fontSize: 13 }}>{err}</div>;

@@ -36,6 +36,13 @@ Nie twierdzimy, że system jest wolny od błędów. Poniżej jest to, co sprawdz
   - Wpłata po czasie, gdy bon został w międzyczasie wykorzystany: rezerwacja NIE jest potwierdzana, bon nie jest zdejmowany drugi raz, otwiera się sprawa.
   - Zamyka: zwrot gotówki szef albo recepcja; pozostałe szef. Pracownik nie widzi spraw. Każde zamknięcie: kto, ile, dlaczego, kiedy (też w historii zmian).
 - Zwrot online nigdy nie przekracza zapłaconej kwoty online. Część z bonu wraca na bon, nigdy w gotówce.
+- **Nieudany zwrot w Tpay** (poprawka po przeglądzie, 26.12 wieczorem). Wcześniej, gdy Tpay odrzucił zwrot, rezerwacja i tak zostawała odwołana i nikt nie dostawał ostrzeżenia. Teraz rezerwacja nadal jest odwołana (termin wraca do sprzedaży), ale:
+  - zwrot nie jest liczony w finansach;
+  - otwiera się sprawa „Zwrot online nie przeszedł” z kwotą i błędem z Tpay;
+  - szef widzi w panelu ostrzeżenie, a klient komunikat, że zwrot zrobimy ręcznie;
+  - w historii zmian jest wpis „ZWROT NIEUDANY”.
+  
+  Gdy szef zrobi zwrot ręcznie w panelu Tpay i zamknie sprawę, zwrot zapisuje się w finansach.
 - **Kolejka zadań** (`Job`, cron co 15 min): ponowienia po 1, 5, 15, 60 min. Po 5 próbach zadanie trafia do ręcznej kolejki. Alarm w logach, gdy coś czeka ponad 30 min. Dwa crony naraz nie wezmą tego samego zadania.
 - **Formularz strony produktu:** `POST /api/leads` według kontraktu uzgodnionego z wątkiem strony (201/200/422/429, CORS tylko dla strony). Mail do zespołu idzie przez kolejkę, więc sukces nie zależy od maila.
 
@@ -55,7 +62,7 @@ Nie twierdzimy, że system jest wolny od błędów. Poniżej jest to, co sprawdz
 ## 2. Wyniki testów (lokalny PostgreSQL 16, czysta baza, build produkcyjny)
 Uruchomienie: `TEST_DATABASE_URL=postgresql://…/rezervly_test ./scripts/test-local.sh` (wymaga `npm run build`).
 
-**24 z 24 testów przeszło** (czas 6,4 s). Pomiary z przebiegu:
+**27 z 27 testów przeszło** (w tym 3 testy nieudanego i udanego zwrotu na atrapie Tpay). Pomiary z przebiegu:
 - 20 równoległych rezerwacji tego samego stanowiska: wchodzi dokładnie 1, pozostałe 19 dostają czytelny konflikt (409, bez błędów 500). 20 zapisów trwało 153 ms (lokalnie; na produkcyjnej bazie Free będzie wolniej).
 - Grupa z konfliktem na ostatnim stanowisku: w bazie nie zostaje nic z grupy.
 - Ten sam klucz 3× (2 równolegle): jedna rezerwacja, ten sam kod.
@@ -68,12 +75,13 @@ Uruchomienie: `TEST_DATABASE_URL=postgresql://…/rezervly_test ./scripts/test-l
 - Role i izolacja: macierz stron i API dla 4 ról, firma B nie widzi i nie zmienia danych firmy A, wylogowanie po zmianie roli i hasła, jednorazowy reset hasła, wspólny limit logowania.
 - Formularz: zapis, powtórki, 422 z nazwą pola, CORS, limit 5 na 10 min.
 - Kolejka: brak dubli przy dwóch cronach, ponowienia, ręczna kolejka po 5 próbach, alarm.
+- Zwrot online na atrapie Tpay: Tpay odrzuca, więc rezerwacja jest odwołana, zwrot wynosi 0, otwiera się sprawa, a szef i klient dostają ostrzeżenie. Po ręcznym zamknięciu sprawy zwrot się liczy. Gdy Tpay przyjmuje zwrot, jest jeden wpis w księdze i żadnej sprawy. Atrapa działa tylko w testach (`TPAY_API_BASE`), produkcja tę zmienną ignoruje.
 - Zamówienia B2B: dostęp tylko operatora, 3 akceptacje naraz = jedno zamówienie, wygasła oferta = 410, 4 wpłaty = jedna firma i działające zaproszenie, „Działa” dopiero po liście startowej.
 
 Przeglądarka (Chromium) na 360, 390, 768 i 1440 px: strona rezerwacji, panel „Dziś”, „Sprawy”, `/operator`, oferta. Wszystkie odpowiadają 200, bez błędów JavaScript i bez przewijania w bok (operator na telefonie poprawiony w trakcie). Zrzuty: `/mnt/project-files/rezervly/wdrozenia/ekrany/`.
 
 ### Czego NIE przetestowano
-- **Prawdziwe Tpay.** Weryfikacja kwoty i waluty jest napisana według dokumentacji API Tpay, ale bez kluczy sandbox nie została sprawdzona na prawdziwej odpowiedzi.
+- **Prawdziwe Tpay.** Weryfikacja kwoty i waluty oraz zwroty są napisane według dokumentacji API Tpay. Sprawdziłem je tylko na atrapie, a nie na prawdziwym sandboxie, bo nie mam kluczy.
 - **Raport Excel = Finanse.** Oba liczą z tych samych pól w groszach, ale różnią się podstawą: Excel liczy po dacie wizyty, Finanse po dacie wpłaty. To nie jest jedno źródło obliczeń i nie ma testu zgodności.
 - **Koszyk 1000 zł z promocją 10% i rabatem grupowym 20%.** Wynik zależy od zasady: kolejno daje 720 zł, najlepszy rabat 800 zł, suma 700 zł. To decyzja kuba, potem test. Obecne firmy (2Real) zachowują dzisiejsze działanie.
 - Harmonogram cronów jest w UTC (17:00 zimą w Polsce, 18:00 latem), a nie w strefie każdej firmy.

@@ -26,7 +26,8 @@ export const paymentsMode = (b: Creds) => (!paymentsLive(b) ? "brak kluczy" : b.
 // Bramka testowa: w produkcji wyłącznie dla firmy demonstracyjnej (bez kluczy Tpay). Dawny przełącznik TEST_PAY=1 usunięty.
 export const testPayAllowed = (b: Creds & { demo?: boolean }) => !paymentsLive(b) && (!!b.demo || !isProduction());
 
-const base = (b: Creds) => (b.tpaySandbox ? "https://openapi.sandbox.tpay.com" : "https://api.tpay.com");
+// TPAY_API_BASE: podmiana adresu Tpay w testach (atrapa bramki). Na produkcji ignorowana.
+const base = (b: Creds) => (!isProduction() && process.env.TPAY_API_BASE) || (b.tpaySandbox ? "https://openapi.sandbox.tpay.com" : "https://api.tpay.com");
 
 const tokens = new Map<string, { value: string; until: number }>();
 async function auth(b: Creds) {

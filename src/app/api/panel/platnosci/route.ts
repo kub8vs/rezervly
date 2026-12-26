@@ -4,6 +4,7 @@ import { seal } from "@/lib/crypto";
 import { prisma } from "@/lib/db";
 import { body, fail, handle, ok } from "@/lib/http";
 import { staff } from "@/lib/panelApi";
+import { isProduction } from "@/lib/env";
 import { testCredentials } from "@/lib/payments";
 
 const Schema = z.object({
@@ -31,7 +32,7 @@ export function PUT(req: Request) {
       ...(!d.tpayClientId ? { tpaySecret: null, tpaySecurity: null } : {}),
     };
     const next = { ...u.business, ...data };
-    if (d.payMode !== "ONSITE" && !(next.tpayClientId && next.tpaySecret) && process.env.VERCEL_ENV === "production" && process.env.TEST_PAY !== "1")
+    if (d.payMode !== "ONSITE" && !(next.tpayClientId && next.tpaySecret) && isProduction() && !u.business.demo)
       return fail("Płatności online wymagają kluczy Tpay. Wklej je poniżej albo zostaw „Na miejscu”.");
     if (next.tpayClientId && next.tpaySecret) {
       try {

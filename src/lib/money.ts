@@ -4,9 +4,10 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "./db";
 import { audit } from "./audit";
 
-export type CaseKind = "CASH_REFUND" | "LATE_PAYMENT" | "VOUCHER_SHORT" | "AMOUNT_MISMATCH";
+export type CaseKind = "CASH_REFUND" | "REFUND_FAILED" | "LATE_PAYMENT" | "VOUCHER_SHORT" | "AMOUNT_MISMATCH";
 export const CASE_LABEL: Record<string, string> = {
   CASH_REFUND: "Zwrot gotówki do wydania",
+  REFUND_FAILED: "Zwrot online nie przeszedł",
   LATE_PAYMENT: "Wpłata po czasie, termin zajęty",
   VOUCHER_SHORT: "Wpłata po czasie, bon już wykorzystany",
   AMOUNT_MISMATCH: "Kwota wpłaty się nie zgadza",
@@ -33,7 +34,8 @@ export async function resolveCase(id: string, businessId: string, by: string, r:
     if (!c) throw Object.assign(new Error("Nie ma takiej sprawy."), { expose: true, status: 404 });
     if (c.status !== "OPEN") return c;
     const amount = Math.max(0, Math.min(r.amount ?? c.amount, c.amount));
-    if (r.done && c.kind === "CASH_REFUND" && c.bookingId) {
+    // zwrot zrobiony ręcznie (gotówka albo ponowiony w panelu Tpay): dopiero teraz liczy się w finansach
+    if (r.done && (c.kind === "CASH_REFUND" || c.kind === "REFUND_FAILED") && c.bookingId) {
       await tx.booking.update({ where: { id: c.bookingId }, data: { refundAmount: { increment: amount } } });
     }
     const upd = await tx.moneyCase.update({ where: { id }, data: { status: r.done ? "DONE" : "DROPPED", resolvedBy: by, resolvedAt: new Date(), resolution: `${r.note.slice(0, 300)}${r.done ? ` (kwota ${(amount / 100).toFixed(2)} zł)` : ""}` } });
