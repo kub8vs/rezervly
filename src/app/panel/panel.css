@@ -136,7 +136,7 @@ a.vr-main.is-on { background: #DCE9F1; }
 .dc { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .dc-bar { display: flex; align-items: center; gap: 16px; padding: 8px 24px; min-height: 60px; flex: none; }
 .dc-filter { display: inline-flex; align-items: center; gap: 8px; color: var(--mute); font-size: 14px; }
-.dc-filter select { min-height: 44px; border: 1px solid #AFC2CF; background: #fff; padding: 0 10px; color: var(--ink); font-size: 16px; font-weight: 500; max-width: 180px; }
+.dc-filter select { min-height: 44px; border: 1px solid #AFC2CF; background-color: #fff; padding: 0 10px; color: var(--ink); font-size: 16px; font-weight: 500; max-width: 180px; }
 .dc-switch, .sp-scope { display: inline-flex; background: var(--mist); border-radius: 8px; padding: 3px; }
 .dc-switch button, .sp-scope button { border: 0; background: none; min-height: 44px; padding: 0 14px; border-radius: 6px; font-weight: 500; cursor: pointer; color: var(--navy); }
 .dc-switch [aria-pressed="true"], .sp-scope [aria-pressed="true"], [data-view="auto"] .is-grid { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(16,24,32,.16); }
