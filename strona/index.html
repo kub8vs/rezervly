@@ -1229,7 +1229,7 @@ input:disabled{opacity:.5}
    <div class="fg">
     <div class="f"><label for="f_name">Imię</label><input id="f_name" name="name" autocomplete="given-name" required aria-describedby="f_name_e"><small class="fe" id="f_name_e"></small></div>
     <div class="f"><label for="f_mail">E-mail</label><input id="f_mail" name="email" type="email" autocomplete="email" required aria-describedby="f_mail_e"><small class="fe" id="f_mail_e"></small></div>
-    <div class="f full"><label for="f_url">Adres strony <span class="opt">opcjonalnie</span></label><input id="f_url" name="website" inputmode="url" placeholder="twojafirma.pl" aria-describedby="f_url_e"><small class="fe" id="f_url_e"></small>
+    <div class="f full"><label for="f_url">Adres strony <span class="opt">albo zaznacz „Nie mam jeszcze strony”</span></label><input id="f_url" name="website" inputmode="url" placeholder="twojafirma.pl" aria-describedby="f_url_e"><small class="fe" id="f_url_e"></small>
      <label class="chk"><input type="checkbox" id="f_nosite"> Nie mam jeszcze strony</label></div>
     <div class="f full"><label for="f_note">Uwaga <span class="opt">opcjonalnie</span></label><textarea id="f_note" name="note" maxlength="2000" placeholder="Ile masz stanowisk? Jak dziś przyjmujesz rezerwacje?"></textarea></div>
     <div class="hp" aria-hidden="true"><label for="f_hp">Zostaw puste</label><input id="f_hp" tabindex="-1" autocomplete="off"></div>
@@ -1509,7 +1509,8 @@ renderPicked();
   [name,mail,url].forEach(clearErr);
   if(name.value.trim().length<2){err(name,'Wpisz imię.');bad=bad||name}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail.value.trim())){err(mail,'Wpisz poprawny adres e-mail.');bad=bad||mail}
-  const site=url.value.trim();if(!nw.checked&&site&&!/^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/i.test(site)){err(url,'Wpisz adres strony, np. twojafirma.pl, albo zaznacz, że nie masz strony.');bad=bad||url}
+  const site=url.value.trim();if(!nw.checked&&!site){err(url,'Wpisz adres strony albo zaznacz, że nie masz jeszcze strony.');bad=bad||url}
+  else if(!nw.checked&&!/^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/i.test(site)){err(url,'Wpisz adres strony, np. twojafirma.pl, albo zaznacz, że nie masz strony.');bad=bad||url}
   if(bad){status('Popraw zaznaczone pola.','bad');bad.focus();return}
   if($('#f_hp').value){status('Dziękujemy.','ok');return}
   busy=true;btn.disabled=true;status('Zapisuję zapytanie…');

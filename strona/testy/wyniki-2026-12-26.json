@@ -51,6 +51,11 @@
  ],
  [
   "OK ",
+  "Formularz: brak adresu i brak zaznaczenia „Nie mam strony” → błąd przy adresie",
+  "[\"true\",\"f_url\"]"
+ ],
+ [
+  "OK ",
   "Formularz: „Nie mam jeszcze strony” wyłącza pole adresu",
   ""
  ],
@@ -77,17 +82,17 @@
  [
   "OK ",
   "Formularz: sukces dopiero po zapisie (201 z id), podwójne kliknięcie = jedno żądanie",
-  "{\"f7\":[\"fstat ok\",\"Zapisaliśmy Twoje zapytanie (nr XX25K5). Odezwiemy się na podany adres e-mail z planem wdrożenia.\",\"\",[{\"event\":\"lead_saved\",\"ts\":1798316824867,\"plan\":\"Plus\",\"okres\":\"y\",\"wdrozenie\":\"opiekun\"}]],\"calls\":1}"
+  "{\"f7\":[\"fstat ok\",\"Zapisaliśmy Twoje zapytanie (nr K38B5U). Odezwiemy się na podany adres e-mail z planem wdrożenia.\",\"\",[{\"event\":\"lead_saved\",\"ts\":1798317333726,\"plan\":\"Plus\",\"okres\":\"y\",\"wdrozenie\":\"opiekun\"}]],\"calls\":1}"
  ],
  [
   "OK ",
   "Formularz: wysyła wybór klienta, źródło kampanii i klucz idempotencji",
-  "{\"name\":\"Test\",\"email\":\"test@przyklad.pl\",\"website\":\"firma.pl\",\"noWebsite\":false,\"note\":null,\"plan\":\"Plus\",\"billing\":\"y\",\"setup\":\"opiekun\",\"utm\":{\"source\":\"test\",\"campaign\":\"zima\"},\"idempotencyKey\":\"d247e867-6522-46fa-8ce4-6ea3b4e42209\"}"
+  "{\"name\":\"Test\",\"email\":\"test@przyklad.pl\",\"website\":\"firma.pl\",\"noWebsite\":false,\"note\":null,\"plan\":\"Plus\",\"billing\":\"y\",\"setup\":\"opiekun\",\"utm\":{\"source\":\"test\",\"campaign\":\"zima\"},\"idempotencyKey\":\"3e52d9e4-9d50-4f12-a572-24806ee0036f\"}"
  ],
  [
   "OK ",
   "Zdarzenia bez danych osobowych",
-  "[{\"event\":\"lead_saved\",\"ts\":1798316824867,\"plan\":\"Plus\",\"okres\":\"y\",\"wdrozenie\":\"opiekun\"}]"
+  "[{\"event\":\"lead_saved\",\"ts\":1798317333726,\"plan\":\"Plus\",\"okres\":\"y\",\"wdrozenie\":\"opiekun\"}]"
  ],
  [
   "OK ",

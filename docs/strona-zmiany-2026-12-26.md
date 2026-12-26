@@ -50,7 +50,7 @@ Zostały: granatowo-błękitny gradient, Helvetica Neue, kropki w tle reagujące
     - Wprost napisane, że importu z Booksy, AI i aplikacji jeszcze nie ma.
     - Prośba o opinię idzie do każdego gościa.
 11. **Kontakt „Poproś o plan wdrożenia”:**
-    - Pola: imię, e-mail, opcjonalny adres strony albo „Nie mam jeszcze strony”, opcjonalna uwaga. Do tego ukryte pole przeciw botom.
+    - Pola: imię, e-mail, adres strony albo zaznaczenie „Nie mam jeszcze strony” (jedno z dwóch, tak jak waliduje silnik), opcjonalna uwaga. Do tego ukryte pole przeciw botom.
     - Formularz wysyła `POST` na `KONFIG.leadUrl` (`/api/leads` silnika, kształt uzgodniony z wątkiem silnika). Treść żądania: wybór klienta, `utm` i `idempotencyKey` z `sessionStorage`.
     - Sukces pokazuje dopiero po odpowiedzi 201 albo 200 z `id`. Przy 422 błąd pojawia się przy polu, przy 429 jest komunikat o limicie. Przy błędzie serwera albo braku sieci dane zostają w formularzu.
     - Podwójne kliknięcie wysyła tylko jedno żądanie.
@@ -71,7 +71,7 @@ Zostały: granatowo-błękitny gradient, Helvetica Neue, kropki w tle reagujące
 
 Uruchomienie: `node strona/testy/e2e.mjs $(pwd)/strona/index.html /tmp/zrzuty`. Potrzebny jest Chrome jako `google-chrome` i Node 22. Atrapa endpointu startuje na porcie 8787.
 
-Wynik z 26.12: **46 z 46 sprawdzeń OK** przy szerokości 1440, 768, 390 i 360 px.
+Wynik z 26.12: **47 z 47 sprawdzeń OK** przy szerokości 1440, 768, 390 i 360 px.
 
 - Pierwszy ekran bez intro i brak poziomego przewijania.
 - Demo grupy od wyboru do wyniku w recepcji, karty na telefonie i pulpit jako opcja.
@@ -89,13 +89,13 @@ Wynik z 26.12: **46 z 46 sprawdzeń OK** przy szerokości 1440, 768, 390 i 360 p
 
 Czego te testy nie obejmują:
 
-- Formularz był testowany na atrapie, nie na prawdziwym `/api/leads`, bo endpoint jest dopiero budowany w wątku silnika.
+- Formularz był testowany na atrapie, nie na prawdziwym `/api/leads`. Endpoint jest na gałęzi silnika `claude/rezervly-wdrozenia` (nie na produkcji). Treść żądania porównałem z jego schematem w `src/app/api/leads/route.ts` i pola się zgadzają.
 - „Brak CMS”, „duplikat wpłaty” i „odmowa akceptacji” dotyczą modułu zamówienia (punkt 3) w silniku. Strona sprzedażowa ich nie obsługuje.
 - Nie sprawdzono czytnika ekranu ani Safari na iPhonie.
 
 ## Blokady publikacji
 
-1. **Endpoint `/api/leads`** nie jest jeszcze na produkcji silnika. Do tego czasu formularz pokaże błąd i zachowa dane.
+1. **Endpoint `/api/leads`** jest na gałęzi silnika, ale wejdzie na produkcję dopiero po scaleniu z migracją 0004 (zgoda Kuby). Trzeba też ustawić `LEADS_TO`, żeby mail o zapytaniu docierał. Do tego czasu formularz pokaże błąd i zachowa dane.
 2. **Brak dokumentów prawnych:** polityka prywatności (administrator danych) i regulamin. Bez nich formularz nie powinien zbierać danych na żywo.
 3. **Zgoda 2Real** na zakres użycia marki, linku i opisu projektu. Imię właściciela i cytaty są usunięte.
 4. **Cennik, nazwy wersji, warunki** (2 miesiące gratis, minimum 6 miesięcy) i kwota dla opcji „Mam opiekuna strony”: decyzja Kuby.

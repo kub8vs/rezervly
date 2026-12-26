@@ -96,27 +96,31 @@ for(const W of [1440,768,390,360]){
   await ev(`document.querySelector('#f_name').value='Test';document.querySelector('#f_mail').value='';document.querySelector('#cform').requestSubmit()`);await sleep(200);
   const f1=await ev(`[document.querySelector('#f_mail').getAttribute('aria-invalid'),document.querySelector('#f_mail_e').textContent,document.activeElement.id]`);
   ok('Formularz: brak e-maila → błąd przy polu i fokus',f1[0]==='true'&&f1[2]==='f_mail',JSON.stringify(f1));
+  // formularz: ani adresu, ani „nie mam strony”
+  await ev(`document.querySelector('#f_mail').value='test@przyklad.pl';document.querySelector('#f_url').value='';document.querySelector('#cform').requestSubmit()`);await sleep(200);
+  const f1b=await ev(`[document.querySelector('#f_url').getAttribute('aria-invalid'),document.activeElement.id]`);
+  ok('Formularz: brak adresu i brak zaznaczenia „Nie mam strony” → błąd przy adresie',f1b[0]==='true'&&f1b[1]==='f_url',JSON.stringify(f1b));
   // formularz: brak strony
   await ev(`document.querySelector('#f_nosite').click()`);const f2=await ev(`document.querySelector('#f_url').disabled`);
   ok('Formularz: „Nie mam jeszcze strony” wyłącza pole adresu',f2===true);
   // niedostępny serwer
   leadUrl='http://127.0.0.1:8799/leads';await open(W,H);
-  await ev(`document.querySelector('#f_name').value='Test';document.querySelector('#f_mail').value='test@przyklad.pl';document.querySelector('#f_note').value='uwaga';document.querySelector('#cform').requestSubmit()`);await sleep(1500);
+  await ev(`document.querySelector('#f_name').value='Test';document.querySelector('#f_mail').value='test@przyklad.pl';document.querySelector('#f_url').value='firma.pl';document.querySelector('#f_note').value='uwaga';document.querySelector('#cform').requestSubmit()`);await sleep(1500);
   const f3=await ev(`[document.querySelector('#fstat').className,document.querySelector('#fstat').textContent,document.querySelector('#f_mail').value,document.querySelector('#f_note').value]`);
   ok('Formularz: serwer niedostępny → błąd, dane zostają',f3[0].includes('bad')&&f3[2]==='test@przyklad.pl'&&f3[3]==='uwaga',JSON.stringify(f3));
   // 500
   leadUrl='http://127.0.0.1:8787/fail';await open(W,H);calls=[];
-  await ev(`document.querySelector('#f_name').value='Test';document.querySelector('#f_mail').value='test@przyklad.pl';document.querySelector('#cform').requestSubmit()`);await sleep(800);
+  await ev(`document.querySelector('#f_name').value='Test';document.querySelector('#f_mail').value='test@przyklad.pl';document.querySelector('#f_url').value='firma.pl';document.querySelector('#cform').requestSubmit()`);await sleep(800);
   const f4=await ev(`[document.querySelector('#fstat').className,document.querySelector('#f_mail').value,(window.dataLayer||[]).some(e=>e.event==='lead_saved')]`);
   ok('Formularz: błąd serwera 500 → brak sukcesu, dane zostają',f4[0].includes('bad')&&f4[1]==='test@przyklad.pl'&&!f4[2],JSON.stringify(f4));
   // 422
   leadUrl='http://127.0.0.1:8787/422';await open(W,H);
-  await ev(`document.querySelector('#f_name').value='Test';document.querySelector('#f_mail').value='test@przyklad.pl';document.querySelector('#cform').requestSubmit()`);await sleep(800);
+  await ev(`document.querySelector('#f_name').value='Test';document.querySelector('#f_mail').value='test@przyklad.pl';document.querySelector('#f_url').value='firma.pl';document.querySelector('#cform').requestSubmit()`);await sleep(800);
   const f5=await ev(`[document.querySelector('#f_mail').getAttribute('aria-invalid'),document.querySelector('#f_mail_e').textContent]`);
   ok('Formularz: walidacja serwera 422 → błąd przy polu',f5[0]==='true',JSON.stringify(f5));
   // 429
   leadUrl='http://127.0.0.1:8787/429';await open(W,H);
-  await ev(`document.querySelector('#f_name').value='Test';document.querySelector('#f_mail').value='test@przyklad.pl';document.querySelector('#cform').requestSubmit()`);await sleep(800);
+  await ev(`document.querySelector('#f_name').value='Test';document.querySelector('#f_mail').value='test@przyklad.pl';document.querySelector('#f_url').value='firma.pl';document.querySelector('#cform').requestSubmit()`);await sleep(800);
   const f6=await ev(`document.querySelector('#fstat').textContent`);ok('Formularz: limit 429 → komunikat, dane zostają',/Za dużo prób/.test(f6),f6);
   // sukces + duplikat (to samo idempotencyKey)
   leadUrl='http://127.0.0.1:8787/ok';await open(W,H,{q:'?utm_source=test&utm_campaign=zima'});calls=[];
@@ -129,7 +133,7 @@ for(const W of [1440,768,390,360]){
   ok('Adres strony nie zawiera danych z formularza',!(await ev('location.href')).includes('przyklad'));
   // powtórka tego samego zgłoszenia po utracie odpowiedzi: ten sam klucz → 200 z tym samym id
   const key1=body.idempotencyKey;await ev(`sessionStorage.setItem('rezervly.leadKey',${JSON.stringify(key1)})`);calls=[];
-  await ev(`document.querySelector('#f_name').value='Test';document.querySelector('#f_mail').value='test@przyklad.pl';document.querySelector('#cform').requestSubmit()`);await sleep(800);
+  await ev(`document.querySelector('#f_name').value='Test';document.querySelector('#f_mail').value='test@przyklad.pl';document.querySelector('#f_url').value='firma.pl';document.querySelector('#cform').requestSubmit()`);await sleep(800);
   ok('Formularz: ponowienie z tym samym kluczem → ten sam numer zapytania (200)',calls.length===1&&calls[0].body.idempotencyKey===key1&&(await ev(`document.querySelector('#fstat').className`)).includes('ok'));
   await shot('1440-kontakt','#kontakt',W);
   // reduced motion: treść widoczna bez animacji
