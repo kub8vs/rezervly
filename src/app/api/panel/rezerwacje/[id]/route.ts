@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { audit } from "@/lib/audit";
-import { BookingError, cancelBooking, rescheduleBooking, sameGroup } from "@/lib/bookings";
+import { BookingError, cancelBooking, rescheduleBooking, sameGroup, TX } from "@/lib/bookings";
 import { prisma } from "@/lib/db";
 import { body, fail, handle, ok } from "@/lib/http";
 import { InvoiceBuyer, issueInvoice } from "@/lib/invoices";
@@ -97,7 +97,7 @@ export function PATCH(req: Request, { params }: { params: { id: string } }) {
             const back = await tx.voucherUse.aggregate({ where: { bookingId: x.id }, _sum: { amount: true } });
             const owed = x.voucherAmount - (back._sum.amount ?? 0);
             if (x.voucherCode && owed > 0 && !(await takeFromVoucher(tx, x.voucherCode, x.id, owed))) throw new BookingError("Bonu nie da się już użyć (wykorzystany albo anulowany). Dodaj nową rezerwację.");
-          });
+          }, TX);
         } catch (e) {
           if (e instanceof BookingError) return fail(e.message);
           return fail("Ten termin jest już zajęty. Dodaj rezerwację na inną godzinę.", 409);

@@ -97,7 +97,8 @@ export async function createBooking(input: NewBooking) {
     update: { name: input.name.trim(), ...(input.email?.trim() ? { email: input.email.trim() } : {}) },
   });
 
-  for (const ids of tries) {
+  let slowDb = false, retried = false;
+  for (const [k, ids] of tries.entries()) {
     const q = await quoteGroup(business, service, ids, input.start, input.code, panel);
     if (q.error) throw new BookingError(q.error);
     const online = q.total > 0 && (panel ? !!input.payOnline : business.payMode === "ONLINE" || (business.payMode === "BOTH" && !!input.payOnline));
@@ -149,7 +150,7 @@ export async function createBooking(input: NewBooking) {
           if (!count) throw new BookingError("Ten kod rabatowy właśnie się wyczerpał.");
         }
         return out;
-      });
+      }, TX);
       const booking = list[0];
       const codes = list.map((x) => x.code);
       if (input.createdBy) await audit(business.id, input.createdBy, "Nowa rezerwacja", `${codes.join(", ")} ${booking.name}`, booking.id);
@@ -172,9 +173,11 @@ export async function createBooking(input: NewBooking) {
       return { booking, bookings: list, paymentUrl: null as string | null, total: q.total };
     } catch (e) {
       if (e instanceof Overlap || isOverlap(e)) continue;
+      if (isTxTimeout(e)) { slowDb = true; if (!retried) { retried = true; tries.splice(k + 1, 0, ids); } continue; }
       throw e;
     }
   }
+  if (slowDb) { throw new BookingError("System chwilę dłużej odpowiada. Spróbuj jeszcze raz za kilka sekund."); }
   throw new BookingError(wanted.length > 1 ? "Któreś z wybranych stanowisk właśnie się zajęło. Wybierz inną godzinę." : "Ktoś właśnie zajął ten termin. Wybierz inną godzinę.");
 }
 
@@ -210,9 +213,10 @@ export async function rescheduleBooking(id: string, start: Date, opts: { actor: 
       const clash = await tx.booking.findFirst({ where: { resourceId: { in: ids }, id: { notIn: list.map((x) => x.id) }, status: { in: ACTIVE }, start: { lt: blockEnd }, blockEnd: { gt: start } } });
       if (clash) throw new Overlap();
       for (const x of list) await tx.booking.update({ where: { id: x.id }, data: { start, end, blockEnd, remindedAt: null, remind2hAt: null, ...(moveTo ? { resourceId: moveTo } : {}) } });
-    });
+    }, TX);
   } catch (e) {
     if (e instanceof Overlap || isOverlap(e)) throw new BookingError("Ten termin jest już zajęty. Wybierz inny.");
+    if (isTxTimeout(e)) throw new BookingError("System chwilę dłużej odpowiada. Spróbuj jeszcze raz za kilka sekund.");
     throw e;
   }
   const from = `${b0.start.toISOString()}`;
@@ -223,6 +227,13 @@ export async function rescheduleBooking(id: string, start: Date, opts: { actor: 
 }
 
 class Overlap extends Error {}
+
+/** Darmowa baza potrafi się budzić kilka sekund: dłuższe czekanie na połączenie i na transakcję. */
+export const TX = { maxWait: 10_000, timeout: 15_000 };
+/** P2028: transakcja wygasła (wycofana w całości, bon i kod też), można spróbować jeszcze raz. */
+function isTxTimeout(e: unknown) {
+  return e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2028";
+}
 
 function isOverlap(e: unknown) {
   const s = String((e as { message?: string })?.message ?? e);
@@ -236,7 +247,7 @@ export async function bookingPaid(id: string, ref: { provider: string; ref?: str
   const ids = first.groupId ? (await prisma.booking.findMany({ where: { groupId: first.groupId }, select: { id: true } })).map((x) => x.id) : [id];
   let count = 0;
   try {
-    ({ count } = await prisma.$transaction(async (tx) => tx.booking.updateMany({ where: { id: { in: ids }, status: { in: ["PENDING", "EXPIRED"] } }, data })));
+    ({ count } = await prisma.$transaction(async (tx) => tx.booking.updateMany({ where: { id: { in: ids }, status: { in: ["PENDING", "EXPIRED"] } }, data }), TX));
   } catch (e) {
     // zapłacił po wygaśnięciu, a termin zajął już ktoś inny: zostawiamy wpis do zwrotu
     if (!isOverlap(e)) throw e;
