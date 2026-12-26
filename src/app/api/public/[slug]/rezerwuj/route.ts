@@ -1,3 +1,4 @@
+import { isDemoTemplate } from "@/lib/demoSession";
 import { z } from "zod";
 import { createBooking } from "@/lib/bookings";
 import { prisma } from "@/lib/db";
@@ -27,6 +28,7 @@ export async function POST(req: Request, props: { params: Promise<{ slug: string
     const d = await body(req, Schema);
     if (d.www) return ok({ ok: true });
     const b = await prisma.business.findUnique({ where: { slug: params.slug } });
+    if (b && isDemoTemplate(b)) return fail("To jest wzorzec demo. Otwórz demo jeszcze raz, żeby dostać własną kopię.", 409);
     if (!b) return fail("Nie ma takiej firmy", 404);
     const service = await prisma.service.findFirst({ where: { id: d.serviceId, businessId: b.id, active: true } });
     if (!service) return fail("Ta usługa nie jest już dostępna.");

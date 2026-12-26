@@ -1,3 +1,4 @@
+import { isDemoTemplate } from "@/lib/demoSession";
 import { z } from "zod";
 import { cancelBooking, sameGroup } from "@/lib/bookings";
 import { prisma } from "@/lib/db";
@@ -12,6 +13,7 @@ export async function POST(req: Request, props: { params: Promise<{ slug: string
   return handle(async () => {
     const d = await body(req, Schema);
     const b = await prisma.booking.findFirst({ where: { code: d.code, token: d.token, business: { slug: params.slug } }, include: { business: true } });
+    if (b && isDemoTemplate(b.business)) return fail("To jest wzorzec demo. Otwórz demo jeszcze raz, żeby dostać własną kopię.", 409);
     if (!b) return fail("Nie znaleziono rezerwacji", 404);
     if (!["CONFIRMED", "PAID", "PENDING"].includes(b.status)) return fail("Ta rezerwacja jest już nieaktywna.");
     if (b.status !== "PENDING" && b.start.getTime() - Date.now() < b.business.cancelHours * 60 * MIN) return fail(`Odwołać online można najpóźniej ${b.business.cancelHours} h przed wizytą. Zadzwoń do nas.`);

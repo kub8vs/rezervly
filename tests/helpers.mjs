@@ -18,7 +18,13 @@ export function client() {
     if (data !== undefined) headers["content-type"] = "application/json";
     const r = await fetch(BASE + path, { method, headers, body: data === undefined ? undefined : JSON.stringify(data), redirect: "manual" });
     const set = r.headers.getSetCookie?.() ?? [];
-    for (const c of set) { const kv = c.split(";")[0]; if (kv.startsWith("dr_sesja=")) cookie = kv.endsWith("=") ? "" : kv; }
+    for (const c of set) {
+      const kv = c.split(";")[0]; const name = kv.split("=")[0];
+      if (name !== "dr_sesja" && name !== "rz_demo") continue;
+      const jar = new Map(cookie ? cookie.split("; ").map((x) => [x.split("=")[0], x]) : []);
+      if (kv.endsWith("=") || /max-age=0/i.test(c)) jar.delete(name); else jar.set(name, kv);
+      cookie = [...jar.values()].join("; ");
+    }
     const text = await r.text();
     let json = null; try { json = JSON.parse(text); } catch {}
     return { status: r.status, json, text, location: r.headers.get("location") };

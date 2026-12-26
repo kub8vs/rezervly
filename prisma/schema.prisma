@@ -48,6 +48,12 @@ model Business {
   voucherMonths   Int       @default(12)
   // Firma demonstracyjna: bramka testowa także na produkcji, SMS-y i maile tylko do logu
   demo            Boolean   @default(false)
+  // Sesja demo jednego odwiedzającego: kopia danych startowych, wygasa i jest sprzątana
+  demoExpiresAt   DateTime?
+  demoLastCode    String? // ostatnia rezerwacja gościa w tej sesji (przełącznik Gość / Właściciel)
+  // Asystent rezerwacji (uprawnienie booking_assistant): plan "Pro" albo demo, plus świadome włączenie przez firmę (domyślnie wyłączony)
+  assistantOn     Boolean   @default(false)
+  assistantFaq    Json? // opublikowane pytania i odpowiedzi obiektu: jedyne źródło FAQ asystenta
   // Rabat grupowy: [{"minResources":3,"maxDurationMin":60,"percent":10,"label":"3+ stanowiska"}]
   groupRules      Json      @default("[]")
   // Promocje: [{"weekdays":[1,2,3],"from":"12:00","to":"16:00","percent":20,"label":"Happy hours"}]
@@ -75,6 +81,8 @@ model Business {
   sales           Sale[]
   settlements     Settlement[]
   notifications   NotificationLog[]
+
+  @@index([demoExpiresAt])
 }
 
 model User {
@@ -476,21 +484,106 @@ model Job {
 
 // Zapytanie ze strony produktu Rezervly (formularz). Klucz ponowienia chroni przed dublami.
 model Lead {
-  id        String   @id @default(cuid())
-  idemKey   String   @unique
-  name      String
-  email     String
-  website   String?
-  noWebsite Boolean  @default(false)
-  note      String?
-  plan      String?
-  billing   String?
-  setup     String?
-  utm       Json?
-  ip        String?
-  createdAt DateTime @default(now())
+  id              String    @id @default(cuid())
+  idemKey         String    @unique
+  kind            String    @default("FOUNDING") // FOUNDING | WAITLIST | CONTACT
+  name            String
+  email           String
+  company         String?
+  phone           String?
+  website         String?
+  noWebsite       Boolean   @default(false)
+  industry        String?
+  intake          String? // jak dziś przyjmują zapisy
+  scale           String?
+  problem         String?
+  desiredDate     String?
+  interviews      Boolean   @default(false)
+  waitlistConsent Boolean   @default(false)
+  note            String?
+  plan            String?
+  billing         String?
+  setup           String?
+  utm             Json?
+  source          String?
+  ip              String?
+  // NEW → QUALIFIED → DEMO_DONE → OFFER_SENT → PARTNER → ONBOARDING → ACTIVE; także WAITLIST, REJECTED, PAUSED, CANCELLED
+  status          String    @default("NEW")
+  owner           String?
+  notes           String?
+  nextActionAt    DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now()) @updatedAt
 
   @@index([email, createdAt])
+  @@index([status, nextActionAt])
+}
+
+model LeadEvent {
+  id      String   @id @default(cuid())
+  leadId  String
+  at      DateTime @default(now())
+  actor   String
+  action  String
+  details String?
+
+  @@index([leadId, at])
+}
+
+// Tryb premiery: jeden wiersz (id = "main"), wspólny dla strony, API i operatora. Zmiana tylko przez operatora, z historią.
+model LaunchConfig {
+  id            String    @id @default("main")
+  mode          String    @default("FOUNDING_PARTNERS") // FOUNDING_PARTNERS | WAITLIST | PUBLIC_LAUNCH
+  seatsTotal    Int       @default(5)
+  holdHours     Int       @default(72) // jak długo miejsce czeka na wpłatę po akceptacji oferty
+  terms         Json? // warunki programu: { approved: bool, items: string[] }
+  formOpen      Boolean   @default(true) // operator może zamknąć nabór wcześniej
+  updatedBy     String?
+  updatedAt     DateTime  @default(now()) @updatedAt
+}
+
+model LaunchChange {
+  id     String   @id @default(cuid())
+  at     DateTime @default(now())
+  actor  String
+  field  String
+  before String?
+  after  String?
+}
+
+// Miejsce w programie Founding Partners. HELD = czasowo zajęte (oferta przyjęta, czeka na wpłatę), TAKEN = partner przyjęty.
+model PartnerSeat {
+  id        String    @id @default(cuid())
+  orderId   String    @unique
+  status    String // HELD | TAKEN | RELEASED
+  heldUntil DateTime?
+  takenAt   DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([status])
+}
+
+// Zadania kontrolne po starcie wdrożenia: dzień 1, 3, 7, 14, 21, 30.
+model OnboardingTask {
+  id      String    @id @default(cuid())
+  orderId String
+  day     Int
+  title   String
+  dueAt   DateTime
+  doneAt  DateTime?
+  doneBy  String?
+
+  @@unique([orderId, day])
+  @@index([dueAt, doneAt])
+}
+
+// Pomiary bez danych osobowych: tylko licznik zdarzenia na dzień.
+model MetricDaily {
+  day   String // RRRR-MM-DD (czas polski)
+  event String
+  count Int    @default(0)
+
+  @@id([day, event])
 }
 
 // Moduł zamówień B2B (sprzedaż Rezervly firmom). Kwoty wpisuje operator w ofercie: w kodzie nie ma cennika.
@@ -512,6 +605,7 @@ model Offer {
   acceptedBy  String?
   acceptedAt  DateTime?
   leadId      String?
+  program     String? // FOUNDING = oferta z programu Founding Partners (liczy się do limitu miejsc)
   createdBy   String
   createdAt   DateTime  @default(now())
   order       Order?

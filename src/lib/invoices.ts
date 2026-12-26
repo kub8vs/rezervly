@@ -33,6 +33,7 @@ export const InvoiceBuyer = z.object({
 export type InvoiceBuyer = z.infer<typeof InvoiceBuyer>;
 
 async function api<T>(b: Creds, path: string, body?: unknown): Promise<T> {
+  if ((b as { demo?: boolean }).demo) throw Object.assign(new Error("W demo faktury są symulowane."), { expose: true });
   const token = open(b.invoiceToken!);
   const r = await fetch(`${host(b)}${path}`, {
     method: body === undefined ? "GET" : "POST",

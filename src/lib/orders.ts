@@ -12,6 +12,8 @@ import { slugify } from "./http";
 import { recordPayment } from "./money";
 import { appUrl, mail, sendEmail } from "./notify";
 import { template } from "./templates";
+import { countMetric, holdSeat, takeSeat } from "./launch";
+import { openCase } from "./money";
 
 export const ordersEnabled = () => process.env.ORDERS_ENABLED === "1" || !isProduction();
 export const testPaymentsForOrders = () => !isProduction();
@@ -36,6 +38,7 @@ export const STAGES = [
   ["MIGRATION", "Przeniesienie danych (np. z Booksy)"],
   ["TRAINING", "Rozmowa i szkolenie, instrukcja"],
   ["LIVE", "Działa u klienta"],
+  ["NO_SEAT", "Wpłata bez miejsca w programie (sprawa do rozliczenia)"],
 ] as const;
 export type Stage = (typeof STAGES)[number][0];
 
@@ -54,17 +57,23 @@ export const LAUNCH = [
 
 export class OrderError extends Error { readonly expose = true; constructor(m: string, readonly status = 409) { super(m); } }
 
-export async function createOffer(d: { company: string; contact: string; email: string; phone?: string | null; website?: string | null; industry?: string; versions: Version[]; note?: string | null; days: number; leadId?: string | null }, by: string) {
+export async function createOffer(d: { company: string; contact: string; email: string; phone?: string | null; website?: string | null; industry?: string; versions: Version[]; note?: string | null; days: number; leadId?: string | null; program?: "FOUNDING" | null }, by: string) {
   if (!d.versions.length) throw new OrderError("Dodaj co najmniej jedną wersję oferty.", 422);
   if (new Set(d.versions.map((v) => v.key)).size !== d.versions.length) throw new OrderError("Wersje muszą mieć różne klucze.", 422);
-  return prisma.offer.create({
-    data: { token: newToken(24), company: d.company, contact: d.contact, email: d.email.toLowerCase(), phone: d.phone ?? null, website: d.website ?? null, industry: d.industry ?? "inne", versions: d.versions, note: d.note ?? null, expiresAt: new Date(Date.now() + d.days * 864e5), leadId: d.leadId ?? null, createdBy: by },
+  const offer = await prisma.offer.create({
+    data: { token: newToken(24), company: d.company, contact: d.contact, email: d.email.toLowerCase(), phone: d.phone ?? null, website: d.website ?? null, industry: d.industry ?? "inne", versions: d.versions, note: d.note ?? null, expiresAt: new Date(Date.now() + d.days * 864e5), leadId: d.leadId ?? null, program: d.program ?? null, createdBy: by },
   });
+  if (d.leadId) {
+    await prisma.lead.updateMany({ where: { id: d.leadId }, data: { status: "OFFER_SENT" } });
+    await prisma.leadEvent.create({ data: { leadId: d.leadId, actor: by, action: "Oferta", details: `prywatna oferta${d.program === "FOUNDING" ? " (Founding Partners)" : ""}, ważna ${d.days} dni` } });
+  }
+  await countMetric("offer_sent").catch(() => {});
+  return offer;
 }
 
 /** Akceptacja przez klienta: jedno zamówienie na ofertę, nawet przy podwójnym kliknięciu (unikalny offerId). */
 export async function acceptOffer(token: string, key: string, name: string) {
-  return prisma.$transaction(async (tx) => {
+  const res = await prisma.$transaction(async (tx) => {
     const rows = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "Offer" WHERE token = ${token} FOR UPDATE`;
     if (!rows.length) throw new OrderError("Nie ma takiej oferty.", 404);
     const o = await tx.offer.findUniqueOrThrow({ where: { id: rows[0].id }, include: { order: true } });
@@ -74,8 +83,14 @@ export async function acceptOffer(token: string, key: string, name: string) {
     const v = (o.versions as Version[]).find((x) => x.key === key);
     if (!v) throw new OrderError("Wybierz jedną z wersji oferty.", 422);
     await tx.offer.update({ where: { id: o.id }, data: { status: "ACCEPTED", acceptedKey: key, acceptedBy: name, acceptedAt: new Date() } });
-    return tx.order.create({ data: { offerId: o.id, version: v.name, setup: v.setup, monthly: v.monthly, payStatus: v.setup === 0 ? "PAID" : "AWAITING_PAYMENT", paidAt: v.setup === 0 ? new Date() : null } });
+    const order = await tx.order.create({ data: { offerId: o.id, version: v.name, setup: v.setup, monthly: v.monthly, payStatus: v.setup === 0 ? "PAID" : "AWAITING_PAYMENT", paidAt: v.setup === 0 ? new Date() : null } });
+    // program Founding Partners: przyjęta oferta czasowo zajmuje miejsce (brak miejsca = odmowa, transakcja się cofa)
+    if (o.program === "FOUNDING") await holdSeat(tx, order.id);
+    if (o.leadId) await tx.lead.updateMany({ where: { id: o.leadId }, data: { status: "PARTNER" } });
+    return Object.assign(order, { fresh: true });
   });
+  if ("fresh" in res) await countMetric("offer_accepted").catch(() => {});
+  return res;
 }
 
 /**
@@ -90,6 +105,12 @@ export async function orderPaid(orderId: string, p: { provider: string; ref: str
     if (o.businessId) return { order: o, invite: null as null | { email: string; token: string; business: string } };
     if (p.amount !== o.setup || (p.currency ?? "PLN") !== "PLN") throw new OrderError(`Kwota wpłaty ${p.amount} nie zgadza się z zamówieniem ${o.setup}.`, 422);
     await recordPayment({ businessId: "b2b", provider: p.provider, ref: p.ref, kind: "PAID", amount: p.amount }, tx);
+    if (o.offer.program === "FOUNDING" && !(await takeSeat(tx, o.id))) {
+      // wpłata po wygaśnięciu blokady, a miejsc już nie ma: zapisujemy wpłatę i otwieramy widoczną sprawę, bez konta
+      const order = await tx.order.update({ where: { id: o.id }, data: { payStatus: "PAID", paidAt: new Date(), payRef: p.ref, stage: "NO_SEAT" } });
+      await openCase({ businessId: "b2b", kind: "LATE_PAYMENT", amount: p.amount, by: "system", reason: `Founding Partners: ${o.offer.company} zapłacił po wygaśnięciu rezerwacji miejsca, a wolnych miejsc nie ma. Zwrot albo lista oczekujących (zamówienie ${o.id}).` }, tx);
+      return { order, invite: null };
+    }
     const t = template(o.offer.industry);
     let slug = slugify(o.offer.company);
     for (let i = 2; await tx.business.findUnique({ where: { slug } }); i++) slug = `${slugify(o.offer.company)}-${i}`;
@@ -138,5 +159,21 @@ export async function setStage(orderId: string, stage: Stage) {
     const miss = LAUNCH.filter(([k]) => !c[k]).map(([, l]) => l);
     if (miss.length) throw new OrderError(`Lista startowa niepełna: ${miss.join("; ")}`, 422);
   }
-  return prisma.order.update({ where: { id: orderId }, data: { stage } });
+  const upd = await prisma.order.update({ where: { id: orderId }, data: { stage } });
+  if (stage === "LIVE") {
+    // zadania kontrolne po starcie (idempotentnie: unikalne orderId+day)
+    const start = Date.now();
+    for (const [day, title] of TASKS) await prisma.onboardingTask.upsert({ where: { orderId_day: { orderId, day } }, create: { orderId, day, title, dueAt: new Date(start + day * 864e5) }, update: {} });
+    if (o.stage !== "LIVE") await countMetric("partner_active").catch(() => {});
+  }
+  return upd;
 }
+
+export const TASKS: [number, string][] = [
+  [1, "Dzień 1: telefon, czy pierwsze rezerwacje przyszły bez problemu"],
+  [3, "Dzień 3: przegląd kalendarza i spraw z recepcją"],
+  [7, "Dzień 7: krótka rozmowa o tym, co przeszkadza"],
+  [14, "Dzień 14: sprawdzenie płatności, bonów i rozliczeń"],
+  [21, "Dzień 21: lista poprawek i priorytetów od klienta"],
+  [30, "Dzień 30: podsumowanie, opinia, decyzja o dalszej współpracy"],
+];
