@@ -14,7 +14,7 @@ export function POST(req: Request) {
   return handle(async () => {
     if (await limitedShared(req, "reset-new", 10)) return fail("Za dużo prób. Odczekaj chwilę.", 429);
     const d = await body(req, Schema);
-    const u = await useToken(d.token, "RESET");
+    const u = await useToken(d.token, ["RESET", "INVITE"]);
     if (!u || !u.active) return fail("Link wygasł albo był już użyty. Poproś o nowy.", 410);
     const upd = await prisma.user.update({ where: { id: u.id }, data: { passwordHash: await bcrypt.hash(d.haslo, 10), sessionVersion: { increment: 1 }, emailVerifiedAt: u.emailVerifiedAt ?? new Date() } });
     await audit(u.businessId, u.email, "Nowe hasło (link z maila)", u.email);

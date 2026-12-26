@@ -492,3 +492,50 @@ model Lead {
 
   @@index([email, createdAt])
 }
+
+// Moduł zamówień B2B (sprzedaż Rezervly firmom). Kwoty wpisuje operator w ofercie: w kodzie nie ma cennika.
+// Sprzedaż wyłączona, dopóki nie ma ORDERS_ENABLED=1 (do zatwierdzenia cennika i regulaminu przez kuba).
+model Offer {
+  id          String    @id @default(cuid())
+  token       String    @unique // prywatny link /oferta/<token>
+  company     String
+  contact     String
+  email       String
+  phone       String?
+  website     String?
+  industry    String    @default("inne")
+  versions    Json // [{ key, name, setup, monthly, months, features[] }] – grosze, wpisane przez operatora
+  note        String?
+  expiresAt   DateTime
+  status      String    @default("SENT") // SENT | ACCEPTED | EXPIRED | CANCELLED
+  acceptedKey String?
+  acceptedBy  String?
+  acceptedAt  DateTime?
+  leadId      String?
+  createdBy   String
+  createdAt   DateTime  @default(now())
+  order       Order?
+}
+
+model Order {
+  id         String    @id @default(cuid())
+  offerId    String    @unique
+  offer      Offer     @relation(fields: [offerId], references: [id])
+  version    String
+  setup      Int // grosze: opłata wdrożeniowa do zapłaty teraz
+  monthly    Int // grosze: abonament (rozliczany osobno, Stripe – jeszcze niepodłączony)
+  // AWAITING_PAYMENT | PAID | FAILED | CANCELLED | REFUNDED
+  payStatus  String    @default("AWAITING_PAYMENT")
+  payRef     String?   @unique
+  paidAt     DateTime?
+  businessId String?   @unique // dokładnie jedna firma na opłacone wdrożenie
+  // PAID → ACCOUNT → CONFIG → WIDGET → MIGRATION → TRAINING → LIVE
+  stage      String    @default("NEW")
+  checklist  Json      @default("{}")
+  owner      String? // operator prowadzący wdrożenie
+  notes      String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([payStatus, stage])
+}

@@ -6,19 +6,19 @@ import { appUrl, mail, sendEmail } from "./notify";
 const HOUR = 3600e3;
 
 /** Tworzy jednorazowy link (reset hasła 1 h, potwierdzenie maila 7 dni). Wcześniejsze linki tego rodzaju tracą ważność. */
-export async function issueToken(userId: string, kind: "RESET" | "VERIFY") {
+export async function issueToken(userId: string, kind: "RESET" | "VERIFY" | "INVITE", db: Pick<typeof prisma, "authToken"> = prisma) {
   const t = newToken(24);
-  await prisma.$transaction([
-    prisma.authToken.updateMany({ where: { userId, kind, usedAt: null }, data: { usedAt: new Date() } }),
-    prisma.authToken.create({ data: { userId, kind, tokenHash: tokenHash(t), expiresAt: new Date(Date.now() + (kind === "RESET" ? 1 : 168) * HOUR) } }),
-  ]);
+  // zaproszenie właściciela po zakupie (INVITE) działa 7 dni, tak jak potwierdzenie maila
+  await db.authToken.updateMany({ where: { userId, kind, usedAt: null }, data: { usedAt: new Date() } });
+  await db.authToken.create({ data: { userId, kind, tokenHash: tokenHash(t), expiresAt: new Date(Date.now() + (kind === "RESET" ? 1 : 168) * HOUR) } });
   return t;
 }
 
 /** Zużywa token: zwraca użytkownika albo null (zły, wygasły, użyty). Atomowo: jeden token = jedno użycie. */
-export async function useToken(t: string, kind: "RESET" | "VERIFY") {
+export async function useToken(t: string, kind: "RESET" | "VERIFY" | ("RESET" | "INVITE")[]) {
   const row = await prisma.authToken.findUnique({ where: { tokenHash: tokenHash(t) } });
-  if (!row || row.kind !== kind || row.usedAt || row.expiresAt < new Date()) return null;
+  const kinds: string[] = Array.isArray(kind) ? kind : [kind];
+  if (!row || !kinds.includes(row.kind) || row.usedAt || row.expiresAt < new Date()) return null;
   const { count } = await prisma.authToken.updateMany({ where: { id: row.id, usedAt: null }, data: { usedAt: new Date() } });
   if (!count) return null;
   return prisma.user.findUnique({ where: { id: row.userId }, include: { business: true } });
