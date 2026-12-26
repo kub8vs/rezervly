@@ -1,0 +1,232 @@
+[
+ [
+  "OK ",
+  "1440px: pierwszy ekran bez intro, H1 i CTA widoczne",
+  "{\"h1\":\"Rezerwacje online na Twojej stronie\",\"op\":\"1\",\"inView\":true,\"cta\":[\"Wypróbuj rezerwację\",\"Zobacz, jak wdrażamy\"],\"devTop\":218,\"intro\":false}"
+ ],
+ [
+  "OK ",
+  "1440px: brak poziomego przewijania",
+  "scrollWidth 1440"
+ ],
+ [
+  "OK ",
+  "1440px: demo grupy, dwa stanowiska → wspólny termin → wynik w recepcji",
+  "{\"free\":6,\"blocked\":6,\"t\":\"Gokart 2 + Gokart 3\",\"news\":2,\"card\":\"Nowa rezerwacja grupy\",\"view\":\"g\",\"ev\":[\"demo_started\",\"demo_completed\"]}"
+ ],
+ [
+  "OK ",
+  "1440px: pulpit demo ukryty domyślnie i otwiera się przyciskiem",
+  "[true,false,true]"
+ ],
+ [
+  "OK ",
+  "1440px: bez wyboru żaden plan nie jest przypisany",
+  "[0,\"Nie wybrano jeszcze wersji · Wdrożenie przez Rezervly\",\"Wersjanie wybranoRozliczeniemiesięcznieWdrożenieWdrożenie przez RezervlyZmień\"]"
+ ],
+ [
+  "OK ",
+  "1440px: plan, okres i wdrożenie zostają po odświeżeniu i są w formularzu",
+  "{\"zapis\":\"{\\\"wer\\\":\\\"Plus\\\",\\\"okres\\\":\\\"y\\\",\\\"wdr\\\":\\\"opiekun\\\"}\",\"po\":[\"Plus\",\"y\",\"opiekun\",\"WersjaPlusRozliczenierok z góryWdrożenieMam opiekuna stronyZmień\"]}"
+ ],
+ [
+  "OK ",
+  "1440px: po powrocie (wstecz) wybór zostaje",
+  "[true,\"Plus\"]"
+ ],
+ [
+  "OK ",
+  "1440px: klawiatura, strzałki zmieniają wersję i fokus",
+  "[\"Pro\",\"Pro\"]"
+ ],
+ [
+  "OK ",
+  "1440px: widoczny fokus na przyciskach demo",
+  "[true,\"solid\",\"2px\"]"
+ ],
+ [
+  "OK ",
+  "Formularz: brak e-maila → błąd przy polu i fokus",
+  "[\"true\",\"Wpisz poprawny adres e-mail.\",\"f_mail\"]"
+ ],
+ [
+  "OK ",
+  "Formularz: „Nie mam jeszcze strony” wyłącza pole adresu",
+  ""
+ ],
+ [
+  "OK ",
+  "Formularz: serwer niedostępny → błąd, dane zostają",
+  "[\"fstat bad\",\"Nie udało się zapisać zapytania. Twoje dane zostały w formularzu, spróbuj ponownie za chwilę.\",\"test@przyklad.pl\",\"uwaga\"]"
+ ],
+ [
+  "OK ",
+  "Formularz: błąd serwera 500 → brak sukcesu, dane zostają",
+  "[\"fstat bad\",\"test@przyklad.pl\",false]"
+ ],
+ [
+  "OK ",
+  "Formularz: walidacja serwera 422 → błąd przy polu",
+  "[\"true\",\"Ten adres e-mail wygląda na niepoprawny.\"]"
+ ],
+ [
+  "OK ",
+  "Formularz: limit 429 → komunikat, dane zostają",
+  "Za dużo prób w krótkim czasie. Spróbuj ponownie za kilka minut. Twoje dane zostały w formularzu."
+ ],
+ [
+  "OK ",
+  "Formularz: sukces dopiero po zapisie (201 z id), podwójne kliknięcie = jedno żądanie",
+  "{\"f7\":[\"fstat ok\",\"Zapisaliśmy Twoje zapytanie (nr XX25K5). Odezwiemy się na podany adres e-mail z planem wdrożenia.\",\"\",[{\"event\":\"lead_saved\",\"ts\":1798316824867,\"plan\":\"Plus\",\"okres\":\"y\",\"wdrozenie\":\"opiekun\"}]],\"calls\":1}"
+ ],
+ [
+  "OK ",
+  "Formularz: wysyła wybór klienta, źródło kampanii i klucz idempotencji",
+  "{\"name\":\"Test\",\"email\":\"test@przyklad.pl\",\"website\":\"firma.pl\",\"noWebsite\":false,\"note\":null,\"plan\":\"Plus\",\"billing\":\"y\",\"setup\":\"opiekun\",\"utm\":{\"source\":\"test\",\"campaign\":\"zima\"},\"idempotencyKey\":\"d247e867-6522-46fa-8ce4-6ea3b4e42209\"}"
+ ],
+ [
+  "OK ",
+  "Zdarzenia bez danych osobowych",
+  "[{\"event\":\"lead_saved\",\"ts\":1798316824867,\"plan\":\"Plus\",\"okres\":\"y\",\"wdrozenie\":\"opiekun\"}]"
+ ],
+ [
+  "OK ",
+  "Adres strony nie zawiera danych z formularza",
+  ""
+ ],
+ [
+  "OK ",
+  "Formularz: ponowienie z tym samym kluczem → ten sam numer zapytania (200)",
+  ""
+ ],
+ [
+  "OK ",
+  "prefers-reduced-motion: cała treść widoczna bez przewijania animacji",
+  "{\"hidden\":0,\"total\":25}"
+ ],
+ [
+  "OK ",
+  "768px: pierwszy ekran bez intro, H1 i CTA widoczne",
+  "{\"h1\":\"Rezerwacje online na Twojej stronie\",\"op\":\"1\",\"inView\":true,\"cta\":[\"Wypróbuj rezerwację\",\"Zobacz, jak wdrażamy\"],\"devTop\":500,\"intro\":false}"
+ ],
+ [
+  "OK ",
+  "768px: brak poziomego przewijania",
+  "scrollWidth 768"
+ ],
+ [
+  "OK ",
+  "768px: demo grupy, dwa stanowiska → wspólny termin → wynik w recepcji",
+  "{\"free\":6,\"blocked\":6,\"t\":\"Gokart 2 + Gokart 3\",\"news\":2,\"card\":\"Nowa rezerwacja grupy\",\"view\":\"r\",\"ev\":[\"demo_started\",\"demo_completed\"]}"
+ ],
+ [
+  "OK ",
+  "768px: po rezerwacji widok przełącza się na kartę Recepcja",
+  "r"
+ ],
+ [
+  "OK ",
+  "768px: karty Gość/Recepcja przełączają widok",
+  "[\"block\",\"none\"]"
+ ],
+ [
+  "OK ",
+  "768px: pulpit demo ukryty domyślnie i otwiera się przyciskiem",
+  "[true,false,true]"
+ ],
+ [
+  "OK ",
+  "768px: bez wyboru żaden plan nie jest przypisany",
+  "[0,\"Nie wybrano jeszcze wersji · Wdrożenie przez Rezervly\",\"Wersjanie wybranoRozliczeniemiesięcznieWdrożenieWdrożenie przez RezervlyZmień\"]"
+ ],
+ [
+  "OK ",
+  "768px: plan, okres i wdrożenie zostają po odświeżeniu i są w formularzu",
+  "{\"zapis\":\"{\\\"wer\\\":\\\"Plus\\\",\\\"okres\\\":\\\"y\\\",\\\"wdr\\\":\\\"opiekun\\\"}\",\"po\":[\"Plus\",\"y\",\"opiekun\",\"WersjaPlusRozliczenierok z góryWdrożenieMam opiekuna stronyZmień\"]}"
+ ],
+ [
+  "OK ",
+  "390px: pierwszy ekran bez intro, H1 i CTA widoczne",
+  "{\"h1\":\"Rezerwacje online na Twojej stronie\",\"op\":\"1\",\"inView\":true,\"cta\":[\"Wypróbuj rezerwację\",\"Zobacz, jak wdrażamy\"],\"devTop\":607,\"intro\":false}"
+ ],
+ [
+  "OK ",
+  "390px: brak poziomego przewijania",
+  "scrollWidth 390"
+ ],
+ [
+  "OK ",
+  "390px: demo grupy, dwa stanowiska → wspólny termin → wynik w recepcji",
+  "{\"free\":6,\"blocked\":6,\"t\":\"Gokart 2 + Gokart 3\",\"news\":2,\"card\":\"Nowa rezerwacja grupy\",\"view\":\"r\",\"ev\":[\"demo_started\",\"demo_completed\"]}"
+ ],
+ [
+  "OK ",
+  "390px: po rezerwacji widok przełącza się na kartę Recepcja",
+  "r"
+ ],
+ [
+  "OK ",
+  "390px: karty Gość/Recepcja przełączają widok",
+  "[\"block\",\"none\"]"
+ ],
+ [
+  "OK ",
+  "390px: pulpit demo ukryty domyślnie i otwiera się przyciskiem",
+  "[true,false,true]"
+ ],
+ [
+  "OK ",
+  "390px: bez wyboru żaden plan nie jest przypisany",
+  "[0,\"Nie wybrano jeszcze wersji · Wdrożenie przez Rezervly\",\"Wersjanie wybranoRozliczeniemiesięcznieWdrożenieWdrożenie przez RezervlyZmień\"]"
+ ],
+ [
+  "OK ",
+  "390px: plan, okres i wdrożenie zostają po odświeżeniu i są w formularzu",
+  "{\"zapis\":\"{\\\"wer\\\":\\\"Plus\\\",\\\"okres\\\":\\\"y\\\",\\\"wdr\\\":\\\"opiekun\\\"}\",\"po\":[\"Plus\",\"y\",\"opiekun\",\"WersjaPlusRozliczenierok z góryWdrożenieMam opiekuna stronyZmień\"]}"
+ ],
+ [
+  "OK ",
+  "360px: pierwszy ekran bez intro, H1 i CTA widoczne",
+  "{\"h1\":\"Rezerwacje online na Twojej stronie\",\"op\":\"1\",\"inView\":true,\"cta\":[\"Wypróbuj rezerwację\",\"Zobacz, jak wdrażamy\"],\"devTop\":622,\"intro\":false}"
+ ],
+ [
+  "OK ",
+  "360px: brak poziomego przewijania",
+  "scrollWidth 360"
+ ],
+ [
+  "OK ",
+  "360px: demo grupy, dwa stanowiska → wspólny termin → wynik w recepcji",
+  "{\"free\":6,\"blocked\":6,\"t\":\"Gokart 2 + Gokart 3\",\"news\":2,\"card\":\"Nowa rezerwacja grupy\",\"view\":\"r\",\"ev\":[\"demo_started\",\"demo_completed\"]}"
+ ],
+ [
+  "OK ",
+  "360px: po rezerwacji widok przełącza się na kartę Recepcja",
+  "r"
+ ],
+ [
+  "OK ",
+  "360px: karty Gość/Recepcja przełączają widok",
+  "[\"block\",\"none\"]"
+ ],
+ [
+  "OK ",
+  "360px: pulpit demo ukryty domyślnie i otwiera się przyciskiem",
+  "[true,false,true]"
+ ],
+ [
+  "OK ",
+  "360px: bez wyboru żaden plan nie jest przypisany",
+  "[0,\"Nie wybrano jeszcze wersji · Wdrożenie przez Rezervly\",\"Wersjanie wybranoRozliczeniemiesięcznieWdrożenieWdrożenie przez RezervlyZmień\"]"
+ ],
+ [
+  "OK ",
+  "360px: plan, okres i wdrożenie zostają po odświeżeniu i są w formularzu",
+  "{\"zapis\":\"{\\\"wer\\\":\\\"Plus\\\",\\\"okres\\\":\\\"y\\\",\\\"wdr\\\":\\\"opiekun\\\"}\",\"po\":[\"Plus\",\"y\",\"opiekun\",\"WersjaPlusRozliczenierok z góryWdrożenieMam opiekuna stronyZmień\"]}"
+ ],
+ [
+  "OK ",
+  "Brak błędów JavaScript w trakcie testów",
+  "[]"
+ ]
+]

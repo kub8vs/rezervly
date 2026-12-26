@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
+<script>document.documentElement.classList.add('js')</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rezervly · rezerwacje w Twojej stronie</title>
+<title>Rezervly · rezerwacje online na Twojej stronie</title>
 <meta name="claude:search" content="Strona produktu Rezervly: system rezerwacji i płatności wbudowany w stronę firmy, z panelem, aplikacją na telefon i asystentem AI. Duże zaokrąglone panele w granacie i jasnym błękicie, interaktywne demo na ekranie w stylu macOS, rozwijane moduły, karty pakietów, aplikacja z rolami, czat AI, FAQ i formularz. Helvetica Neue.">
 <style>
 /* ============ USTAWIENIA ============ */
@@ -31,8 +32,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lead{color:var(--fg2);font-size:18px;max-width:520px}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:500;color:var(--fg2);margin-bottom:22px;text-transform:uppercase;letter-spacing:.08em}
 .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--hl)}
-.rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
-.rv.in{opacity:1;transform:none}
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
 section{position:relative}
 .sec{padding:130px 0}
 .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap;margin-bottom:56px}
@@ -802,70 +803,216 @@ footer.pan{padding:70px 50px 30px}
  .fcols{grid-template-columns:repeat(2,minmax(0,1fr))}
  .qi .a p{padding-right:4px}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}#intro{display:none}.hero .ln,.hero .tag,.hero .sub,.hero .cta,.hstats{opacity:1;transform:none}.stmt span{color:var(--fg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.hero .ln,.hero .tag,.hero .sub,.hero .cta,.hstats{opacity:1;transform:none}.stmt span{color:var(--fg)}}
+
+/* ===== v7: plan wdrożenia ===== */
+.skip{position:absolute;left:12px;top:-60px;z-index:300;background:#fff;color:var(--ink);padding:10px 16px;border-radius:999px;box-shadow:0 6px 24px rgba(16,24,32,.2)}
+.skip:focus{top:12px}
+:focus-visible{outline:2px solid var(--steel);outline-offset:3px}
+.dk :focus-visible{outline-color:var(--mist)}
+/* hero: tekst + urządzenia */
+.hero .hgrid{position:relative;z-index:2;flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center;padding:130px 56px 50px;max-width:1400px;margin:0 auto;width:100%}
+.hero .txt{padding:0;align-items:flex-start;text-align:left;justify-content:center}
+.hero h1{font-size:clamp(42px,5.6vw,88px);line-height:1}
+.hero p.sub{margin:26px 0 0;max-width:540px}
+.hero .cta{justify-content:flex-start}
+.hstats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.devs{position:relative;height:440px}
+.lap{position:absolute;right:0;top:20px;width:min(560px,100%)}
+.lscr{background:#0d151d;border-radius:14px 14px 4px 4px;padding:12px;box-shadow:0 0 0 8px #1d2a36,0 40px 80px rgba(5,10,15,.45);aspect-ratio:16/10.4;overflow:hidden;color:#e8eff3}
+.lbase{height:14px;margin:0 -28px;background:linear-gradient(#2a3a49,#16212b);border-radius:0 0 14px 14px}
+.lbar{display:flex;justify-content:space-between;font-size:12px;padding:4px 6px 10px;border-bottom:1px solid rgba(184,208,222,.14);margin-bottom:8px}
+.lx{color:#8aa2b4}
+.lgrid{display:grid;grid-template-columns:52px repeat(3,minmax(0,1fr));gap:5px;font-size:11.5px}
+.lgrid span{min-height:46px;border-radius:6px;padding:6px 8px;background:rgba(184,208,222,.05)}
+.lgrid .lh,.lgrid .lt{background:none;min-height:0;color:#8aa2b4;padding:2px 4px}
+.lgrid .lt{padding-top:8px}
+.lgrid .bk1{background:#1d2d3c;border-left:3px solid #7394AC}
+.lgrid .ng{background:#B8D0DE;color:#101820;font-weight:600;border-left:3px solid #fff}
+.ph{position:absolute;left:0;bottom:0;width:200px;aspect-ratio:9/19;border-radius:34px;padding:9px;background:linear-gradient(150deg,#3b4e60,#0b1117);box-shadow:0 30px 70px rgba(5,10,15,.55),inset 0 0 0 1px rgba(240,245,247,.15)}
+.pscr{height:100%;border-radius:26px;background:#F0F5F7;color:#101820;padding:34px 14px 14px;display:flex;flex-direction:column;gap:12px;font-size:12px}
+.pt1{font-weight:600;font-size:15px;letter-spacing:-.02em}
+.pchips,.pslots{display:flex;flex-wrap:wrap;gap:6px}
+.pchips span,.pslots span{padding:6px 9px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px rgba(16,24,32,.1)}
+.pchips .on,.pslots .on{background:#101820;color:#fff;box-shadow:none}
+.pgo{margin-top:auto;background:#354B60;color:#fff;border-radius:999px;text-align:center;padding:10px;font-weight:500}
+.pnote{text-align:center;color:#5d7488;font-size:10.5px}
+@media(max-width:1000px){.hero .hgrid{grid-template-columns:1fr;padding:120px 24px 30px;gap:30px}.devs{height:360px;max-width:560px;width:100%;margin:0 auto}.lap{width:86%}}
+@media(max-width:640px){.hero h1{font-size:clamp(38px,11vw,52px)}.devs{height:300px}.lap{width:92%;top:0}.ph{width:142px;border-radius:26px;padding:7px}.pscr{border-radius:20px;padding:24px 9px 9px;gap:8px;font-size:10px}.pt1{font-size:12px}.lgrid span{min-height:34px;padding:4px 5px;font-size:10px}.lgrid{grid-template-columns:38px repeat(3,minmax(0,1fr))}.hstats{margin:0 18px}.hstats b{font-size:22px}.hstats span{font-size:12px}}
+/* demo grupy */
+.scen{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:14px;align-items:start}
+.stabs{display:none}
+.sfr{background:#fff;border-radius:18px;box-shadow:inset 0 0 0 1px var(--line);padding:20px;color:var(--fg)}
+.sfr.dk{background:linear-gradient(170deg,#1b2b3b,#101820 70%);box-shadow:none}
+.slab{font-size:12px;letter-spacing:.04em;color:var(--mute);margin-bottom:16px;display:flex;justify-content:space-between;gap:10px}
+.slab em{font-style:normal;background:var(--mist);color:var(--ink);border-radius:999px;padding:2px 8px;font-size:11px;white-space:nowrap}
+.sq{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:4px 0 10px}
+.sq b{font-weight:600;font-size:15px}
+.cnt{font-size:12.5px;color:var(--mute)}
+.sres{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.sb,.ss{font:inherit;cursor:pointer;border:0;border-radius:10px;background:var(--snow);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);min-height:44px;padding:10px;font-size:14px}
+.sb.on,.ss.on{background:var(--ink);color:#fff;box-shadow:none}
+.sb:disabled,.ss:disabled{cursor:not-allowed;opacity:.38;text-decoration:line-through}
+.sb.on:disabled{opacity:1;text-decoration:none}
+.shint{font-size:13px;color:var(--fg2);margin:-4px 0 10px}
+.sslots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}
+.ss{min-height:40px;padding:8px 4px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.ss.on:disabled{opacity:1;text-decoration:none}
+.ssum{border-top:1px solid var(--line);padding:14px 0;display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--fg2);min-height:74px}
+.ssum b{color:var(--fg);font-weight:600}
+.ssum .dn{font-size:12.5px;color:var(--mute)}
+#sg .pill{width:100%;justify-content:space-between}
+#sg .pill:disabled{opacity:.45;cursor:not-allowed}
+.rg{display:grid;gap:3px;font-size:12px;font-variant-numeric:tabular-nums}
+.rrow{display:grid;grid-template-columns:48px repeat(4,minmax(0,1fr));gap:3px}
+.rrow span{min-height:26px;border-radius:5px;padding:4px 6px;background:rgba(184,208,222,.05);color:#e8eff3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow [role=columnheader],.rrow [role=rowheader]{background:none;color:#8aa2b4}
+.rrow .bz{background:#1d2d3c;border-left:3px solid #7394AC}
+.rrow .new{background:#B8D0DE;color:#101820;font-weight:600;border-left:3px solid #fff}
+.rcard{margin-top:14px;border-radius:12px;padding:14px 16px;background:rgba(184,208,222,.14);box-shadow:inset 0 0 0 1px rgba(184,208,222,.4);display:flex;flex-direction:column;gap:3px;font-size:13.5px;color:#c3d3de}
+.rcard b{color:#fff;font-weight:600}
+.rcard.idle{background:none;box-shadow:inset 0 0 0 1px rgba(184,208,222,.18)}
+.demo-more{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:22px;color:var(--fg2);font-size:14.5px}
+.demo-more span{max-width:420px}
+#pulpit{margin-top:30px}
+@media(max-width:900px){.scen{grid-template-columns:1fr}.stabs{display:flex;gap:6px;padding:5px;background:var(--card);border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:4px}
+ .stabs button{flex:1;font:inherit;font-size:14px;border:0;border-radius:999px;background:none;min-height:44px;cursor:pointer;color:var(--fg2)}
+ .stabs button[aria-selected=true]{background:var(--ink);color:#fff}
+ .scen[data-view=g] .srp,.scen[data-view=r] .sgp{display:none}}
+@media(max-width:400px){.rrow{grid-template-columns:40px repeat(4,minmax(0,1fr))}.rrow span{padding:4px 3px;font-size:10.5px}.sfr{padding:14px}}
+/* kroki */
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.steps li{background:#fff;border-radius:18px;padding:28px;box-shadow:inset 0 0 0 1px var(--line)}
+.steps span{display:inline-block;font-size:13px;letter-spacing:.06em;color:#fff;background:var(--ink);border-radius:999px;padding:5px 11px}
+.steps b{display:block;font-size:22px;font-weight:500;letter-spacing:-.03em;margin:20px 0 8px}
+.steps p{color:var(--fg2);font-size:15px}
+@media(max-width:900px){.steps{grid-template-columns:1fr}}
+/* funkcje */
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fn{background:#fff;border-radius:16px;padding:22px 22px 20px;box-shadow:inset 0 0 0 1px var(--line)}
+.fh2{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+.fh2 b{font-weight:500;font-size:17px;letter-spacing:-.02em}
+.fn p{color:var(--fg2);font-size:14.5px}
+@media(max-width:1000px){.fgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.fgrid{grid-template-columns:1fr}}
+/* statusy */
+.st{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.02em;border-radius:999px;padding:3px 8px;white-space:nowrap;vertical-align:1px;margin-left:8px}
+.fh2 .st{margin-left:0}
+.st.ok{background:#e3eef4;color:#22384b}
+.st.konto{background:#fff;color:#354B60;box-shadow:inset 0 0 0 1px #7394AC}
+.st.plan{background:#F0F5F7;color:#4f6577;box-shadow:inset 0 0 0 1px rgba(16,24,32,.14)}
+.tier.on .st.ok{background:rgba(184,208,222,.2);color:#F0F5F7}
+.tier.on .st.konto{background:none;color:#F0F5F7;box-shadow:inset 0 0 0 1px rgba(184,208,222,.6)}
+.tier.on .st.plan{background:none;color:#c3d3de;box-shadow:inset 0 0 0 1px rgba(184,208,222,.35)}
+.tier li.pl{color:var(--mute)}
+.tier.on li.pl{color:rgba(240,245,247,.6)}
+.tnote{font-size:13.5px;color:var(--fg2);margin:12px 4px 0;max-width:820px}
+/* koszty */
+.costs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px;position:relative;z-index:2}
+.costs div{border-top:1px solid rgba(240,245,247,.18);padding-top:12px}
+.costs span{display:block;font-size:12px;letter-spacing:.04em;color:rgba(240,245,247,.65);margin-bottom:4px}
+.costs b{font-weight:500;font-size:15.5px}
+@media(max-width:900px){.costs{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.costs{grid-template-columns:1fr}}
+/* kontakt */
+.picked{margin-top:26px;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end;border-top:1px solid var(--line);padding-top:18px}
+.picked span{display:block;font-size:12px;color:var(--mute)}
+.picked b{font-weight:500;font-size:15px}
+.picked .chg{font-size:14px;text-decoration:underline;text-underline-offset:3px;color:var(--deep);padding:6px 0}
+@media(max-width:640px){.picked{grid-template-columns:1fr 1fr}}
+.opt{font-weight:400;color:var(--mute);font-size:12px;margin-left:6px}
+.fe{display:block;min-height:18px;font-size:12.5px;color:#9b2c2c;margin-top:4px}
+[aria-invalid=true]{box-shadow:inset 0 0 0 2px #9b2c2c!important}
+.chk{display:flex!important;align-items:center;gap:10px;font-size:14px!important;color:var(--fg2);margin-top:4px;cursor:pointer;min-height:40px}
+.chk input{width:18px;height:18px;margin:0}
+input:disabled{opacity:.5}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fstat{margin-top:14px;font-size:14.5px;min-height:22px;color:var(--fg2)}
+.fstat.ok{color:#1f4d36;font-weight:500}
+.fstat.bad{color:#9b2c2c;font-weight:500}
+@media (prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none}.sumbar .giant{transform:none}}
+.terms{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.hstats span{color:#F0F5F7;text-shadow:0 1px 3px rgba(16,24,32,.55),0 0 18px rgba(16,24,32,.45)}
+.lap{width:min(500px,84%)}
+.ns{display:none}
+@media(max-width:640px){.terms{grid-template-columns:1fr 1fr!important}.nl{display:none}.ns{display:inline}}
+@media(max-width:900px){.impls{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div id="intro"><div class="cur"><div class="wm"></div></div></div>
-
-<nav class="top dk" id="nav">
+<a class="skip" href="#main">Przejdź do treści</a>
+<nav class="top dk" id="nav" aria-label="Główna nawigacja">
  <div class="in">
-  <a href="#" class="logo">rezervly<i></i></a>
-  <div class="links"><a href="#system">Demo</a><a href="#klienci">Klienci</a><a href="#moduly">Moduły</a><a href="#oferta">Oferta</a><a href="#ai">AI</a><a href="#faq">FAQ</a></div>
-  <a href="#kontakt" class="pill sm">Umów rozmowę<i>→</i></a>
+  <a href="#" class="logo" aria-label="Rezervly, początek strony">rezervly<i></i></a>
+  <div class="links"><a href="#demo">Demo</a><a href="#realizacja">2Real</a><a href="#wdrozenie">Wdrożenie</a><a href="#funkcje">Funkcje</a><a href="#oferta">Oferta</a><a href="#faq">FAQ</a></div>
+  <a href="#kontakt" class="pill sm"><span class="nl">Poproś o plan wdrożenia</span><span class="ns">Plan wdrożenia</span><i>→</i></a>
  </div>
 </nav>
 
-<!-- HERO -->
-<header class="pan hero dk">
- <canvas id="hdots" aria-hidden="true"></canvas><div class="dots a"></div>
- <div class="txt">
-  <div class="tag">Rezerwacje · płatności · panel · AI</div>
-  <h1><span class="ln">Rezerwacje</span><span class="ln"><em>w Twojej</em> stronie<span class="pt">.</span></span></h1>
-  <p class="sub">Klient rezerwuje i płaci u Ciebie, nie na cudzej platformie. Ty i recepcja macie panel, aplikację na telefon i asystenta AI. Bez prowizji od rezerwacji.</p>
-  <div class="cta"><a href="#system" class="pill">Zobacz demo<i>↓</i></a><a href="#oferta" class="pill ghost">Oferta i ceny<i>→</i></a></div>
+<!-- HERO: rezultat od razu, bez intro -->
+<header class="pan hero dk go">
+ <canvas id="hdots" aria-hidden="true"></canvas><div class="dots a" aria-hidden="true"></div>
+ <div class="hgrid">
+  <div class="txt">
+   <div class="tag">Rezervly by The Domain</div>
+   <h1>Rezerwacje online na Twojej stronie</h1>
+   <p class="sub">Goście wybierają wolne stanowiska i godzinę. Recepcja widzi cały grafik w jednym panelu. My konfigurujemy system i podłączamy go do Twojej strony.</p>
+   <div class="cta"><a href="#demo" class="pill">Wypróbuj rezerwację<i>↓</i></a><a href="#wdrozenie" class="pill ghost">Zobacz, jak wdrażamy<i>→</i></a></div>
+  </div>
+  <div class="devs" aria-label="Przykład: rezerwacja na telefonie i grafik recepcji na komputerze, dane przykładowe" role="img">
+   <div class="lap"><div class="lscr">
+    <div class="lbar"><span>Recepcja · sobota</span><span class="lx">Dane przykładowe</span></div>
+    <div class="lgrid">
+     <span></span><span class="lh">Gokart 1</span><span class="lh">Gokart 2</span><span class="lh">Gokart 3</span>
+     <span class="lt">14:00</span><span class="bk1">Anna K.</span><span class="ng">Grupa · nowa</span><span class="ng">Grupa · nowa</span>
+     <span class="lt">14:30</span><span></span><span class="bk1">Piotr M.</span><span></span>
+     <span class="lt">15:00</span><span class="bk1">Urodziny</span><span class="bk1">Urodziny</span><span></span>
+     <span class="lt">15:30</span><span></span><span></span><span class="bk1">Ola S.</span>
+    </div>
+   </div><div class="lbase"></div></div>
+   <div class="ph"><div class="pscr">
+    <div class="pt1">Zarezerwuj jazdę</div>
+    <div class="pchips"><span class="on">Gokart 2</span><span class="on">Gokart 3</span><span>Gokart 4</span></div>
+    <div class="pslots"><span>13:30</span><span class="on">14:00</span><span>16:00</span></div>
+    <div class="pgo">Zarezerwuj dla 2 osób</div>
+    <div class="pnote">Dane przykładowe</div>
+   </div></div>
+  </div>
  </div>
  <div class="hstats">
-  <div><b>24/7</b><span>rezerwacje i płatności online</span></div>
-  <div><b>0 zł</b><span>prowizji od rezerwacji</span></div>
-  <div><b>3 role</b><span>szef, recepcja, pracownik</span></div>
-  <div><b>1 link</b><span>aplikacja z Twoim logo</span></div>
+  <div><b>24/7</b><span>rezerwacje na Twojej stronie</span></div>
+  <div><b>0 zł</b><span>prowizji Rezervly od rezerwacji</span></div>
+  <div><b>1 panel</b><span>grafik recepcji i właściciela</span></div>
  </div>
 </header>
 
-<!-- ZDANIE -->
-<section class="stmt-sec">
- <div class="wrap">
-  <div class="pan white stmt-card" style="margin:0">
-   <div class="eyebrow">Czym jest Rezervly</div>
-   <p class="stmt" id="stmt">Zamieniamy Twoją stronę w recepcję, która nigdy nie śpi. Klient wybiera termin i płaci od razu, a Ty widzisz wszystko w jednym miejscu. |Rezerwacje, płatności, zespół i AI w jednym systemie pod Twoją marką.</p>
-   <div class="stmt-foot"><span>Zbudowane i utrzymywane przez studio The Domain.</span><a href="#moduly" class="pill sm ghost">Co dostajesz<i>↓</i></a></div>
-  </div>
- </div>
-</section>
-
-<!-- MODUŁY -->
-<section id="moduly" class="sec" style="padding-top:20px">
+<main id="main">
+<!-- DEMO: realny scenariusz grupy -->
+<section id="demo" class="sec">
  <div class="wrap">
   <div class="sec-head">
-   <div class="rv"><div class="eyebrow">Co dostajesz</div><h2 class="d h2">Sześć modułów<span class="pt">.</span><br><span class="g">Jeden system<span class="pt">.</span></span></h2></div>
-   <p class="lead rv">Bez składania pięciu narzędzi w całość. Wszystko działa razem, w kolorach Twojej marki, i rośnie razem z firmą.</p>
+   <div class="rv"><div class="eyebrow">Wypróbuj rezerwację</div><h2 class="d h2">Dwa gokarty, jeden termin<span class="pt">.</span><br><span class="g">I wynik w recepcji<span class="pt">.</span></span></h2></div>
+   <p class="lead rv">Przejdź rezerwację grupy jak gość, a potem zobacz, co widzi recepcja. Dane są przykładowe, nic nie pobieramy i nic nie wysyłamy.</p>
   </div>
-  <div class="mods rv" id="mods"></div>
- </div>
-</section>
-
-<!-- DEMO -->
-<section id="system">
- <div class="pan navy dk">
-  <div class="wrap">
-   <div class="sec-head">
-    <div class="rv"><div class="eyebrow">Demo systemu</div><h2 class="d h2">Cały system<span class="pt">.</span><br><span class="g">Na jednym ekranie<span class="pt">.</span></span></h2></div>
-    <p class="lead rv">To nie jest film. Przeciągaj okna, otwieraj aplikacje z Docka i najedź na notch. Wszystkie dane są przykładowe.</p>
+  <div class="scen rv" id="scen" data-view="g">
+   <div class="stabs" id="stabs" role="tablist" aria-label="Widok demo">
+    <button type="button" role="tab" id="tab-g" data-t="g" aria-controls="sgp" aria-selected="true">Gość · telefon</button>
+    <button type="button" role="tab" id="tab-r" data-t="r" aria-controls="srp" aria-selected="false">Recepcja · komputer</button>
    </div>
+   <div class="sgp" id="sgp" role="tabpanel" aria-labelledby="tab-g"><div class="sfr"><div class="slab">Gość · twojafirma.pl/rezerwacja <em>przykład</em></div><div id="sg"></div></div></div>
+   <div class="srp" id="srp" role="tabpanel" aria-labelledby="tab-r"><div class="sfr dk"><div class="slab">Recepcja · panel Rezervly <em>przykład</em></div><div id="sr"></div></div></div>
   </div>
-  <div class="mac-wrap">
- <div class="mac dk" id="mac">
+  <div class="demo-more rv">
+   <a class="pill" href="https://gokart4you.vercel.app" target="_blank" rel="noopener" id="realDemo">Sprawdź na prawdziwym systemie demo<i>↗</i></a>
+   <span>Firma pokazowa na silniku Rezervly. Wybierz płatność „Na miejscu”. Dane odświeżają się co noc.</span>
+   <button type="button" class="pill ghost" id="pulpitBtn" aria-expanded="false" aria-controls="pulpit">Pokaż pulpit demo<i>+</i></button>
+  </div>
+ </div>
+ <div id="pulpit" hidden>
+  <div class="pan navy dk">
+   <div class="wrap"><p class="lead" style="margin-bottom:24px">Pulpit z przykładowymi oknami panelu. Przeciągaj okna i otwieraj je z Docka. Wszystkie dane są przykładowe.</p></div>
+   <div class="mac-wrap">
+    <div class="mac dk" id="mac">
   <div class="wall"></div>
   <div class="menubar">
    <div class="mb-l"><b class="mb-logo">rezervly<i></i></b><span>Plik</span><span>Edycja</span><span>Widok</span><span>Okno</span><span>Pomoc</span></div>
@@ -873,14 +1020,14 @@ footer.pan{padding:70px 50px 30px}
   </div>
 
   <div class="notch" id="notch">
-   <div class="n-mini"><span class="n-live"></span><span id="nText">Nowa rezerwacja · BMW M4 · 18:00</span><span class="n-eq"><i></i><i></i><i></i></span></div>
+   <div class="n-mini"><span class="n-live"></span><span id="nText">Nowa rezerwacja · Gokart 2 · 18:00</span><span class="n-eq"><i></i><i></i><i></i></span></div>
    <div class="n-full">
-    <div class="n-head"><span>Dziś w salonie</span><span class="n-badge">na żywo</span></div>
+    <div class="n-head"><span>Dziś · przykład</span><span class="n-badge">na żywo</span></div>
     <div class="n-cols">
      <div class="n-next" id="nNext"></div>
      <div class="n-stats"><b>18</b><span>rezerwacji dziś</span><b>4</b><span>wolne terminy</span></div>
     </div>
-    <div class="n-acts"><button data-open="panel">Kalendarz</button><button data-open="ai">Zapytaj AI</button><button data-open="rep">Raporty</button></div>
+    <div class="n-acts"><button data-open="panel">Kalendarz</button><button data-open="rep">Raporty</button></div>
    </div>
   </div>
 
@@ -895,17 +1042,13 @@ footer.pan{padding:70px 50px 30px}
     <div class="td-row"><b id="tdCount">18</b><span>rezerwacji</span></div>
     <div class="td-bar"><i style="width:72%"></i></div>
     <div class="td-meta"><span>Obłożenie 72%</span><span>4 wolne</span></div>
-    <div class="td-next">Następna: <b>15:00 · BMW M4 F82</b></div>
+    <div class="td-next">Następna: <b>15:00 · Gokart 1</b></div>
    </div>
-   <button class="wg ai-wg" data-open="ai">
-    <div class="wg-l">Asystent AI</div>
-    <div class="ai-fake">Zrób rezerwację na sobotę na 14<span>↵</span></div>
-   </button>
   </div>
 
   <div class="wr">
    <div class="wg date-wg"><span class="dw-d" id="dwDay">PIĄTEK</span><b id="dwNum">18</b><span class="dw-t">Jutro</span><span class="dw-x">21 rezerwacji · 2 eventy</span></div>
-   <div class="wg earn-wg"><div class="wg-l">System zarobił Ci</div><b>41 260 zł</b><span>w grudniu, bez prowizji</span></div>
+   <div class="wg earn-wg"><div class="wg-l">Demo</div><b>Dane przykładowe</b><span>nic nie pobieramy i nie wysyłamy</span></div>
   </div>
 
   <!-- okna -->
@@ -925,22 +1068,11 @@ footer.pan{padding:70px 50px 30px}
 
   <div class="win light" id="win-site" data-w="site">
    <div class="wbar"><span class="tl"><i class="tc"></i><i class="tm"></i><i class="tz"></i></span>
-    <div class="addr"><span>🔒</span><span id="siteUrl">2realsimracing.com/rezerwacja</span></div><span></span></div>
+    <div class="addr"><span>🔒</span><span id="siteUrl">twojafirma.pl/rezerwacja</span></div><span></span></div>
    <div class="wbody site">
-    <div class="cs-nav"><b id="csBrand"><em>2</em>REAL SIMRACING</b><span>Symulatory</span><span>Cennik</span><span class="on">Rezerwacja</span><span>Kontakt</span></div>
+    <div class="cs-nav"><b id="csBrand">TWOJA FIRMA</b><span>Oferta</span><span>Cennik</span><span class="on">Rezerwacja</span><span>Kontakt</span></div>
     <div class="widget" id="w2"></div>
     <div class="cs-foot">Rezerwacje: Rezervly</div>
-   </div>
-  </div>
-
-  <div class="win" id="win-ai" data-w="ai">
-   <div class="wbar"><span class="tl"><i class="tc"></i><i class="tm"></i><i class="tz"></i></span><b>Asystent AI</b><span></span></div>
-   <div class="wbody np">
-    <div class="chat">
-     <div class="msgs" id="msgs"><div class="m a"><span class="wh">Asystent</span>Cześć. Mogę zrobić rezerwację, zablokować termin, dodać kod rabatowy albo przygotować raport. Każdą zmianę zatwierdzasz Ty.</div></div>
-     <div class="qs" id="qs"><button>Zrób rezerwację na 23.12 na 14</button><button>Zablokuj sobotę 18–20</button><button>Dodaj kod −20% od pon. do pt.</button><button>Raport z listopada</button><button>Zwróć pieniądze klientowi</button></div>
-     <form class="cin" id="cin"><input id="cq" placeholder="Napisz do asystenta…" autocomplete="off" aria-label="Polecenie dla asystenta"><button>Wyślij</button></form>
-    </div>
    </div>
   </div>
 
@@ -948,8 +1080,8 @@ footer.pan{padding:70px 50px 30px}
    <div class="wbar"><span class="tl"><i class="tc"></i><i class="tm"></i><i class="tz"></i></span><b>Twoja marka</b><span></span></div>
    <div class="wbody">
     <p class="hint" style="margin-bottom:12px">Przy wdrożeniu ustawiamy system w kolorach i czcionce Twojej strony. Zobacz, jak by to wyglądało.</p>
-    <form class="urlbar" id="urlForm"><span>https://</span><input id="url" value="2realsimracing.com" autocomplete="off" spellcheck="false" aria-label="Adres strony"><button>Pokaż</button></form>
-    <div class="presets"><span>Przykłady</span><button data-u="2realsimracing.com">2realsimracing.com</button><button data-u="escape-zone.pl">escape-zone.pl</button><button data-u="klinika-usmiech.pl">klinika-usmiech.pl</button><button data-u="detailing-mokotow.pl">detailing-mokotow.pl</button></div>
+    <form class="urlbar" id="urlForm"><span>https://</span><input id="url" value="gokarty.przyklad.pl" autocomplete="off" spellcheck="false" aria-label="Adres strony"><button>Pokaż</button></form>
+    <div class="presets"><span>Przykłady</span><button data-u="gokarty.przyklad.pl">gokarty.przyklad.pl</button><button data-u="escape.przyklad.pl">escape.przyklad.pl</button><button data-u="klinika.przyklad.pl">klinika.przyklad.pl</button><button data-u="detailing.przyklad.pl">detailing.przyklad.pl</button></div>
     <div class="cgrid">
      <div class="log" id="log"><div class="in k">Wpisz adres i kliknij „Pokaż”</div></div>
      <div class="found" id="found"><div class="empty">Tu pojawi się wygląd Twojej marki.</div></div>
@@ -963,19 +1095,18 @@ footer.pan{padding:70px 50px 30px}
   </div>
 
   <div class="win" id="win-rep" data-w="rep">
-   <div class="wbar"><span class="tl"><i class="tc"></i><i class="tm"></i><i class="tz"></i></span><b>Raporty, rabaty i bony</b><span></span></div>
+   <div class="wbar"><span class="tl"><i class="tc"></i><i class="tm"></i><i class="tz"></i></span><b>Raporty, rabaty i bony · przykład</b><span></span></div>
    <div class="wbody">
     <div class="tabs2" id="repTabs"><button class="on" data-t="r">Raport</button><button data-t="k">Rabaty</button><button data-t="b">Bony</button></div>
     <div id="repBody"></div>
    </div>
   </div>
 
-  <div class="notif" id="notif"><span class="nf-ic">r</span><div><b id="nfT">Nowa rezerwacja</b><span id="nfB">Michał K. · BMW M4 · sob 18:00</span></div><em>teraz</em></div>
+  <div class="notif" id="notif"><span class="nf-ic">r</span><div><b id="nfT">Nowa rezerwacja</b><span id="nfB">Michał K. · Gokart 2 · sob 18:00</span></div><em>teraz</em></div>
 
   <div class="dock" id="dock">
    <button data-open="panel" data-tip="Kalendarz"><span class="ic ic-cal"><small>PT</small><b>18</b></span></button>
    <button data-open="site" data-tip="Strona klienta"><span class="ic ic-web"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></span></button>
-   <button data-open="ai" data-tip="Asystent AI"><span class="ic ic-ai">✦</span></button>
    <button data-open="rep" data-tip="Raporty, rabaty, bony"><span class="ic ic-rep"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#F0F5F7" stroke-width="1.7"><path d="M5 20V10M10 20V4M15 20v-7M20 20V8"/></svg></span></button>
    <button data-open="brand" data-tip="Twoja marka"><span class="ic ic-brand"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#101820" stroke-width="1.7"><circle cx="8" cy="9" r="2"/><circle cx="15" cy="7" r="2"/><circle cx="17" cy="14" r="2"/><path d="M12 21a9 9 0 110-18c5 0 9 3.6 9 8 0 2.5-2 4-4.5 4H14a2 2 0 00-1.5 3.3A1.6 1.6 0 0112 21z"/></svg></span></button>
    <span class="sep"></span>
@@ -983,248 +1114,104 @@ footer.pan{padding:70px 50px 30px}
   </div>
  </div>
 
+   </div>
   </div>
  </div>
 </section>
 
-<!-- KLIENCI -->
-<section id="klienci" class="sec">
+<!-- REALIZACJA 2REAL -->
+<section id="realizacja" class="sec">
  <div class="wrap">
   <div class="sec-head">
-   <div class="rv"><div class="eyebrow">Klienci · 2Real Simracing</div><h2 class="d h2">Grzegorz chciał stronę z rezerwacją.<br><span class="g">Dostał cały system.</span></h2></div>
-   <p class="lead rv">2Real Simracing to salon symulatorów jazdy w Warszawie i nasz pierwszy klient. Dziś każda jazda jest tam rezerwowana i opłacana na stronie, a cały salon działa z jednego panelu.</p>
+   <div class="rv"><div class="eyebrow">Realizacja The Domain · 2Real Simracing</div><h2 class="d h2">Z tego projektu<br><span class="g">wyrósł Rezervly.</span></h2></div>
+   <p class="lead rv">2Real Simracing to salon symulatorów jazdy. Studio The Domain zbudowało dla niego stronę z rezerwacjami online i panel do obsługi salonu. To osobny projekt. Doświadczenia z niego przenieśliśmy do Rezervly.</p>
   </div>
   <div class="vs rv">
    <div class="want">
-    <span class="k">Co chciał</span>
-    <b>Ładną stronę i rezerwacje online.</b>
-    <p>Klient wybiera symulator, godzinę i płaci. Tyle miało wystarczyć.</p>
-    <a class="link" href="https://2realsimracing.com" target="_blank" rel="noopener">Zobacz na żywo: 2realsimracing.com ↗</a>
+    <span class="k">Na początku</span>
+    <b>Strona i rezerwacje online.</b>
+    <p>Gość wybiera symulator, godzinę i płaci na stronie salonu.</p>
+    <a class="link" href="https://2realsimracing.com" target="_blank" rel="noopener">Zobacz stronę: 2realsimracing.com ↗</a>
    </div>
    <div class="got dk">
-    <span class="k">Co dostał</span>
-    <b>Cały salon w jednym panelu.</b>
+    <span class="k">W trakcie projektu</span>
+    <b>Panel do obsługi całego salonu.</b>
     <div class="ggrid" id="ggrid"></div>
    </div>
   </div>
-  <div class="stats rv">
-   <div><b>24/7</b><span>rezerwacje i płatności na stronie salonu</span></div>
-   <div><b>3</b><span>osobne konta: właściciel, recepcja, księgowość</span></div>
-   <div><b>0 zł</b><span>prowizji od rezerwacji</span></div>
+ </div>
+</section>
+<!-- WYWIAD: ukryty do czasu dostarczenia zatwierdzonego materiału (nagranie, cytaty) -->
+<section id="wywiad" class="sec" hidden aria-hidden="true"></section>
+
+<!-- WDROŻENIE: trzy kroki -->
+<section id="wdrozenie" class="sec">
+ <div class="wrap">
+  <div class="sec-head">
+   <div class="rv"><div class="eyebrow">Jak wdrażamy</div><h2 class="d h2">Trzy kroki<span class="pt">.</span><br><span class="g">Ty zatwierdzasz, my ustawiamy<span class="pt">.</span></span></h2></div>
+   <p class="lead rv">Nie prosimy o hasła, klucze w mailu ani dostęp do banku. Płatności łączysz sam w swoim koncie operatora.</p>
   </div>
-  <p class="soon rv"><b>Wkrótce:</b> rozmowa z Grzegorzem o tym, jak system działa u niego na co dzień. Niezdecydowanych chętnie połączymy z nim bezpośrednio.</p>
+  <ol class="steps rv">
+   <li><span>01</span><b>Plan wdrożenia</b><p>Wypełniasz krótki formularz. Sprawdzamy Twoją stronę i ofertę, a potem przygotowujemy plan: usługi, stanowiska, godziny, ceny i koszty.</p></li>
+   <li><span>02</span><b>Konfiguracja</b><p>Ustawiamy system według Twojego cennika. Przy każdej regule widzisz, skąd ją wzięliśmy. Ty zatwierdzasz ofertę obiektu i łączysz płatności.</p></li>
+   <li><span>03</span><b>Podgląd i start</b><p>Akceptujesz podgląd. Podłączamy przycisk „Zarezerwuj” na Twojej stronie albo przekazujemy gotowy link osobie, która ją prowadzi. Recepcja dostaje instrukcję.</p></li>
+  </ol>
  </div>
 </section>
 
-
+<!-- FUNKCJE -->
+<section id="funkcje" class="sec">
+ <div class="wrap">
+  <div class="sec-head">
+   <div class="rv"><div class="eyebrow">Funkcje</div><h2 class="d h2">Co działa dziś<span class="pt">.</span></h2></div>
+   <p class="lead rv">Przy każdej funkcji piszemy wprost, czy działa od razu, czy wymaga podłączenia Twojego konta u dostawcy.</p>
+  </div>
+  <div class="fgrid rv" id="funGrid"></div>
+ </div>
+</section>
 
 <!-- OFERTA (lejek) -->
 <section id="oferta" class="sec">
  <div class="wrap">
   <div class="sec-head">
-   <div class="rv"><div class="eyebrow">Oferta</div><h2 class="d h2">Wybierz wersję<span class="pt">.</span><br><span class="g">Resztę zrobimy razem<span class="pt">.</span></span></h2></div>
-   <div class="rv"><div class="bill" id="bill"><button class="on" data-b="m">Miesięcznie</button><button data-b="y">Rok z góry, 2 miesiące gratis</button></div></div>
+   <div class="rv"><div class="eyebrow">Oferta</div><h2 class="d h2">Wybierz wersję<span class="pt">.</span><br><span class="g">Resztę ustalimy w planie<span class="pt">.</span></span></h2></div>
+   <div class="rv"><div class="bill" id="bill" role="group" aria-label="Okres rozliczeń"><button type="button" data-b="m">Miesięcznie</button><button type="button" data-b="y">Rok z góry, 2 miesiące gratis</button></div></div>
   </div>
 
   <ol class="fsteps rv" id="fsteps">
    <li data-s="1"><span>01</span>Wersja</li>
    <li data-s="2"><span>02</span>Wdrożenie</li>
-   <li data-s="3"><span>03</span>Rozmowa i wprowadzenie</li>
+   <li data-s="3"><span>03</span>Plan wdrożenia</li>
    <li data-s="4"><span>04</span>Start</li>
   </ol>
 
   <div class="tiers rv" id="tiers" role="radiogroup" aria-label="Wersja systemu"></div>
+  <p class="tnote rv">Kwoty netto. Funkcje oznaczone „W przygotowaniu” jeszcze nie działają w systemie. Ostateczny zakres, ceny i warunki dostajesz w planie wdrożenia.</p>
 
   <div class="fstep2 rv" id="impl">
-   <div class="fh"><span>02</span><div><h3>Jak wdrażamy?</h3><p id="implNote">Wybierz, kto wstawia system na Twoją stronę.</p></div></div>
+   <div class="fh"><span>02</span><div><h3>Jak wdrażamy?</h3><p>Wybierz, kto podłączy system do Twojej strony.</p></div></div>
    <div class="impls" id="impls" role="radiogroup" aria-label="Sposób wdrożenia"></div>
   </div>
 
   <div class="sumbar rv" id="sumbar">
    <div class="sl">
     <div class="sk">Twój wybór</div>
-    <div class="sv" id="sumTxt"></div>
+    <div class="sv" id="sumTxt" aria-live="polite"></div>
     <div class="sp" id="sumPr"></div>
    </div>
-   <a href="#kontakt" class="pill" id="sumGo">Umów rozmowę<i>→</i></a>
-   <div class="giant" id="sumGiant">Plus</div>
-  </div>
-
-  <div class="after rv">
-   <div class="fh"><span>03</span><div><h3>Po wyborze: rozmowa i wprowadzenie w system</h3><p>Nie zostawiamy Cię z linkiem i fakturą. Każde wdrożenie kończy się tym, że Ty i recepcja wiecie, co klikać.</p></div></div>
-   <div class="road4">
-    <div><b>Rozmowa</b><p>Poznajemy Twoją firmę: usługi, stanowiska, godziny, ceny. W wersji Na wymiar ustalamy zakres i wycenę.</p></div>
-    <div><b>Wdrożenie</b><p id="roadImpl">Zakładamy system na Twojej stronie, w Twoich kolorach. Przenosimy klientów z Booksy.</p></div>
-    <div><b>Wprowadzenie</b><p>Pokazuję panel krok po kroku Tobie i recepcji. Robimy razem pierwsze rezerwacje.</p></div>
-    <div><b>Instrukcja</b><p>Dostajesz pełną instrukcję i procedury „Co zrobić, jeżeli…”, żeby nikt nie musiał dzwonić z pytaniem.</p></div>
-   </div>
-   <div class="ifs">
-    <div class="ifh">Z instrukcji: <b>Co zrobić, jeżeli…</b></div>
-    <div class="ifl" id="ifl"></div>
-   </div>
+   <a href="#kontakt" class="pill" id="sumGo">Poproś o plan wdrożenia<i>→</i></a>
+   <div class="costs" id="costs" aria-label="Koszty w osobnych kategoriach"></div>
+   <div class="giant" id="sumGiant" aria-hidden="true">Rezervly</div>
   </div>
 
   <div class="terms rv" id="terms"></div>
  </div>
 </section>
 
-<!-- APLIKACJA -->
-<section id="aplikacja"><div class="pan sky">
- <div class="wrap appgrid">
-  <div class="rv">
-   <div class="eyebrow">Aplikacja · od wersji Plus</div>
-   <h2 class="d h2">Aplikacja z Twoim logo.<br><span class="g">Bez App Store.</span></h2>
-   <p class="lead" style="margin-top:22px">Wysyłamy zespołowi jeden link. Każdy dodaje go do ekranu głównego i po zalogowaniu widzi swoją wersję: szef, recepcja albo pracownik.</p>
-   <div class="steps3">
-    <div><span>1</span><div><b>Jeden link</b><p>Działa na iPhonie i Androidzie, nic nie trzeba pobierać ze sklepu.</p></div></div>
-    <div><span>2</span><div><b>„Dodaj do ekranu głównego”</b><p>Ikona z Twoim logo ląduje obok innych aplikacji.</p></div></div>
-    <div><span>3</span><div><b>Powiadomienia o rezerwacjach</b><p>Nowa rezerwacja, płatność albo odwołanie od razu na telefonie.</p></div></div>
-   </div>
-  </div>
-  <div class="rv">
-   <div class="roles" id="roles"><button class="on" data-r="szef">Szef</button><button data-r="recepcja">Recepcja</button><button data-r="pracownik">Pracownik</button></div>
-   <div class="phone">
-    <div class="scr">
-     <div class="island"></div>
-     <div class="push" id="push"><span class="pi">2</span><div><b>Nowa rezerwacja</b><span id="pushB">Kasia P. · Motion 6DOF · sob 16:00 · opłacone</span></div></div>
-     <div class="sbar"><span id="phTime">9:41</span><span>●●● ▮</span></div>
-     <div class="ahead"><b><em>2</em>REAL</b><span id="roleTag">Szef</span></div>
-     <div class="abody" id="abody"></div>
-     <div class="anav" id="anav"></div>
-    </div>
-   </div>
-   <p class="pnote">Przykład: aplikacja w barwach 2Real Simracing. Dane przykładowe.</p>
-  </div>
- </div>
-</div></section>
-
-
-
-<!-- AI -->
-<section id="ai"><div class="pan navy dk">
- <div class="wrap">
-  <div class="sec-head">
-   <div class="rv"><div class="eyebrow">Asystent AI · wersja Pro</div><h2 class="d h2">Odpowiada klientom.<br><span class="g">Słucha Twoich poleceń.</span></h2></div>
-   <p class="lead rv">Dwa narzędzia w jednym dodatku: czat 24/7 na Twojej stronie i asystent w panelu dla szefa i recepcji. Liczby zawsze liczy system, AI tylko rozumie i opisuje.</p>
-  </div>
-  <div class="aigrid">
-   <div class="rv">
-    <div class="site2" id="site2">
-     <div class="cs-nav"><b><em>2</em>REAL SIMRACING</b><span>Symulatory</span><span>Cennik</span><span>Rezerwacja</span><span class="on">Napisz do nas</span></div>
-     <div class="hero2"><h4>Jazda na torze.<br>Bez wychodzenia z Warszawy.</h4><p>Strona klienta z kafelkiem „Napisz do nas”.</p></div>
-     <div class="bubble">
-      <div class="bh"><b>Napisz do nas</b><span>● odpowiada od razu</span></div>
-      <div class="msgs" id="bmsgs"></div>
-      <div class="bq" id="bq"></div>
-     </div>
-    </div>
-   </div>
-   <div class="aicol rv">
-    <h3>Czat 24/7 na stronie</h3>
-    <p>Odpowiada na pytania z Twojego regulaminu i cennika, sprawdza wolne terminy i robi rezerwację w rozmowie. Klient płaci tak samo jak na stronie.</p>
-    <h3 style="margin-top:40px">AI w panelu</h3>
-    <p>Piszesz jak do pracownika. Asystent przygotowuje zmianę, a Ty ją zatwierdzasz.</p>
-    <div class="cmds">
-     <div><q>Zrób rezerwację na 23.08 na 14</q><span>rezerwacja</span></div>
-     <div><q>Raport ze stycznia</q><span>raport Excel</span></div>
-     <div><q>Zablokuj sobotę</q><span>blokada</span></div>
-     <div><q>Kod −20% od poniedziałku do piątku</q><span>rabat</span></div>
-    </div>
-    <div class="rules">
-     <div><b>Potwierdź</b><p>Każda zmiana czeka na Twoje kliknięcie.</p></div>
-     <div><b>Historia</b><p>Widzisz, kto i kiedy co zmienił.</p></div>
-     <div><b>Cofnij</b><p>Jednym kliknięciem wracasz do stanu sprzed zmiany.</p></div>
-    </div>
-    <p class="never"><b>AI nigdy nie</b> zmienia strony ani kodu, nie robi zwrotów i nie usuwa danych.</p>
-   </div>
-  </div>
- </div>
-</div></section>
-
-
-
-<!-- NOC -->
-<section id="noc" class="sec">
- <div class="wrap night">
-  <div class="rv">
-   <div class="eyebrow">Jak to działa</div>
-   <h2 class="d h2">Pracuje,<br><span class="g">kiedy śpisz.</span></h2>
-   <div class="clock" id="clock">22:58<small>Jedna noc z życia systemu</small></div>
-  </div>
-  <div class="rv">
-   <div class="feed" id="feed">
-    <div class="ev" data-t="23:14"><span class="t">23:14</span><div><b>Nowa rezerwacja z Instagrama</b><p>Klient wybiera BMW M4 na sobotę, 60 minut.</p></div></div>
-    <div class="ev" data-t="23:15"><span class="t">23:15</span><div><b>Płatność BLIK potwierdzona</b><p>Termin zablokowany, nikt go już nie zajmie.</p></div></div>
-    <div class="ev" data-t="23:15"><span class="t">23:15</span><div><b>Potwierdzenie mailem i SMS</b><p>Bez Twojego udziału, od razu do klienta.</p></div></div>
-    <div class="ev" data-t="01:42"><span class="t">01:42</span><div><b>Pytanie na czacie: „Czy mogę przyjść z dzieckiem?”</b><p>Czat AI odpowiada z Twojego regulaminu.</p></div></div>
-    <div class="ev" data-t="09:00"><span class="t">09:00</span><div><b>Przypomnienie SMS przed wizytą</b><p>Mniej osób, które zapominają przyjść.</p></div></div>
-    <div class="ev" data-t="09:01"><span class="t">09:01</span><div><b>Ty pijesz kawę</b><p>W aplikacji czeka podsumowanie nocy.</p></div></div>
-   </div>
-   <p class="integr">W środku: płatności <b>Tpay</b> (BLIK, karta, Apple Pay, Google Pay), SMS-y <b>SMSAPI</b>, maile, raporty do <b>Excela</b>.</p>
-  </div>
- </div>
-</section>
-
-
-
-<!-- DLA KOGO -->
-<section id="dlakogo" class="sec" style="padding-top:40px">
- <div class="wrap">
-  <div class="sec-head">
-   <div class="rv"><div class="eyebrow">Dla kogo</div><h2 class="d h2">Dla firm, w których<br><span class="g">rezerwacja jest coś warta<span class="pt">.</span></span></h2></div>
-   <p class="lead rv">Tam, gdzie jedna wizyta to 150–500 zł, każdy pusty termin boli. Wybierz swoją branżę.</p>
-  </div>
-  <div class="tabs rv" id="tabs"></div>
-  <div class="pan navy dk who-card rv" id="whoCard" style="margin:0"></div>
- </div>
-</section>
-
-<!-- W DRODZE -->
-<section id="wkrotce" class="sec" style="padding-top:20px">
- <div class="wrap">
-  <div class="sec-head">
-   <div class="rv"><div class="eyebrow">W drodze</div><h2 class="d h2">Co dokładamy<br><span class="g">w kolejnych miesiącach<span class="pt">.</span></span></h2></div>
-   <p class="lead rv">Każda nowa funkcja trafia do wszystkich firm w abonamencie, bez dopłat za aktualizacje.</p>
-  </div>
-  <div class="road rv" id="road"></div>
- </div>
-</section>
-
-<!-- KALKULATOR -->
-<section id="kalkulator" class="sec" style="padding-top:20px">
- <div class="wrap">
-  <div class="sec-head">
-   <div class="rv"><div class="eyebrow">Kalkulator</div><h2 class="d h2">Ile oddajesz<br><span class="g">platformom?</span></h2></div>
-   <p class="lead rv">Prowizje za klientów, abonamenty, nieobecności i czas przy telefonie. Ustaw swoje liczby. Wartości startowe to przykład dla małego salonu.</p>
-  </div>
-  <div class="calc rv">
-   <div class="inputs">
-    <div class="fld"><label for="i_v">Rezerwacje w miesiącu <output id="o_v"></output></label><input type="range" id="i_v" min="40" max="1200" step="10" value="300"></div>
-    <div class="fld"><label for="i_p">Średnia cena rezerwacji <output id="o_p"></output></label><input type="range" id="i_p" min="50" max="600" step="10" value="200"></div>
-    <div class="fld"><label for="i_n">Nowi klienci z platform z prowizją <output id="o_n"></output></label><input type="range" id="i_n" min="0" max="40" step="1" value="10"></div>
-    <div class="fld"><label for="i_c">Prowizja za nowego klienta <output id="o_c"></output></label><input type="range" id="i_c" min="0" max="50" step="1" value="45"></div>
-    <div class="fld"><label for="i_s">Abonamenty obecnych narzędzi <output id="o_s"></output></label><input type="range" id="i_s" min="0" max="1000" step="10" value="250"></div>
-    <div class="fld"><label for="i_ns">Nieobecności bez zapłaty <output id="o_ns"></output></label><input type="range" id="i_ns" min="0" max="20" step="1" value="5"></div>
-    <div class="fld"><label for="i_ph">Rezerwacje przez telefon <output id="o_ph"></output></label><input type="range" id="i_ph" min="0" max="100" step="5" value="40"></div>
-   </div>
-   <div class="result">
-    <span class="lbl">Rocznie tracisz około</span>
-    <div class="big" id="r_tot">0 zł</div>
-    <div class="cap" id="r_cap"></div>
-    <div class="lines" id="r_lines"></div>
-    <div class="bars" id="r_bars"></div>
-    <p class="note" id="r_note"></p>
-   </div>
-  </div>
- </div>
-</section>
-
-
-
 <!-- FAQ -->
-<section id="faq" class="sec" style="padding-top:40px">
- <div class="wrap faqg">
-  <div class="side rv"><div class="eyebrow">FAQ</div><h2 class="d h2">Pytania<span class="pt">,</span><br><span class="g">odpowiedzi<span class="pt">.</span></span></h2><p>Nie ma tu Twojego pytania? <a href="#kontakt">Napisz do nas</a>.</p></div>
+<section id="faq" class="sec">
+ <div class="wrap faqw">
+  <div class="rv"><div class="eyebrow">FAQ</div><h2 class="d h2">Pytania<span class="pt">,</span><br><span class="g">odpowiedzi<span class="pt">.</span></span></h2></div>
   <div class="qa rv" id="qa"></div>
  </div>
 </section>
@@ -1233,56 +1220,46 @@ footer.pan{padding:70px 50px 30px}
 <section id="kontakt" class="sec">
  <div class="wrap"><div class="pan white ct" style="margin:0">
   <div class="side rv">
-   <div class="eyebrow">Kontakt</div>
-   <h2 class="d h2">Pokażemy system<br><span class="g">na Twojej stronie.</span></h2>
-   <p>Odpisujemy w ciągu jednego dnia roboczego. Na rozmowie pokażemy demo w Twoich kolorach i policzymy, ile Ci się zwróci.</p>
+   <div class="eyebrow">Plan wdrożenia</div>
+   <h2 class="d h2">Poproś o plan<br><span class="g">dla swojej firmy.</span></h2>
+   <p>Sprawdzimy Twoją stronę i ofertę i przygotujemy plan wdrożenia z kosztami. Nie musisz umawiać rozmowy.</p>
+   <div class="picked" id="picked" aria-label="Twój wybór z oferty"></div>
   </div>
   <form class="rv" id="cform" novalidate>
-   <div class="seg" role="radiogroup" aria-label="Pakiet">
-    <label><input type="radio" name="plan" id="p_1" value="Start"><span>Start</span></label>
-    <label><input type="radio" name="plan" id="p_2" value="Plus"><span>Plus</span></label>
-    <label><input type="radio" name="plan" id="p_k" value="Pro"><span>Pro z AI</span></label>
-    <label><input type="radio" name="plan" id="p_c" value="Na wymiar"><span>Na wymiar</span></label>
-    <label><input type="radio" name="plan" id="p_0" value="Nie wiem" checked><span>Jeszcze nie wiem</span></label>
-   </div>
-   <div class="seg" role="radiogroup" aria-label="Wdrożenie" style="margin-top:8px">
-    <label><input type="radio" name="wdr" id="w_my" value="Przez Was" checked><span>Wdrożycie za mnie</span></label>
-    <label><input type="radio" name="wdr" id="w_sam" value="Samodzielnie"><span>Wdrożę sam</span></label>
-   </div>
    <div class="fg">
-    <div class="f"><label for="f_name">Imię</label><input id="f_name" placeholder="Jan" autocomplete="given-name"></div>
-    <div class="f"><label for="f_mail">E-mail</label><input id="f_mail" type="email" placeholder="jan@firma.pl" autocomplete="email"></div>
-    <div class="f"><label for="f_tel">Telefon</label><input id="f_tel" placeholder="+48" autocomplete="tel"></div>
-    <div class="f"><label for="f_url">Adres strony</label><input id="f_url" placeholder="twojafirma.pl"></div>
-    <div class="f"><label for="f_ind">Branża</label><select id="f_ind"><option>Symulatory i VR</option><option>Escape room</option><option>Detailing</option><option>Klinika lub gabinet</option><option>Studio</option><option>Sale i wynajem</option><option>Inna</option></select></div>
-    <div class="f"><label for="f_now">Jak dziś przyjmujesz rezerwacje</label><select id="f_now"><option>Telefon i wiadomości</option><option>Booksy</option><option>Inny system</option><option>Własny formularz</option></select></div>
-    <div class="f full"><label for="f_msg">Wiadomość</label><textarea id="f_msg" placeholder="Ile masz stanowisk lub pracowników? Co Cię dziś najbardziej męczy?"></textarea></div>
+    <div class="f"><label for="f_name">Imię</label><input id="f_name" name="name" autocomplete="given-name" required aria-describedby="f_name_e"><small class="fe" id="f_name_e"></small></div>
+    <div class="f"><label for="f_mail">E-mail</label><input id="f_mail" name="email" type="email" autocomplete="email" required aria-describedby="f_mail_e"><small class="fe" id="f_mail_e"></small></div>
+    <div class="f full"><label for="f_url">Adres strony <span class="opt">opcjonalnie</span></label><input id="f_url" name="website" inputmode="url" placeholder="twojafirma.pl" aria-describedby="f_url_e"><small class="fe" id="f_url_e"></small>
+     <label class="chk"><input type="checkbox" id="f_nosite"> Nie mam jeszcze strony</label></div>
+    <div class="f full"><label for="f_note">Uwaga <span class="opt">opcjonalnie</span></label><textarea id="f_note" name="note" maxlength="2000" placeholder="Ile masz stanowisk? Jak dziś przyjmujesz rezerwacje?"></textarea></div>
+    <div class="hp" aria-hidden="true"><label for="f_hp">Zostaw puste</label><input id="f_hp" tabindex="-1" autocomplete="off"></div>
    </div>
-   <div class="sendrow"><small>Wysyłając, zgadzasz się na kontakt w sprawie tej wiadomości.</small><button class="pill">Wyślij<i>→</i></button></div>
+   <div class="sendrow"><small id="consent"></small><button type="submit" class="pill">Poproś o plan wdrożenia<i>→</i></button></div>
+   <p class="fstat" id="fstat" role="status" aria-live="polite"></p>
   </form>
  </div>
 </div></section>
-
-
+</main>
 
 <footer class="pan navy dk">
  <div class="ftop">
-  <div><h3>Rezerwacje, płatności i aplikacja pod Twoją marką<span class="pt">.</span></h3><a href="#kontakt" class="pill">Umów rozmowę<i>→</i></a></div>
+  <div><h3>Rezerwacje online na Twojej stronie<span class="pt">.</span></h3><a href="#kontakt" class="pill">Poproś o plan wdrożenia<i>→</i></a></div>
   <div class="fcols">
-   <div><h5>Produkt</h5><ul><li><a href="#system">Demo</a></li><li><a href="#moduly">Moduły</a></li><li><a href="#oferta">Oferta</a></li><li><a href="#ai">Asystent AI</a></li></ul></div>
-   <div><h5>Firma</h5><ul><li><a href="#klienci">Klienci</a></li><li><a href="#faq">FAQ</a></li><li><a href="#kontakt">Kontakt</a></li></ul></div>
-   <div><h5>Prawne</h5><ul><li><a href="#">Polityka prywatności</a></li><li><a href="#">Regulamin</a></li><li><a href="#">RODO</a></li></ul></div>
+   <div><h5>Produkt</h5><ul><li><a href="#demo">Demo</a></li><li><a href="#funkcje">Funkcje</a></li><li><a href="#oferta">Oferta</a></li></ul></div>
+   <div><h5>Firma</h5><ul><li><a href="#realizacja">Realizacja 2Real</a></li><li><a href="#faq">FAQ</a></li><li><a href="#kontakt">Kontakt</a></li></ul></div>
+   <div id="fLegal" hidden><h5>Dokumenty</h5><ul></ul></div>
   </div>
  </div>
- <div class="fbig"><span>rezervly</span><i></i></div>
+ <div class="fbig" aria-hidden="true"><span>rezervly</span><i></i></div>
  <div class="fbot"><span>© 2026 Rezervly</span><span>by <b>The Domain</b></span></div>
 </footer>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 {
 /* =====================================================
    CENY: jedyne miejsce do zmiany (netto, zł)
+   Kwoty są rekomendacją, NIEZATWIERDZONE przez Kubę. Nie zmieniać bez jego decyzji.
    ===================================================== */
 const CENY={
  wdrozenie:1490,      // jednorazowo, ze szkoleniem
@@ -1290,121 +1267,282 @@ const CENY={
  pakiet2:790,         // System + aplikacja / mies.
  ai:290,              // Dodatek AI / mies.
  komplet:990,         // Pakiet 2 + AI / mies. (wersja Pro)
- samodzielne:0,       // wdrożenie samodzielne: jednorazowo (0 = bez opłaty)
+ samodzielne:0,       // dawne wdrożenie samodzielne; NIE wyświetlane (opcja „Mam opiekuna strony” = kwota do ustalenia)
  gratisMies:2,        // płatność za rok z góry = tyle miesięcy gratis
  minMies:6            // minimalna umowa
 };
 
+/* =====================================================
+   KONFIGURACJA STRONY
+   ===================================================== */
+const KONFIG={
+ // Zapis zapytań: endpoint silnika (POST /api/leads). Do czasu wydania silnika z tym endpointem formularz pokaże błąd i zachowa dane.
+ leadUrl:window.REZERVLY_LEAD_URL||'https://domain-rezerwacje.vercel.app/api/leads',
+ // Prawdziwe demo rezerwacji na silniku Rezervly (firma demo, płatność „Na miejscu”, bez SMS i maili).
+ demoUrl:'https://gokart4you.vercel.app',
+ // Dokumenty prawne: wpisać adresy zatwierdzonych stron. Puste = brak odnośników (blokada publikacji formularza).
+ prawne:{polityka:null,regulamin:null},
+ // Zdarzenia analityczne: opcjonalny adres do wysyłki (sendBeacon). Bez danych osobowych.
+ analyticsUrl:null,
+ // Kalkulator zysków: pokazujemy dopiero po zatwierdzeniu założeń przez Kubę.
+ kalkulatorZatwierdzony:false
+};
+
+/* Statusy funkcji (zgodnie z docs/rezervly-audit.md):
+   ok = działa, konto = wymaga konta lub kluczy firmy, plan = jeszcze nie działa */
+const ST={ok:['Działa','ok'],konto:['Wymaga konta','konto'],plan:['W przygotowaniu','plan']};
+
 const WERSJE=[
- {id:'Start',what:'System w Twojej stronie',cena:'pakiet1',
-  li:['Rezerwacje na Twojej stronie','Płatność online przy rezerwacji','Panel i kalendarz','Przypomnienia SMS dla klientów','Hosting i poprawki na bieżąco'],
-  usp:['Klient zostaje Twój','W Booksy płacisz do 45% za nowego klienta, a obok Twojego profilu widzi konkurencję. U nas rezerwuje na Twojej stronie, pod Twoją marką, a prowizja wynosi 0 zł.']},
- {id:'Plus',tag:'Najczęściej',what:'System + aplikacja z Twoim logo',cena:'pakiet2',
-  li:['Wszystko ze Start','Aplikacja na telefon z jednego linku','Osobne widoki: szef, recepcja, pracownik','Powiadomienia o rezerwacjach','Bez App Store i pobierania'],nw:[1,2,3,4]},
- {id:'Pro',what:'System + aplikacja + asystent AI',cena:'komplet',
-  li:['Wszystko z Plus','Czat 24/7 na stronie, który rezerwuje','AI w panelu: polecenia głosem lub tekstem','Raporty w kilka sekund: „pokaż styczeń”','Zawsze „Potwierdź”, historia i „Cofnij”'],nw:[1,2,3,4]},
- {id:'Na wymiar',what:'Pro + rozwiązania pod Twoją firmę',cena:null,
-  li:['Wszystko z Pro','Funkcje dopisane pod Twój proces','Integracje z Twoimi narzędziami','Wdrożenie i szkolenie całego zespołu','Wycena po rozmowie'],nw:[1,2,3],
-  more:[['Lista oczekujących','Ktoś odwołał? Termin sam trafia do pierwszej osoby z listy, która dostaje SMS z linkiem.'],
-   ['Odzyskiwanie klientów','Kto nie był od 60 dni, dostaje wiadomość z kodem rabatowym. Widzisz, ilu wróciło.'],
-   ['Karnety i pakiety wejść','Klient kupuje 5 albo 10 wizyt, a system sam odlicza każdą rezerwację.'],
-   ['Program lojalnościowy','Punkty za wizyty i nagrody, bez plastikowych kart.'],
-   ['Prośba o opinię Google','Po wizycie klient dostaje link do opinii. Niezadowolony trafia najpierw do Ciebie.'],
-   ['Grafik i rozliczenie pracowników','Kto ile pracował, ile obsłużył i ile mu się należy, policzone na koniec miesiąca.'],
-   ['Eventy i rezerwacje firmowe','Wynajem całego lokalu z zaliczką, umową i fakturą w jednym miejscu.'],
-   ['Kasa fiskalna i księgowość','Paragony i faktury trafiają do kasy i do księgowej bez przepisywania.']]}
+ {id:'Start',what:'Rezerwacje i panel na Twojej stronie',cena:'pakiet1',
+  li:[['Rezerwacje online na Twojej stronie','ok'],['Kilka stanowisk w jednej rezerwacji','ok'],['Panel recepcji i kalendarz','ok'],['Płatności online na Twoim koncie Tpay','konto'],['Maile i SMS-y do gości','konto'],['Hosting i utrzymanie','ok']],
+  usp:['Klient rezerwuje u Ciebie','Gość rezerwuje na Twojej stronie, pod Twoją marką. Rezervly nie pobiera prowizji od rezerwacji. Operator płatności pobiera swoją opłatę za transakcję według Twojej umowy z nim.']},
+ {id:'Plus',what:'Start + aplikacja z Twoim logo',cena:'pakiet2',
+  li:[['Wszystko ze Start','ok'],['Aplikacja na telefon z Twoim logo','plan'],['Powiadomienia o rezerwacjach na telefon','plan'],['Osobne konta: właściciel, recepcja, księgowość, pracownik','ok']]},
+ {id:'Pro',what:'Plus + asystent AI',cena:'komplet',
+  li:[['Wszystko z Plus','ok'],['Czat na stronie, który odpowiada i rezerwuje','plan'],['Asystent w panelu, polecenia tekstem','plan'],['Każda zmiana z „Potwierdź” i historią','plan']]},
+ {id:'Na wymiar',what:'Funkcje dopisane pod Twoją firmę',cena:null,
+  li:[['Wszystko, co działa w Start','ok'],['Funkcje dopisane pod Twój sposób pracy','ok'],['Wycena indywidualna w planie wdrożenia','ok']],
+  more:[['Lista oczekujących','Odwołany termin trafia do osób, które na niego czekały.'],
+   ['Odzyskiwanie klientów','Wiadomość do gości, którzy dawno nie byli, z kodem rabatowym.'],
+   ['Karnety i pakiety wejść','Gość kupuje kilka wizyt, a system odlicza kolejne rezerwacje.'],
+   ['Program lojalnościowy','Punkty za wizyty i nagrody.'],
+   ['Prośba o opinię Google','Po wizycie każdy gość dostaje ten sam link do opinii.'],
+   ['Grafik i rozliczenie pracowników','Godziny pracy i obsłużone wizyty policzone na koniec miesiąca.'],
+   ['Eventy i rezerwacje firmowe','Wynajem całego lokalu z zaliczką w jednym miejscu.']]}
 ];
 const WDROZ=[
- {id:'my',nm:'Wdrożymy za Ciebie',p:'Zakładamy system na Twojej stronie, ustawiamy kolory marki, usługi i ceny, przenosimy klientów z Booksy. Ty tylko odbierasz rezerwacje.',cena:'wdrozenie',sub:'jednorazowo, ze szkoleniem'},
- {id:'sam',nm:'Wdrażasz samodzielnie',p:'Wysyłamy pliki, jedną linijkę kodu do wklejenia i instrukcję krok po kroku. Dla firm, które mają swojego informatyka.',cena:'samodzielne',sub:'jednorazowo, pliki i instrukcja'}
-];
-const JEZELI=[
- ['Klient nie przyszedł na rezerwację',['Otwórz rezerwację w kalendarzu i oznacz „Nie przyszedł”.','Przedpłata zostaje u Ciebie zgodnie z regulaminem.','System zapamięta to przy kliencie, recepcja zobaczy znacznik przy kolejnej rezerwacji.']],
- ['Klient chce przenieść termin',['Przeciągnij rezerwację w kalendarzu na nowy termin albo użyj „Przenieś”.','System sprawdzi, czy termin jest wolny, i wyśle klientowi SMS z nową godziną.']],
- ['Płatność nie przeszła',['Rezerwacja czeka 15 minut jako „Nieopłacona” i blokuje termin.','Klient dostaje link, żeby zapłacić jeszcze raz. Jeśli nie zapłaci, termin sam się zwalnia.']],
- ['Recepcjonistka jest chora',['Szef albo inny pracownik loguje się na swoje konto, widzi tablicę dnia i przyjmuje gości.','Nie trzeba nikomu przekazywać haseł.']]
+ {id:'rezervly',nm:'Wdrożenie przez Rezervly',p:'Konfigurujemy usługi, stanowiska, godziny i ceny według Twojego cennika, podłączamy rezerwacje do Twojej strony i szkolimy zespół.',cena:'wdrozenie',sub:'jednorazowo, ze szkoleniem'},
+ {id:'opiekun',nm:'Mam opiekuna strony',p:'Konfigurujemy system, a osoba, która prowadzi Twoją stronę, dostaje gotowy link lub kod do wklejenia i czasowy dostęp tylko do tej części.',cena:null,sub:'kwota w planie wdrożenia'}
 ];
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)};
-const zl=n=>Math.round(n).toLocaleString('pl-PL')+' zł';
 const nz=n=>Math.round(n).toLocaleString('pl-PL');
-let yearly=false;
-const perMonth=k=>yearly?CENY[k]*(12-CENY.gratisMies)/12:CENY[k];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const badge=s=>`<span class="st ${ST[s][1]}">${ST[s][0]}</span>`;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- ZDARZENIA (bez danych osobowych) ---------- */
+const sent={};
+function track(ev,props={},once){
+ if(once&&sent[ev])return;sent[ev]=1;
+ const e=Object.assign({event:ev,ts:Date.now()},props);
+ (window.dataLayer=window.dataLayer||[]).push(e);
+ if(KONFIG.analyticsUrl&&navigator.sendBeacon)try{navigator.sendBeacon(KONFIG.analyticsUrl,JSON.stringify(e))}catch(_){}
+}
+
+/* ---------- WYBÓR KLIENTA: zapamiętany po odświeżeniu i powrocie ---------- */
+const KEY='rezervly.wybor.v1';
+const S=(()=>{let s={};try{s=JSON.parse(localStorage.getItem(KEY))||{}}catch(_){}
+ return {wer:WERSJE.some(w=>w.id===s.wer)?s.wer:null,okres:s.okres==='y'?'y':'m',wdr:WDROZ.some(d=>d.id===s.wdr)?s.wdr:'rezervly'}})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
+const perMonth=k=>S.okres==='y'?CENY[k]*(12-CENY.gratisMies)/12:CENY[k];
+const WER=()=>WERSJE.find(w=>w.id===S.wer)||null;
+
+/* źródło kampanii: tylko parametry utm, zapamiętane na czas wizyty */
+const UTM=(()=>{const k=['source','medium','campaign','term','content'],q=new URLSearchParams(location.search),o={};
+ k.forEach(x=>{const v=q.get('utm_'+x);if(v)o[x]=v.slice(0,100)});
+ try{if(Object.keys(o).length)sessionStorage.setItem('rezervly.utm',JSON.stringify(o));return JSON.parse(sessionStorage.getItem('rezervly.utm'))||{}}catch(_){return o}})();
 
 /* nav + reveal */
 const navS=()=>{const s=scrollY>30;$('#nav').classList.toggle('s',s);$('#nav').classList.toggle('dk',!s)};addEventListener('scroll',navS,{passive:true});navS();
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 
-
-/* ---------- MODUŁY ---------- */
-const MODS=[
- ['Rezerwacje i płatności','Klient wybiera usługę, termin i płaci od razu na Twojej stronie. System nie dopuści do podwójnej rezerwacji.',['BLIK','Karta','Apple Pay','Google Pay','Przedpłaty','Przypomnienia SMS']],
- ['Panel i recepcja','Kalendarz, tablica dnia i rezerwacje z telefonu. Recepcja przyjmuje gościa jednym kliknięciem.',['Kalendarz','Tablica dnia','Rezerwacje z telefonu','Przerwy i blokady','Wydruk dnia']],
- ['Aplikacja z Twoim logo','Jeden link, „Dodaj do ekranu głównego” i każdy widzi swoją wersję. Bez App Store.',['Szef','Recepcja','Pracownik','Powiadomienia']],
- ['Asystent AI','Czat 24/7 na stronie, który odpowiada i rezerwuje, oraz asystent w panelu, który wykonuje polecenia.',['Czat 24/7','Polecenia w panelu','Potwierdź','Historia','Cofnij']],
- ['Pieniądze i raporty','Faktury, rozliczenie miesiąca i raporty dla księgowej robią się same.',['Faktury','Rozliczenie miesiąca','Raporty Excel','Finanse']],
- ['Sprzedaż i marketing','Vouchery, kody rabatowe i wiadomości do klientów, którzy dawno nie byli.',['Vouchery','Kody rabatowe','SMS i maile','Opinie Google']]
-];
-$('#mods').innerHTML=MODS.map((m,i)=>`<div class="mod ${i?'':'on'}" data-i="${i}"><div class="mh"><span class="n">0${i+1}</span><h3>${m[0]}</h3><span class="ar">→</span></div><div class="mb"><span></span><p>${m[1]}</p><div class="chips">${m[2].map(c=>`<span>${c}</span>`).join('')}</div></div></div>`).join('');
-const modOn=el=>$$('.mod').forEach(x=>x.classList.toggle('on',x===el));
-$$('.mod').forEach(m=>{m.addEventListener('click',()=>modOn(m));m.addEventListener('mouseenter',()=>matchMedia('(hover:hover)').matches&&modOn(m))});
-
-/* ---------- ZDANIE ---------- */
-{const st=$('#stmt'),[a,b]=st.textContent.split('|');
- st.innerHTML=a.split(' ').map(w=>`<span>${w}</span>`).join(' ')+' '+b.split(' ').map(w=>`<span class="e">${w}</span>`).join(' ');
- const sw=[...st.children];
- const f=()=>{const r=st.getBoundingClientRect(),vh=innerHeight,p=Math.min(1,Math.max(0,(vh*.85-r.top)/(r.height+vh*.3))),n=Math.round(p*sw.length);sw.forEach((s,i)=>s.classList.toggle('on',i<n))};
- addEventListener('scroll',f,{passive:true});f()}
-
-/* ---------- OFERTA (lejek) ---------- */
-let wer='Plus',wdr='my',touched=0,moreOpen=false;
-const WER=()=>WERSJE.find(w=>w.id===wer);
-function renderOffer(){
- $('#tiers').innerHTML=WERSJE.map(w=>`<div role="radio" tabindex="0" aria-checked="${w.id===wer}" class="tier ${w.id===wer?'on':''}" data-w="${w.id}">
-  <div class="tp"><span class="rd"></span>${w.tag?`<b>${w.tag}</b>`:''}</div>
-  <h3>${w.id}</h3><div class="what">${w.what}</div>
-  ${w.cena?`<div class="pr">${nz(perMonth(w.cena))} <small>zł netto / mies.</small></div>`:`<div class="pr tx">Wycena<br>po rozmowie</div>`}
-  <ul>${w.li.map((l,i)=>`<li class="${(w.nw||[]).includes(i)?'new':''}">${l}</li>`).join('')}</ul>
-  ${w.usp?`<div class="usp"><b>${w.usp[0]}</b><p>${w.usp[1]}</p></div>`:''}
-  ${w.more?`<div class="more ${moreOpen?'op':''}"><button type="button" class="mbtn" aria-expanded="${moreOpen}">Co jeszcze możemy wdrożyć w Twoim panelu<i>+</i></button><div class="mw"><div><ol>${w.more.map(m=>`<li><b>${m[0]}</b>${m[1]}</li>`).join('')}</ol><p class="mnote">Nie widzisz swojego pomysłu? Powiedz na rozmowie, dopiszemy.</p></div></div></div>`:''}</div>`).join('');
- const custom=!WER().cena;if(custom)wdr='my';
- $('#impls').innerHTML=WDROZ.map(d=>{const off=custom&&d.id==='sam',c=CENY[d.cena];
-  return `<button type="button" role="radio" aria-checked="${d.id===wdr}" aria-disabled="${off}" class="impl ${d.id===wdr?'on':''}" data-d="${d.id}">
-  <span class="rd"></span><span><b>${d.nm}</b><p>${d.p}</p></span>
-  <span class="ip">${custom?'w wycenie':c?nz(c)+' zł':'0 zł'}<small>${d.sub}</small></span></button>`}).join('');
- $('#implNote').textContent=custom?'W wersji Na wymiar wdrażamy zawsze my, bo dopisujemy funkcje pod Twoją firmę.':'Wybierz, kto wstawia system na Twoją stronę.';
- const d=WDROZ.find(x=>x.id===wdr);
- $('#sumTxt').textContent=`${wer} · ${d.nm}`;
- $('#sumPr').textContent=custom?'Cena po rozmowie, zależy od zakresu':`${nz(perMonth(WER().cena))} zł netto / mies.${yearly?' (rok z góry)':''} + ${CENY[d.cena]?nz(CENY[d.cena])+' zł':'0 zł'} jednorazowo · bez prowizji`;
- const g=$('#sumGiant');g.classList.toggle('lg',wer.length>5);if(g.textContent!==wer){g.textContent=wer;g.classList.remove('sw');void g.offsetWidth;g.classList.add('sw')}
- $('#sumGo').firstChild.textContent=custom?'Umów rozmowę o wycenę':wdr==='sam'?'Poproś o pliki':'Umów rozmowę';
- $('#roadImpl').textContent=wdr==='sam'?'Dostajesz pliki i instrukcję. Wklejasz jedną linijkę, a my sprawdzamy, czy wszystko działa.':'Zakładamy system na Twojej stronie, w Twoich kolorach. Przenosimy klientów z Booksy.';
- $$('#fsteps li').forEach(li=>{const s=+li.dataset.s,cur=touched>=2?3:touched?2:1;li.classList.toggle('done',s<cur);li.classList.toggle('now',s===cur)});
- $('#terms').innerHTML=[[`${CENY.gratisMies} mies. gratis`,'przy płatności za rok z góry'],[`od ${CENY.minMies} mies.`,'minimalna umowa'],['0 zł','prowizji od rezerwacji'],['Gratis','migracja klientów z Booksy'],['Instrukcja','i procedury w każdej wersji']].map(t=>`<div><b>${t[0]}</b>${t[1]}</div>`).join('');
- $$('.tier').forEach(t=>{t.onclick=()=>{wer=t.dataset.w;touched=Math.max(touched,1);renderOffer()};t.onkeydown=e=>{if(e.target===t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}}});
- $$('.mbtn').forEach(b=>b.onclick=e=>{e.stopPropagation();moreOpen=!moreOpen;const m=b.parentElement;m.classList.toggle('op',moreOpen);b.setAttribute('aria-expanded',moreOpen)});
- $$('.impl').forEach(t=>t.onclick=()=>{if(t.getAttribute('aria-disabled')==='true')return;wdr=t.dataset.d;touched=2;renderOffer()});
+/* ---------- SCENARIUSZ GRUPY (dane przykładowe) ---------- */
+{
+ const RES=['Gokart 1','Gokart 2','Gokart 3','Gokart 4'];
+ const SL=[];for(let m=12*60;m<18*60;m+=30)SL.push(m);
+ const hm=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+ // zajęte sloty: [stanowisko, indeks slotu, długość w slotach, opis]
+ const BUSY=[[0,0,2,'Anna K.'],[1,2,1,'Piotr M.'],[2,2,2,'Urodziny'],[0,4,1,'Tomek R.'],[3,1,1,'Ola S.'],[1,6,2,'Firma Delta'],[2,6,1,'Marek W.'],[3,7,2,'Kasia P.'],[0,9,1,'Ewa L.'],[2,10,2,'Jan B.']];
+ const busy=new Set();BUSY.forEach(([r,s,l])=>{for(let k=0;k<l;k++)busy.add(r+':'+(s+k))});
+ let pick=[],slot=null,done=false;
+ const g=$('#sg'),rc=$('#sr'),root=$('#scen');
+ const start=()=>track('demo_started',{demo:'grupa'},1);
+ function guest(){
+  const both=pick.length===2;
+  g.innerHTML=`<div class="sq"><b>1. Wybierz dwa gokarty</b><span class="cnt" aria-live="polite">Wybrano ${pick.length} z 2</span></div>
+  <div class="sres">${RES.map((r,i)=>`<button type="button" class="sb ${pick.includes(i)?'on':''}" aria-pressed="${pick.includes(i)}" data-r="${i}" ${done?'disabled':''}>${r}</button>`).join('')}</div>
+  <div class="sq"><b>2. Wspólny termin, sobota</b></div>
+  <p class="shint">${both?'Pokazujemy tylko godziny, w których oba wybrane gokarty są wolne.':'Najpierw wybierz dwa gokarty.'}</p>
+  <div class="sslots">${SL.map((m,i)=>{const ok=both&&pick.every(r=>!busy.has(r+':'+i));return `<button type="button" class="ss ${slot===i?'on':''}" data-s="${i}" ${ok&&!done?'':'disabled'} aria-pressed="${slot===i}">${hm(m)}</button>`}).join('')}</div>
+  <div class="ssum">${done?`<b>Rezerwacja przyjęta</b><span>Numer DEMO-2417 · ${pick.map(r=>RES[r]).join(' + ')} · sob ${hm(SL[slot])}–${hm(SL[slot]+30)}</span><span class="dn">Demo: nic nie pobraliśmy i nic nie wysłaliśmy.</span>`
+   :both&&slot!=null?`<b>${pick.map(r=>RES[r]).join(' + ')}</b><span>Sobota ${hm(SL[slot])}–${hm(SL[slot]+30)} · jedna rezerwacja dla grupy</span>`:'<span>Wybierz gokarty i godzinę.</span>'}</div>
+  ${done?`<button type="button" class="pill ghost sm" id="sAgain">Zacznij od nowa<i>↺</i></button>`:`<button type="button" class="pill sm" id="sGo" ${both&&slot!=null?'':'disabled'}>Zarezerwuj (demo)<i>→</i></button>`}`;
+ }
+ function recep(){
+  let h=`<div class="rg" role="table" aria-label="Grafik recepcji, sobota, dane przykładowe"><div role="row" class="rrow"><span role="columnheader"></span>${RES.map(r=>`<span role="columnheader">${r}</span>`).join('')}</div>`;
+  SL.forEach((m,i)=>{h+=`<div role="row" class="rrow"><span role="rowheader">${hm(m)}</span>`+RES.map((r,ri)=>{
+   const mine=done&&pick.includes(ri)&&slot===i;
+   const b=BUSY.find(x=>x[0]===ri&&i>=x[1]&&i<x[1]+x[2]);
+   return `<span role="cell" class="${mine?'new':b?'bz':''}">${mine?'Grupa · nowa':b&&b[1]===i?esc(b[3]):''}</span>`}).join('')+'</div>'});
+  h+='</div>';
+  h+=done?`<div class="rcard" role="status"><b>Nowa rezerwacja grupy</b><span>${pick.map(r=>RES[r]).join(' + ')} · sob ${hm(SL[slot])}–${hm(SL[slot]+30)}</span><span>Płatność: na miejscu (demo) · źródło: strona</span></div>`
+   :`<div class="rcard idle"><span>Tu recepcja zobaczy nową rezerwację, gdy gość ją złoży.</span></div>`;
+  rc.innerHTML=h;
+ }
+ function draw(){guest();recep();
+  g.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{start();const r=+b.dataset.r;
+   pick=pick.includes(r)?pick.filter(x=>x!==r):pick.length<2?[...pick,r]:[pick[1],r];
+   if(slot!=null&&!(pick.length===2&&pick.every(x=>!busy.has(x+':'+slot))))slot=null;draw();g.querySelector(`[data-r="${r}"]`).focus()});
+  g.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{start();slot=+b.dataset.s;draw();g.querySelector(`[data-s="${slot}"]`).focus()});
+  const go=$('#sGo');if(go)go.onclick=()=>{done=true;draw();track('demo_completed',{demo:'grupa'},1);
+   if(innerWidth<900)tab('r');$('#sAgain').focus()};
+  const ag=$('#sAgain');if(ag)ag.onclick=()=>{done=false;pick=[];slot=null;draw();tab('g');g.querySelector('[data-r]').focus()};
+ }
+ function tab(t){$$('#stabs [role=tab]').forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});root.dataset.view=t}
+ $$('#stabs [role=tab]').forEach(b=>{b.onclick=()=>tab(b.dataset.t);
+  b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=b.dataset.t==='g'?'r':'g';tab(n);$(`#stabs [data-t="${n}"]`).focus()}}});
+ tab('g');draw();
+ $('#pulpitBtn').onclick=()=>{const p=$('#pulpit'),open=p.hidden;p.hidden=!open;$('#pulpitBtn').setAttribute('aria-expanded',open);
+  $('#pulpitBtn').firstChild.textContent=open?'Ukryj pulpit demo':'Pokaż pulpit demo';if(open){dispatchEvent(new Event('resize'));track('demo_started',{demo:'pulpit'})}};
 }
-$('#sumGo').addEventListener('click',()=>{const r=document.getElementById({'Start':'p_1','Plus':'p_2','Pro':'p_k','Na wymiar':'p_c'}[wer]);if(r)r.checked=true;const s=document.getElementById(wdr==='sam'?'w_sam':'w_my');if(s)s.checked=true;$$('#fsteps li').forEach(li=>{li.classList.toggle('done',li.dataset.s<3);li.classList.toggle('now',li.dataset.s==3)})});
-$('#ifl').innerHTML=JEZELI.map((q,i)=>`<div class="ifq ${i?'':'on'}"><button type="button" aria-expanded="${!i}">${q[0]}<i>+</i></button><div class="ia"><div><ol>${q[1].map(x=>`<li>${x}</li>`).join('')}</ol></div></div></div>`).join('');
-$$('.ifq button').forEach(b=>b.onclick=()=>{const q=b.parentElement,on=!q.classList.contains('on');q.classList.toggle('on',on);b.setAttribute('aria-expanded',on)});
-$$('#bill button').forEach(b=>b.onclick=()=>{$$('#bill button').forEach(x=>x.classList.toggle('on',x===b));yearly=b.dataset.b==='y';renderOffer()});
+
+/* ---------- OFERTA (lejek): wybór zapamiętany, bez domyślnego planu ---------- */
+let moreOpen=false;
+function renderOffer(){
+ const w=WER(),custom=w&&!w.cena;
+ $('#tiers').innerHTML=WERSJE.map(v=>`<div role="radio" tabindex="${(S.wer?v.id===S.wer:v===WERSJE[0])?0:-1}" aria-checked="${v.id===S.wer}" class="tier ${v.id===S.wer?'on':''}" data-w="${v.id}">
+  <div class="tp"><span class="rd"></span></div>
+  <h3>${v.id}</h3><div class="what">${v.what}</div>
+  ${v.cena?`<div class="pr">${nz(perMonth(v.cena))} <small>zł netto / mies.</small></div>`:`<div class="pr tx">Wycena<br>indywidualna</div>`}
+  <ul>${v.li.map(([t,s])=>`<li class="${s==='plan'?'pl':''}">${t}${s!=='ok'?badge(s):''}</li>`).join('')}</ul>
+  ${v.usp?`<div class="usp"><b>${v.usp[0]}</b><p>${v.usp[1]}</p></div>`:''}
+  ${v.more?`<div class="more ${moreOpen?'op':''}"><button type="button" class="mbtn" aria-expanded="${moreOpen}">Co jeszcze możemy dopisać w Twoim panelu<i>+</i></button><div class="mw"><div><ol>${v.more.map(m=>`<li><b>${m[0]}</b>${m[1]}</li>`).join('')}</ol><p class="mnote">Te funkcje jeszcze nie działają. Każdą wyceniamy osobno w planie wdrożenia.</p></div></div></div>`:''}</div>`).join('');
+ $('#impls').innerHTML=WDROZ.map(d=>{const c=d.cena?CENY[d.cena]:null;
+  return `<div role="radio" tabindex="${d.id===S.wdr?0:-1}" aria-checked="${d.id===S.wdr}" class="impl ${d.id===S.wdr?'on':''}" data-d="${d.id}">
+  <span class="rd"></span><span><b>${d.nm}</b><p>${d.p}</p></span>
+  <span class="ip">${custom?'w wycenie':c!=null?nz(c)+' zł':'do ustalenia'}<small>${d.sub}</small></span></div>`}).join('');
+ const d=WDROZ.find(x=>x.id===S.wdr);
+ $('#sumTxt').textContent=w?`${w.id} · ${d.nm}`:`Nie wybrano jeszcze wersji · ${d.nm}`;
+ $('#sumPr').textContent=!w?'Możesz wybrać wersję teraz albo poprosić o plan bez wyboru. Doradzimy.':custom?'Cena indywidualna, zależna od zakresu.':`${nz(perMonth(w.cena))} zł netto / mies.${S.okres==='y'?' przy płatności za rok z góry':''}`;
+ const g=$('#sumGiant'),gt=w?w.id:'Rezervly';g.classList.toggle('lg',gt.length>5);if(g.textContent!==gt){g.textContent=gt;if(!still){g.classList.remove('sw');void g.offsetWidth;g.classList.add('sw')}}
+ // koszty w osobnych kategoriach
+ const wd=d.cena?CENY[d.cena]:null;
+ const rows=[
+  ['Wdrożenie, jednorazowo',custom?'w wycenie':wd!=null?nz(wd)+' zł netto':'do ustalenia w planie'],
+  ['Abonament Rezervly',!w?'zależy od wersji':custom?'w wycenie':S.okres==='y'?`${nz(CENY[w.cena]*(12-CENY.gratisMies))} zł netto za rok z góry`:`${nz(CENY[w.cena])} zł netto / mies.`],
+  ['Prowizja Rezervly od rezerwacji','0 zł'],
+  ['Opłaty operatora płatności','według Twojej umowy z operatorem, poza Rezervly']];
+ $('#costs').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+ $$('#fsteps li').forEach(li=>{const s=+li.dataset.s,cur=w?2:1;li.classList.toggle('done',s<cur);li.classList.toggle('now',s===cur)});
+ $('#terms').innerHTML=[[`${CENY.gratisMies} mies. gratis`,'przy płatności za rok z góry'],[`od ${CENY.minMies} mies.`,'minimalna umowa'],['0 zł','prowizji Rezervly od rezerwacji'],['Instrukcja','dla recepcji w każdej wersji']].map(t=>`<div><b>${t[0]}</b>${t[1]}</div>`).join('');
+ $$('#bill button').forEach(x=>{const on=x.dataset.b===S.okres;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+ bindRadios('#tiers','.tier','w',v=>{S.wer=v;save();track('plan_selected',{plan:S.wer,okres:S.okres,wdrozenie:S.wdr});renderOffer();renderPicked()});
+ bindRadios('#impls','.impl','d',v=>{S.wdr=v;save();renderOffer();renderPicked()});
+ $$('.mbtn').forEach(b=>b.onclick=e=>{e.stopPropagation();moreOpen=!moreOpen;const m=b.parentElement;m.classList.toggle('op',moreOpen);b.setAttribute('aria-expanded',moreOpen)});
+}
+function bindRadios(box,sel,key,set){
+ const items=$$(box+' '+sel);
+ items.forEach((t,i)=>{
+  t.onclick=e=>{if(e.target.closest('.mbtn'))return;set(t.dataset[key]);$(`${box} [data-${key}="${t.dataset[key]}"]`).focus()};
+  t.onkeydown=e=>{if(e.target!==t)return;
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();t.click()}
+   else if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();const n=items[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:items.length-1))%items.length];set(n.dataset[key]);$(`${box} [data-${key}="${n.dataset[key]}"]`).focus()}}});
+}
+$$('#bill button').forEach(b=>b.onclick=()=>{S.okres=b.dataset.b;save();if(S.wer)track('plan_selected',{plan:S.wer,okres:S.okres,wdrozenie:S.wdr});renderOffer();renderPicked()});
 renderOffer();
+
+/* ---------- 2REAL: zakres projektu The Domain (osobny projekt) ---------- */
+const GOT=[
+ ['Recepcja',['Tablica dnia i karta rezerwacji','Rezerwacje przyjęte telefonicznie wpisywane do kalendarza','Wydruk dnia dla każdego stanowiska','Sprzedaż na miejscu']],
+ ['Pieniądze',['Płatności online przez Tpay salonu','Faktury przez Fakturownię salonu','Rozliczenia i raporty do Excela']],
+ ['Sprzedaż',['Bony podarunkowe online','Kody rabatowe na wybrane dni i godziny','Baza gości z historią wizyt']],
+ ['Organizacja',['Osobne konta: właściciel, recepcja, księgowość','Historia zmian','Przerwy, blokady i stanowiska w serwisie']]
+];
+$('#ggrid').innerHTML=GOT.map(g=>`<div><h4>${g[0]}</h4><ul>${g[1].map(l=>`<li>${l}</li>`).join('')}</ul></div>`).join('');
+
+/* ---------- FUNKCJE (stan z audytu) ---------- */
+const FUN=[
+ ['Rezerwacje na Twojej stronie','Gość wybiera usługę, dzień i godzinę. Przycisk „Zarezerwuj” na Twojej stronie prowadzi do rezerwacji w Twoich kolorach.','ok'],
+ ['Grupy i kilka stanowisk','Jedna rezerwacja na kilka stanowisk w tym samym czasie, jedna płatność.','ok'],
+ ['Ochrona przed podwójną rezerwacją','Baza danych nie dopuści dwóch rezerwacji tego samego stanowiska w tym samym czasie.','ok'],
+ ['Ceny, rabaty, kody i bony','Ceny zależne od stanowiska, rabaty grupowe, promocje godzinowe, kody rabatowe i bony podarunkowe.','ok'],
+ ['Zmiana terminu i odwołanie','Gość sam przenosi albo odwołuje rezerwację według Twoich zasad.','ok'],
+ ['Panel recepcji','Tablica dnia, karta rezerwacji, kalendarz, wydruk dnia i sprzedaż na miejscu.','ok'],
+ ['Grafik bez niespodzianek','Blokady, dni zamknięte, przerwy i stanowiska w serwisie.','ok'],
+ ['Raporty i Excel','Finanse, rozliczenia i eksport do Excela dla księgowej.','ok'],
+ ['Role i historia zmian','Osobne konta dla właściciela, recepcji, księgowości i pracowników. Każda zmiana zapisana w historii.','ok'],
+ ['Płatności online','BLIK, karta i portfele przez Twoje konto Tpay. Pieniądze trafiają do Ciebie.','konto'],
+ ['Maile i SMS-y','Potwierdzenia, przypomnienia i linki do płatności po podłączeniu kont do wysyłki.','konto'],
+ ['Faktury','Faktury na firmy przez Twoje konto w Fakturowni.','konto']
+];
+$('#funGrid').innerHTML=FUN.map(f=>`<div class="fn"><div class="fh2"><b>${f[0]}</b>${badge(f[2])}</div><p>${f[1]}</p></div>`).join('');
+
+/* ---------- FAQ ---------- */
+const FAQ=[
+ ['Czy muszę zmieniać stronę?','Nie. Na Twojej stronie dodajemy przycisk „Zarezerwuj”, który prowadzi do rezerwacji w Twoich kolorach. Jeśli nie mamy dostępu do strony, przekazujemy gotowy link osobie, która ją prowadzi.'],
+ ['Czy pobieracie prowizję od rezerwacji?','Rezervly nie pobiera prowizji od rezerwacji. Płacisz abonament. Płatności online przechodzą przez Twoje konto u operatora płatności, który pobiera własną opłatę za transakcję według Twojej umowy z nim.'],
+ ['Korzystam z Booksy albo innego systemu. Co z rezerwacjami?','Na czas przełączenia ustalamy jedno miejsce, w którym przyjmujesz rezerwacje, żeby ten sam termin nie został sprzedany dwa razy. Przyszłe rezerwacje przenosimy według planu wdrożenia. Automatycznego importu z Booksy jeszcze nie ma.'],
+ ['Jak długo termin czeka na płatność?','Tyle, ile ustawisz w panelu. Jeśli gość nie zapłaci w tym czasie, termin wraca do sprzedaży.'],
+ ['Czy goście dostają potwierdzenia?','Tak, mailem i SMS-em, gdy w trakcie wdrożenia podłączymy konta do wysyłki.'],
+ ['Ile trwa wdrożenie?','Zależy od liczby usług i stanowisk oraz od tego, kto prowadzi Twoją stronę. Termin podajemy w planie wdrożenia.'],
+ ['Czy jest aplikacja z logo albo asystent AI?','Jeszcze nie. Oba moduły są w przygotowaniu i nie działają w systemie. W ofercie są oznaczone jako „W przygotowaniu”.']
+];
+$('#qa').innerHTML=FAQ.map((f,i)=>`<div class="qi ${i?'':'on'}"><button type="button" aria-expanded="${!i}" aria-controls="qa${i}" id="qb${i}">${f[0]}<i>+</i></button><div class="a" id="qa${i}" role="region" aria-labelledby="qb${i}"><p>${f[1]}</p></div></div>`).join('');
+$$('.qi button').forEach(b=>b.onclick=()=>{const q=b.parentElement,on=!q.classList.contains('on');$$('.qi').forEach(x=>{x.classList.remove('on');x.querySelector('button').setAttribute('aria-expanded','false')});if(on){q.classList.add('on');b.setAttribute('aria-expanded','true')}});
+
+/* ---------- PRAWNE: tylko zatwierdzone strony ---------- */
+{const L=[['polityka','Polityka prywatności'],['regulamin','Regulamin']].filter(([k])=>KONFIG.prawne[k]);
+ $('#fLegal').hidden=!L.length;$('#fLegal ul').innerHTML=L.map(([k,n])=>`<li><a href="${esc(KONFIG.prawne[k])}">${n}</a></li>`).join('');
+ $('#consent').innerHTML='Dane z formularza wykorzystamy tylko do odpowiedzi na to zapytanie.'+(KONFIG.prawne.polityka?` Szczegóły w <a href="${esc(KONFIG.prawne.polityka)}">polityce prywatności</a>.`:'');}
+
+/* ---------- KONTAKT: zapytanie o plan wdrożenia ---------- */
+function renderPicked(){
+ const w=WER(),d=WDROZ.find(x=>x.id===S.wdr);
+ $('#picked').innerHTML=`<div><span>Wersja</span><b>${w?w.id:'nie wybrano'}</b></div><div><span>Rozliczenie</span><b>${S.okres==='y'?'rok z góry':'miesięcznie'}</b></div><div><span>Wdrożenie</span><b>${d.nm}</b></div><a href="#oferta" class="chg">Zmień</a>`;
+}
+renderPicked();
+{
+ const f=$('#cform'),st=$('#fstat'),btn=f.querySelector('button[type=submit]');
+ const nw=$('#f_nosite'),url=$('#f_url');
+ nw.onchange=()=>{url.disabled=nw.checked;if(nw.checked)url.value='';clearErr(url)};
+ const keyName='rezervly.leadKey';
+ const lkey=()=>{let k=sessionStorage.getItem(keyName);if(!k){k=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));sessionStorage.setItem(keyName,k)}return k};
+ function err(el,msg){el.setAttribute('aria-invalid','true');const m=$('#'+el.id+'_e');if(m)m.textContent=msg}
+ function clearErr(el){el.removeAttribute('aria-invalid');const m=$('#'+el.id+'_e');if(m)m.textContent=''}
+ $$('#cform input,#cform textarea').forEach(el=>el.addEventListener('input',()=>clearErr(el)));
+ function status(t,kind){st.textContent=t;st.className='fstat '+(kind||'')}
+ let busy=false;
+ f.onsubmit=async e=>{e.preventDefault();if(busy)return;
+  const name=$('#f_name'),mail=$('#f_mail'),note=$('#f_note');let bad=null;
+  [name,mail,url].forEach(clearErr);
+  if(name.value.trim().length<2){err(name,'Wpisz imię.');bad=bad||name}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail.value.trim())){err(mail,'Wpisz poprawny adres e-mail.');bad=bad||mail}
+  const site=url.value.trim();if(!nw.checked&&site&&!/^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/i.test(site)){err(url,'Wpisz adres strony, np. twojafirma.pl, albo zaznacz, że nie masz strony.');bad=bad||url}
+  if(bad){status('Popraw zaznaczone pola.','bad');bad.focus();return}
+  if($('#f_hp').value){status('Dziękujemy.','ok');return}
+  busy=true;btn.disabled=true;status('Zapisuję zapytanie…');
+  const body={name:name.value.trim(),email:mail.value.trim(),website:nw.checked?null:(site||null),noWebsite:nw.checked,note:note.value.trim()||null,
+   plan:S.wer,billing:S.okres,setup:S.wdr,utm:UTM,idempotencyKey:lkey()};
+  try{
+   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
+   const r=await fetch(KONFIG.leadUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal});clearTimeout(to);
+   let j={};try{j=await r.json()}catch(_){}
+   if((r.status===201||r.status===200)&&j.id){
+    track('lead_saved',{plan:S.wer,okres:S.okres,wdrozenie:S.wdr});sessionStorage.removeItem(keyName);
+    f.reset();url.disabled=false;
+    status(`Zapisaliśmy Twoje zapytanie (nr ${String(j.id).slice(-6).toUpperCase()}). Odezwiemy się na podany adres e-mail z planem wdrożenia.`,'ok');
+   }else if(r.status===422){const el=({name:name,email:mail,website:url})[j.field]||null;if(el){err(el,j.error||'Sprawdź to pole.');el.focus()}status(j.error||'Sprawdź dane w formularzu.','bad')}
+   else if(r.status===429){status('Za dużo prób w krótkim czasie. Spróbuj ponownie za kilka minut. Twoje dane zostały w formularzu.','bad')}
+   else throw new Error('http '+r.status);
+  }catch(_){status('Nie udało się zapisać zapytania. Twoje dane zostały w formularzu, spróbuj ponownie za chwilę.','bad')}
+  finally{busy=false;btn.disabled=false}
+ };
+}
 
 /* ---------- PROFILE MAREK ---------- */
 const PROFILES={
- '2realsimracing.com':{name:'2Real Simracing',type:'Salon symulatorów jazdy',bg:'#000000',fg:'#F4F4F2',acc:'#FF2A2A',font:'Helvetica Neue',
-  hours:'Pn–Cz 15–22 · Pt 14–23 · Sb 11–23 · Nd 11–22',res:'stanowiska i długości jazdy',
-  offers:[['BMW M4 F82','60 min','189 zł'],['Motion 6DOF','30 min','159 zł'],['Formuła 1','90 min','169 zł']],
-  resources:['BMW M4 F82','BMW E46','Nissan 370Z','Formuła 1','Motion 6DOF'],byRes:1,open:15,close:22,title:'Zarezerwuj jazdę',brand:'<em>2</em>REAL SIMRACING'},
- 'escape-zone.pl':{name:'Escape Zone',type:'Escape room',bg:'#0B0B12',fg:'#E8E8F0',acc:'#7CFF4F',font:'Courier New',
+ 'gokarty.przyklad.pl':{name:'Tor gokartowy (przykład)',type:'Tor gokartowy',bg:'#0f1114',fg:'#F2F2F0',acc:'#E8B931',font:'Helvetica Neue',
+  hours:'Codziennie 12–22',res:'4 gokarty, sesje 30 min',offers:[['Sesja 30 min','30 min','89 zł'],['Sesja 60 min','60 min','159 zł'],['Grand Prix dla grupy','90 min','229 zł / os.']],
+  resources:['Gokart 1','Gokart 2','Gokart 3','Gokart 4'],open:12,close:22,title:'Zarezerwuj jazdę'},
+ 'escape.przyklad.pl':{name:'Escape room (przykład)',type:'Escape room',bg:'#0B0B12',fg:'#E8E8F0',acc:'#7CFF4F',font:'Courier New',
   hours:'Codziennie 12–23',res:'4 pokoje, 2–6 graczy',offers:[['Laboratorium','60 min','199 zł / grupa'],['Skarbiec','60 min','219 zł / grupa'],['Nawiedzony dom','75 min','249 zł / grupa']],
   resources:['Laboratorium','Skarbiec','Nawiedzony dom','Bunkier'],open:12,close:23,title:'Zarezerwuj pokój'},
- 'klinika-usmiech.pl':{name:'Klinika Uśmiech',type:'Gabinet stomatologiczny',bg:'#FFFFFF',fg:'#0F2A3D',acc:'#1E9E8E',font:'Georgia',
+ 'klinika.przyklad.pl':{name:'Gabinet (przykład)',type:'Gabinet stomatologiczny',bg:'#FFFFFF',fg:'#0F2A3D',acc:'#1E9E8E',font:'Georgia',
   hours:'Pn–Pt 8–19',res:'4 lekarzy, 2 gabinety',offers:[['Przegląd','30 min','150 zł'],['Higienizacja','60 min','320 zł'],['Wybielanie','90 min','900 zł']],
   resources:['dr Nowak','dr Wiśniewska','Higienistka','Gabinet 2'],open:8,close:19,title:'Umów wizytę'},
- 'detailing-mokotow.pl':{name:'Detailing Mokotów',type:'Studio detailingu',bg:'#111111',fg:'#EDE6DA',acc:'#C8A15A',font:'Helvetica Neue',
+ 'detailing.przyklad.pl':{name:'Studio detailingu (przykład)',type:'Studio detailingu',bg:'#111111',fg:'#EDE6DA',acc:'#C8A15A',font:'Helvetica Neue',
   hours:'Pn–Sb 8–18',res:'2 stanowiska',offers:[['Mycie detailingowe','3 h','390 zł'],['Korekta lakieru','1 dzień','1 490 zł'],['Powłoka ceramiczna','2 dni','2 900 zł']],
   resources:['Stanowisko 1','Stanowisko 2'],open:8,close:18,title:'Umów auto'}
 };
@@ -1413,8 +1551,7 @@ function guess(dom){
  return {name:nm,type:'Firma usługowa',bg:'#101820',fg:'#F0F5F7',acc:'#B8D0DE',font:'Helvetica Neue',hours:'Ustawiamy przy wdrożeniu',res:'Ustawiamy przy wdrożeniu',
   offers:[['Usługa podstawowa','60 min','150 zł'],['Usługa rozszerzona','90 min','220 zł'],['Konsultacja','30 min','80 zł']],resources:['Stanowisko 1','Stanowisko 2','Stanowisko 3'],open:9,close:19,title:'Zarezerwuj termin'};
 }
-let P=PROFILES['2realsimracing.com'];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let P=PROFILES['gokarty.przyklad.pl'];
 
 /* ---------- WIDGET ---------- */
 function slotsFor(i){const a=[];for(let h=P.open;h<P.close;h++)a.push(h+':00');return a.map((t,k)=>({t,dis:(k*7+i*3)%5===0}))}
@@ -1426,11 +1563,11 @@ function renderWidget(el){
  <div class="opts">${P.offers.map((o,i)=>`<button class="opt ${i===st.o?'on':''}" data-o="${i}"><b>${o[0]}</b><span>${o[1]} · ${o[2]}</span></button>`).join('')}</div>
  <div class="days">${days.map((d,i)=>`<button class="${i===st.d?'on':''}" data-d="${i}">${d}</button>`).join('')}</div>
  <div class="slots">${sl.map(s=>`<button ${s.dis?'disabled':''} class="${s.t===st.s?'on':''}" data-s="${s.t}">${s.t}</button>`).join('')}</div>
- <button class="go">${st.s?`Zapłać ${P.offers[st.o][2]} i zarezerwuj`:'Wybierz godzinę'}</button>
- <div class="sum">${P.offers[st.o][0]} · ${P.offers[st.o][1]} · ${days[st.d]}${st.s?' · '+st.s:''} · BLIK, karta, Apple Pay</div>`;
+ <button class="go">${st.s?'Zarezerwuj (demo)':'Wybierz godzinę'}</button>
+ <div class="sum">${P.offers[st.o][0]} · ${P.offers[st.o][1]} · ${days[st.d]}${st.s?' · '+st.s:''} · dane przykładowe</div>`;
  el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.o!=null)st.o=+b.dataset.o;else if(b.dataset.d!=null){st.d=+b.dataset.d;st.s=null}else if(b.dataset.s)st.s=b.dataset.s;
-  else if(b.classList.contains('go')){toast(st.s?'Demo: tu klient przechodzi do płatności Tpay':'Najpierw wybierz godzinę');return}
+  else if(b.classList.contains('go')){toast(st.s?'Demo: rezerwacja nie jest zapisywana i nic nie pobieramy':'Najpierw wybierz godzinę');return}
   renderWidget(el)};
 }
 
@@ -1438,7 +1575,7 @@ function renderWidget(el){
 let running=false;
 function analyze(dom){
  if(running)return;running=true;
- dom=dom.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'').toLowerCase()||'2realsimracing.com';
+ dom=dom.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'').toLowerCase()||'gokarty.przyklad.pl';
  $('#url').value=dom;
  P=PROFILES[dom]||guess(dom);
  const lines=[
@@ -1461,7 +1598,7 @@ function showFound(dom){
  <div class="row"><span>Oferta</span><span>${P.offers.map(o=>o[0]).join(', ')}</span></div>`;
  const w=$('#w1');w._st=null;renderWidget(w);const w2=$('#w2');w2._st=null;renderWidget(w2);
  $('#wprevDom').textContent=dom;
- $('#code').textContent=`<script src="https://rezervly.app/w.js" data-firma="${dom.split('.')[0]}"><\/script>`;
+ $('#code').textContent=`<a href="https://rezervly.app/r/${dom.split('.')[0]}">Zarezerwuj</a>`;
  $('#wprev').style.display='block';
  const s=$('.wbody.site');s.style.setProperty('--sbg',P.bg);s.style.setProperty('--sfg',P.fg);s.style.setProperty('--sacc',P.acc);s.style.setProperty('--sfont',`'${P.font}'`);
  $('#csBrand').innerHTML=P.brand||esc(P.name.toUpperCase());$('#siteUrl').textContent=dom+'/rezerwacja';
@@ -1486,175 +1623,36 @@ function buildCal(){
   const cell=cal.querySelector(`.cell[data-r="${ri}"][data-h="${hrs[t]}"]`);if(!cell)break;
   const b=document.createElement('div');b.className='bk'+(isBlk?' blk':isBrk?' brk':'');b.style.top='3px';b.style.height=((isBrk?1:len)*40-6)+'px';
   const nm=NAMES[Math.floor(rnd()*NAMES.length)],off=P.offers[Math.floor(rnd()*P.offers.length)];
-  const svc=P.byRes?`Jazda ${len*60} min`:off[0];
+  const svc=off[0];
   b.innerHTML=isBlk?'Blokada: event':isBrk?'Przerwa<small>sprzątanie</small>':`${nm}<small>${hrs[t]}:00 · ${svc}</small>`;
-  b._d={nm,svc,res:r,time:`${hrs[t]}:00–${hrs[t]+len}:00`,blk:isBlk,brk:isBrk,src:['Strona','Instagram','Telefon','Czat AI'][Math.floor(rnd()*4)],paid:rnd()<.8};
+  b._d={nm,svc,res:r,time:`${hrs[t]}:00–${hrs[t]+len}:00`,blk:isBlk,brk:isBrk,src:['Strona','Strona','Telefon','Recepcja'][Math.floor(rnd()*4)],paid:rnd()<.8};
   b.onclick=()=>{$$('.bk').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');showDet(b._d)};
   cell.appendChild(b);t+=(isBrk?1:len)+1}});
 }
 function showDet(d){
  const det=$('#det');
- if(d.blk||d.brk){det.innerHTML=`<h4>${d.blk?'Blokada na event':'Przerwa'}</h4><p style="color:var(--mute)">${d.blk?'Dodana przez asystenta AI po Twoim zatwierdzeniu.':'Stała przerwa w grafiku.'} Klienci nie widzą tego terminu.</p><div class="act"><button data-t="usunięto">Usuń</button></div>`}
- else det.innerHTML=`<h4>${d.nm}</h4><dl><dt>Usługa</dt><dd>${d.svc}</dd><dt>Gdzie</dt><dd>${d.res}</dd><dt>Kiedy</dt><dd>${d.time}</dd><dt>Źródło</dt><dd>${d.src}</dd><dt>Płatność</dt><dd>${d.paid?'Opłacone online':'Na miejscu'}</dd><dt>SMS</dt><dd>Przypomnienie przed wizytą</dd></dl>
+ if(d.blk||d.brk){det.innerHTML=`<h4>${d.blk?'Blokada na event':'Przerwa'}</h4><p style="color:var(--mute)">${d.blk?'Dodana w panelu.':'Stała przerwa w grafiku.'} Klienci nie widzą tego terminu.</p><div class="act"><button data-t="usunięto">Usuń</button></div>`}
+ else det.innerHTML=`<h4>${d.nm}</h4><dl><dt>Usługa</dt><dd>${d.svc}</dd><dt>Gdzie</dt><dd>${d.res}</dd><dt>Kiedy</dt><dd>${d.time}</dd><dt>Źródło</dt><dd>${d.src}</dd><dt>Płatność</dt><dd>${d.paid?'Opłacone online':'Na miejscu'}</dd></dl>
  <div class="act"><button class="ok" data-t="oznaczono jako obecny">Przyszedł</button><button data-t="wysłano link do zmiany terminu">Przełóż</button></div>`;
  det.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>toast('Demo: '+b.dataset.t));
 }
 $$('#daysw button').forEach(b=>b.onclick=()=>{$$('#daysw button').forEach(x=>x.classList.toggle('on',x===b));calDay=+b.dataset.d;buildCal();$('#det').innerHTML='<h4>Wybierz rezerwację</h4><p style="color:var(--mute)">Szczegóły pojawią się tutaj.</p>'});
 
-/* ---------- AI W PANELU ---------- */
-const msgs=$('#msgs');
-function add(box,cls,html,who){const m=document.createElement('div');m.className='m '+cls;m.innerHTML=(who?`<span class="wh">${who}</span>`:'')+html;box.appendChild(m);box.scrollTop=box.scrollHeight;return m}
-const card=t=>`<div class="confirm"><b>Do zatwierdzenia</b><div>${t}</div><div class="r"><button class="y">Potwierdź</button><button class="n">Anuluj</button></div></div>`;
-function reply(q){
- const s=q.toLowerCase();add(msgs,'u',esc(q));
- setTimeout(()=>{let m;
-  if(/rezerwac|zarezerw|zapisz|umów/.test(s)){
-   m=add(msgs,'a',`Termin jest wolny.${card(`Rezerwacja: <b>${P.resources[0]}</b>, wtorek 23.12, 14:00–15:00, ${P.offers[0][2]}. Klient dostanie link do płatności SMS-em.`)}`,'Asystent');
-  }else if(/zablok|blokad|event|wyłącz/.test(s)){
-   m=add(msgs,'a',`Sprawdziłem grafik: w tym czasie nie ma rezerwacji.${card(`Blokada: <b>wszystkie stanowiska</b>, sobota 19.12, 18:00–20:00. Klienci nie zobaczą tych godzin.`)}`,'Asystent');
-  }else if(/kod|rabat|%|promoc/.test(s)){
-   m=add(msgs,'a',`Przygotowałem kod rabatowy.${card('Kod <b>TYDZIEN20</b>: −20% na wszystkie usługi, poniedziałek–piątek, 21.12–31.12. Nie łączy się z innymi promocjami.')}`,'Asystent');
-  }else if(/raport|listopad|stycz|statyst|ile/.test(s)){
-   m=add(msgs,'a',`Raport z listopada (dane przykładowe):<div class="rep"><div><b>412</b><span>rezerwacji</span></div><div><b>71%</b><span>obłożenia</span></div><div><b>3%</b><span>nieobecności</span></div></div><div style="margin-top:8px;color:var(--mute);font-size:13px">Najlepszy dzień: sobota. Najczęściej wybierane: ${P.offers[0][0]}. Liczby policzył system.</div><div class="confirm" style="border-color:var(--line2)"><div class="r" style="margin-top:0"><button class="y">Pobierz Excel</button><button class="n">Wyślij księgowej</button></div></div>`,'Asystent');
-   m.querySelectorAll('button').forEach(b=>b.onclick=()=>toast('Demo: '+b.textContent.toLowerCase()));return;
-  }else if(/zwr|zwrot|pieni|refund|usuń|usun|kasuj/.test(s)){
-   add(msgs,'a','Tego nie zrobię. Zwroty i usuwanie danych robi tylko właściciel w panelu. To zabezpieczenie, żeby nikt nie wydał pieniędzy ani nie skasował danych przez czat.','Asystent');return;
-  }else{
-   add(msgs,'a','Mogę zrobić rezerwację, zablokować termin, dodać kod rabatowy albo przygotować raport. Nie zmieniam wyglądu strony ani płatności.','Asystent');return;
-  }
-  const c=m.querySelector('.confirm');
-  c.querySelector('.y').onclick=()=>{c.classList.add('done');c.querySelector('.r').innerHTML='<span>Zapisano w historii zmian.</span> <button class="undo">Cofnij</button>';c.querySelector('.undo').onclick=()=>{c.querySelector('.r').innerHTML='<span>Cofnięto. Wszystko jak przed zmianą.</span>'}};
-  c.querySelector('.n').onclick=()=>{c.classList.add('done');c.querySelector('.r').innerHTML='<span>Anulowano. Nic nie zmieniłem.</span>'};
- },550);
-}
-$$('#qs button').forEach(b=>b.onclick=()=>reply(b.textContent));
-$('#cin').onsubmit=e=>{e.preventDefault();const v=$('#cq').value.trim();if(v){reply(v);$('#cq').value=''}};
-
 /* ---------- RAPORTY / RABATY / BONY ---------- */
 const REP={
  r:()=>{const v=[52,61,58,70,66,74,81,77,88,92,85,100],mies=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
-  return `<div class="kpis"><div><b>41 260 zł</b><span>przychód w grudniu</span></div><div><b>286</b><span>rezerwacji</span></div><div><b>72%</b><span>obłożenia</span></div></div>
+  return `<div class="kpis"><div><b>41 260 zł</b><span>przychód (przykład)</span></div><div><b>286</b><span>rezerwacji</span></div><div><b>72%</b><span>obłożenia</span></div></div>
   <div class="mbars">${v.map((x,i)=>`<i class="${i===11?'hi':''}" style="height:${x}%"></i>`).join('')}</div><div class="mlab">${mies.map(m=>`<span>${m}</span>`).join('')}</div>
-  <div class="xls"><button data-t="pobrano raport Excel">Pobierz Excel</button><button data-t="raport wyśle się 1. dnia miesiąca">Wysyłaj co miesiąc mailem</button></div>`},
+  <div class="xls"><button data-t="pobrano raport Excel">Pobierz Excel</button></div>`},
  k:()=>`<table class="tbl"><tr><th>Kod</th><th>Rabat</th><th>Kiedy</th><th>Użyto</th></tr>
   <tr><td>TYDZIEN20</td><td>−20%</td><td>pon.–pt.</td><td>14</td></tr><tr><td>URODZINY</td><td>−15%</td><td>grupy 5+ os.</td><td>6</td></tr><tr><td>STUDENT</td><td>−10%</td><td>do 16:00</td><td>23</td></tr></table>
   <div class="xls"><button data-t="nowy kod">Nowy kod</button></div>`,
  b:()=>`<table class="tbl"><tr><th>Bon</th><th>Wartość</th><th>Ważny do</th><th>Status</th></tr>
   <tr><td>BON-4821</td><td>300 zł</td><td>31.03.2027</td><td><span class="tag on">aktywny</span></td></tr><tr><td>BON-4790</td><td>189 zł</td><td>28.02.2027</td><td><span class="tag">wykorzystany</span></td></tr><tr><td>BON-4766</td><td>500 zł</td><td>15.06.2027</td><td><span class="tag on">aktywny</span></td></tr></table>
-  <div class="xls"><button data-t="bon wysłany mailem jako PDF">Sprzedaj bon</button></div>`
+  <div class="xls"><button data-t="sprzedaż bonu">Sprzedaj bon</button></div>`
 };
 function showRep(t){$$('#repTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#repBody').innerHTML=REP[t]();$$('#repBody [data-t]').forEach(b=>b.onclick=()=>toast('Demo: '+b.dataset.t))}
 $$('#repTabs button').forEach(b=>b.onclick=()=>showRep(b.dataset.t));showRep('r');
-
-/* ---------- APLIKACJA (PWA) ---------- */
-const ROLES={
- szef:{nav:['Pulpit','Kalendarz','Raporty','Ustawienia'],body:()=>`<h5>Dziś, piątek</h5>
-  <div class="ak"><div><b>3 480 zł</b><span>przychód dziś</span></div><div><b>18</b><span>rezerwacji</span></div><div><b>72%</b><span>obłożenia</span></div><div><b>0</b><span>nieobecności</span></div></div>
-  <div class="earn"><span>System zarobił Ci w grudniu</span><b>41 260 zł</b><span>bez prowizji dla platform</span></div>
-  <h5>Ostatnie</h5><div class="li"><i>14:02</i><div>Kasia P.<small>opłacone BLIK · 159 zł</small></div><span></span></div><div class="li"><i>13:47</i><div>Bon 300 zł<small>sprzedany online</small></div><span></span></div>`},
- recepcja:{nav:['Dziś','Kalendarz','Klienci','Bony'],body:()=>`<h5>Najbliższe wizyty</h5>
-  ${[['15:00','Paweł Z.','BMW M4 · 60 min · opłacone'],['15:30','Ania W.','Motion 6DOF · 30 min · na miejscu'],['16:00','Firma Delta','3 stanowiska · faktura'],['17:00','Tomek R.','Formuła 1 · 90 min · opłacone']].map(r=>`<div class="li"><i>${r[0]}</i><div>${r[1]}<small>${r[2]}</small></div><button class="ok" data-t="${r[1]}: przyszedł">Jest</button></div>`).join('')}
-  <div class="li"><i>+</i><div>Dodaj rezerwację<small>telefon albo klient na miejscu</small></div><button data-t="nowa rezerwacja">Dodaj</button></div>`},
- pracownik:{nav:['Mój grafik','Zadania','Czat','Profil'],body:()=>`<h5>Twój grafik · stanowiska 1–3</h5>
-  ${[['15:00','BMW M4 F82','Paweł Z. · pierwszy raz, krótkie szkolenie'],['16:00','Formuła 1','Firma Delta · 3 osoby'],['16:50','Przerwa','sprzątanie i ustawienie foteli'],['17:00','BMW E46','Ola S. · stała klientka']].map(r=>`<div class="li"><i>${r[0]}</i><div>${r[1]}<small>${r[2]}</small></div><span></span></div>`).join('')}
-  <h5>Bez dostępu do przychodów i ustawień</h5>`}
-};
-function showRole(r){$$('#roles button').forEach(b=>b.classList.toggle('on',b.dataset.r===r));
- $('#roleTag').textContent=r[0].toUpperCase()+r.slice(1);$('#abody').innerHTML=ROLES[r].body();
- $('#anav').innerHTML=ROLES[r].nav.map((n,i)=>`<span class="${i?'':'on'}">${n}</span>`).join('');
- $$('#abody [data-t]').forEach(b=>b.onclick=()=>{toast('Demo: '+b.dataset.t);if(b.classList.contains('ok')){b.textContent='✓';b.disabled=true}})}
-$$('#roles button').forEach(b=>b.onclick=()=>showRole(b.dataset.r));showRole('szef');
-const PUSH=['Kasia P. · Motion 6DOF · sob 16:00 · opłacone','Bon 300 zł sprzedany online','Ola S. odwołała 18:00 · termin znów wolny','Firma Delta · 3 stanowiska · pt 19:00'];let pi=0;
-function pushStep(){$('#pushB').textContent=PUSH[pi++%PUSH.length];const p=$('#push');p.classList.add('show');setTimeout(()=>p.classList.remove('show'),3200)}
-let pushOn=false;const pushIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!pushOn){pushOn=true;setTimeout(pushStep,900);setInterval(pushStep,5500)}}),{threshold:.4});pushIO.observe($('.phone'));
-
-/* ---------- CZAT 24/7 NA STRONIE ---------- */
-const bm=$('#bmsgs'),bq=$('#bq');
-const FLOW=[
- {u:'Macie wolne w sobotę o 18 dla 3 osób?',a:'Tak. W sobotę 19.12 o 18:00 są wolne 3 stanowiska BMW M4. Jazda 60 minut, 189 zł za osobę, razem 567 zł. Zarezerwować?',q:['Tak, rezerwuj','A o 19?']},
- {u:'Tak, rezerwuj',a:'Gotowe. Trzymam dla Was 3 stanowiska na 10 minut. Podaj proszę imię i numer telefonu, wyślę link do płatności BLIK.',q:['Michał, 600 100 200']},
- {u:'Michał, 600 100 200',a:'Dziękuję, Michał. Link do płatności poszedł SMS-em. Po zapłacie dostaniesz potwierdzenie mailem, a dzień wcześniej przypomnienie. Do zobaczenia w sobotę!',q:['Zacznij od nowa']}
-];
-const ALT={'A o 19?':'O 19:00 są wolne tylko 2 stanowiska. Dla 3 osób najlepsza będzie 18:00. Rezerwować 18:00?'};
-function bstart(){bm.innerHTML='';add(bm,'a','Cześć! Jestem asystentem 2Real. Pomogę wybrać jazdę i zarezerwować termin.','2Real');bq.innerHTML=`<button>${FLOW[0].u}</button><button>Czy mogę przyjść z dzieckiem?</button>`;bind()}
-function bind(){bq.querySelectorAll('button').forEach(b=>b.onclick=()=>bsay(b.textContent))}
-function bsay(t){
- if(t==='Zacznij od nowa'){bstart();return}
- add(bm,'u',esc(t));bq.innerHTML='';
- setTimeout(()=>{
-  if(ALT[t]){add(bm,'a',ALT[t],'2Real');bq.innerHTML='<button class="y">Tak, rezerwuj</button>';bind();return}
-  if(/dzieck/.test(t)){add(bm,'a','Tak, dzieci od 10 lat mogą jeździć same, młodsze z opiekunem. Na miejscu dobierzemy fotel i pedały.','2Real');bq.innerHTML=`<button>${FLOW[0].u}</button>`;bind();return}
-  const f=FLOW.find(x=>x.u===t);if(!f)return;add(bm,'a',f.a,'2Real');
-  bq.innerHTML=f.q.map((q,i)=>`<button class="${i===0&&q!=='Zacznij od nowa'?'y':''}">${q}</button>`).join('');bind();
- },650);
-}
-bstart();
-
-
-
-/* ---------- KLIENCI: co dostał Grzegorz ---------- */
-const GOT=[
- ['Recepcja',['<b>Tablica dnia</b>, która odświeża się sama','Przyjęcie gościa <b>jednym kliknięciem</b>','Rezerwacje z telefonu wpisane prosto do kalendarza','<b>Wydruk dnia</b> osobno dla każdego stanowiska','Sprzedaż merchu i kierownic na miejscu']],
- ['Pieniądze',['Płatności online: <b>BLIK, karta, Apple Pay</b>','<b>Faktury</b> na firmy z panelu, prosto na maila klienta','<b>Rozliczenie miesiąca</b> przychodzi samo 1. dnia, z PDF','Finanse, statystyki i <b>raporty Excel</b> dla księgowej']],
- ['Sprzedaż',['<b>Vouchery</b> kupowane online, z gotowym PDF','<b>Kody rabatowe</b> na wybrane dni i godziny','Baza klientów z <b>historią wizyt</b>','Statystyki odwiedzin strony w panelu']],
- ['Spokój głowy',['Osobne konta: <b>właściciel, recepcja, księgowość</b>','Recepcja nie widzi pieniędzy','<b>Historia zmian</b>: kto, co i kiedy','Stanowisko w serwisie? Jedno kliknięcie i strona przestaje je sprzedawać','Przerwy i blokady w grafiku, maile i SMS-y do klientów']]
-];
-$('#ggrid').innerHTML=GOT.map(g=>`<div><h4>${g[0]}</h4><ul>${g[1].map(l=>`<li>${l}</li>`).join('')}</ul></div>`).join('');
-
-
-
-/* ---------- NOC ---------- */
-const evs=$$('.ev');let ei=-1,feedOn=false;
-function stepFeed(){ei=(ei+1)%(evs.length+2);
- evs.forEach((e,i)=>{e.classList.toggle('on',i<=ei);e.classList.toggle('now',i===ei)});
- $('#clock').firstChild.nodeValue=ei<evs.length?evs[ei].dataset.t:(ei===evs.length?'09:01':'22:58');
- if(ei===evs.length+1){evs.forEach(e=>e.classList.remove('on','now'));ei=-1}}
-const feedIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!feedOn){feedOn=true;stepFeed();setInterval(stepFeed,1500)}}),{threshold:.3});feedIO.observe($('#feed'));
-
-
-
-/* ---------- W DRODZE ---------- */
-const ROAD=[['Lista oczekujących','Ktoś odwołał? Termin sam trafia do osób, które na niego czekały.'],['Odzyskiwanie klientów','Klient nie był od 60 dni? System sam wysyła mu zaproszenie z powrotem.'],['Licznik „System zarobił Ci X zł”','Widzisz czarno na białym, ile przyniosły rezerwacje online.'],['Prośba o opinię Google','Po wizycie klient dostaje SMS z linkiem do opinii.'],['AI przy telefonie','Asystent odbiera telefon, gdy nikt nie może.']];
-$('#road').innerHTML=ROAD.map((r,i)=>`<div><span>${i<4?'Wkrótce':'Później'}</span><b>${r[0]}</b><p>${r[1]}</p></div>`).join('');
-
-/* ---------- DLA KOGO ---------- */
-const WHO=[['Symulatory i VR','Stanowiska, długości sesji, rabaty grupowe i przerwy na przygotowanie sprzętu. Tak działa 2Real.'],['Escape roomy','Pokoje, liczba graczy, cena za grupę i blokady na eventy firmowe.'],['Detailing','Zlecenia na kilka godzin albo dni, zadatki i przypomnienie o odbiorze auta.'],['Kliniki i gabinety','Specjaliści, zabiegi, przedpłaty i przypomnienia, które ograniczają puste wizyty.'],['Studia','Sesje, zadatki i dłuższe terminy rozłożone na kilka spotkań.'],['Sale i wynajem','Wynajem na godziny, pakiety, faktury dla firm i rezerwacje cykliczne.']];
-$('#tabs').innerHTML=WHO.map((w,i)=>`<button class="${i?'':'on'}" data-i="${i}">${w[0]}</button>`).join('');
-const showWho=i=>{$$('#tabs button').forEach((b,k)=>b.classList.toggle('on',k===i));$('#whoCard').innerHTML=`<h3 class="fade">${WHO[i][0]}<span class="pt">.</span></h3><p class="fade">${WHO[i][1]}</p>`};
-$$('#tabs button').forEach(b=>b.onclick=()=>showWho(+b.dataset.i));showWho(0);
-
-/* ---------- KALKULATOR ---------- */
-const ids=['v','p','n','c','s','ns','ph'];
-function calc(){
- const g=k=>+$('#i_'+k).value;const v=g('v'),p=g('p'),n=g('n')/100,c=g('c')/100,s=g('s'),ns=g('ns')/100,ph=g('ph')/100;
- $('#o_v').textContent=v;$('#o_p').textContent=p+' zł';$('#o_n').textContent=g('n')+'%';$('#o_c').textContent=g('c')+'%';$('#o_s').textContent=s+' zł/mies.';$('#o_ns').textContent=g('ns')+'%';$('#o_ph').textContent=g('ph')+'%';
- const comm=v*n*p*c*12,subs=s*12,noshow=v*ns*p*12,phone=v*ph*4/60*40*12,now=comm+subs+noshow+phone;
- const us=CENY.komplet*12+v*ns*.25*p*12+v*ph*.3*4/60*40*12,save=Math.max(0,now-us);
- $('#r_tot').textContent=zl(now);
- $('#r_cap').innerHTML=`Z Rezervly około <b style="color:var(--fg);font-weight:500">${zl(us)}</b> rocznie, czyli <b style="color:var(--acc);font-weight:500">${zl(save)}</b> zostaje u Ciebie.`;
- $('#r_lines').innerHTML=[['Prowizje za nowych klientów',comm],['Abonamenty narzędzi',subs],['Nieobecności bez zapłaty',noshow],['Czas przy telefonie',phone]].map(([a,b])=>`<div><span>${a}</span><span>${zl(b)}</span></div>`).join('');
- const mx=Math.max(now,us,1);
- $('#r_bars').innerHTML=`<div class="bar"><span>Teraz</span><i style="width:${now/mx*100}%"></i><span>${zl(now)}</span></div><div class="bar us"><span>Rezervly</span><i style="width:${us/mx*100}%"></i><span>${zl(us)}</span></div>`;
- $('#r_note').textContent=`Założenia: rezerwacja przez telefon to 4 minuty pracy po 40 zł za godzinę. Przedpłata online obniża nieobecności o około 75%. Rezervly liczony jako wersja Pro, ${nz(CENY.komplet)} zł miesięcznie. To szacunek, nie oferta.`;
-}
-ids.forEach(k=>$('#i_'+k).addEventListener('input',calc));calc();
-
-
-
-/* ---------- FAQ ---------- */
-const FAQ=[
- ['Czy muszę zmieniać stronę?','Nie. Twoja strona zostaje. Rezerwacje wbudowujemy w nią tak, żeby wyglądały jak jej część, w Twoich kolorach i czcionce.'],
- ['Czy pobieracie prowizję od rezerwacji?','Nie. Płacisz stały abonament. Operator płatności pobiera tylko swoją standardową opłatę za transakcję.'],
- ['Mam Booksy. Co z moimi klientami?','Migrację z Booksy robimy za darmo. Możesz też działać równolegle: Booksy do pozyskiwania nowych klientów, a stali rezerwują u Ciebie bez prowizji.'],
- ['Czym różni się aplikacja od App Store?','To aplikacja webowa z Twoim logo. Wysyłamy jeden link, a każdy dodaje ją do ekranu głównego. Nie trzeba czekać na sklep ani niczego aktualizować.'],
- ['Czy asystent AI może coś zepsuć?','Nie zmienia strony ani kodu, nie robi zwrotów i nie usuwa danych. Każda zmiana czeka na Twoje „Potwierdź”, trafia do historii i możesz ją cofnąć.'],
- ['Ile trwa wdrożenie?','Zwykle kilka dni roboczych. W cenie wdrożenia jest szkolenie dla Ciebie i recepcji, żeby każdy wiedział, gdzie co kliknąć.']
-];
-$('#qa').innerHTML=FAQ.map((f,i)=>`<div class="qi ${i?'':'on'}"><button aria-expanded="${!i}">${f[0]}<i>+</i></button><div class="a"><p>${f[1]}</p></div></div>`).join('');
-$$('.qi button').forEach(b=>b.onclick=()=>{const q=b.parentElement,on=!q.classList.contains('on');$$('.qi').forEach(x=>{x.classList.remove('on');x.querySelector('button').setAttribute('aria-expanded','false')});if(on){q.classList.add('on');b.setAttribute('aria-expanded','true')}});
-
-/* ---------- KONTAKT ---------- */
-$('#cform').onsubmit=e=>{e.preventDefault();if(!/\S+@\S+\.\S+/.test($('#f_mail').value)){toast('Wpisz poprawny adres e-mail');$('#f_mail').focus();return}toast('Demo: formularz jeszcze nic nie wysyła. Podłączymy go przed startem.')};
 
 /* ---------- KROPKI W HERO: rosną za kursorem ---------- */
 {const cv=$('#hdots'),hero=$('.hero'),cx=cv.getContext('2d'),G=22,RAD=300;
@@ -1675,14 +1673,6 @@ $('#cform').onsubmit=e=>{e.preventDefault();if(!/\S+@\S+\.\S+/.test($('#f_mail')
  new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(hero);
  new ResizeObserver(size).observe(hero);}
 
-/* ---------- WEJŚCIE: kurtyna ---------- */
-$('#intro .wm').innerHTML=[...'rezervly'].map((c,i)=>`<span style="animation-delay:${(i*.045).toFixed(3)}s">${c}</span>`).join('')+'<i></i>';
-const I=$('#intro');
-if(matchMedia('(prefers-reduced-motion:reduce)').matches){I.remove();$('.hero').classList.add('go')}else{
- document.body.classList.add('lock');
- setTimeout(()=>{I.classList.add('go');$('.hero').classList.add('go');document.body.classList.remove('lock')},1150);
- setTimeout(()=>I.remove(),2300);
-}
 
 /* pojawianie się */
 $$('.rv').forEach(el=>io.observe(el));
@@ -1696,9 +1686,9 @@ function dockState(){$$('#dock button[data-open]').forEach(b=>b.classList.toggle
 function openW(k){const w=W[k];if(!w)return;w.classList.remove('hide');front(w);dockState();if(!isDesk())w.scrollIntoView({behavior:'smooth',block:'start'})}
 function layout(){if(!isDesk())return;const w=mac.clientWidth,h=mac.clientHeight;
  const sx=Math.max(430,w*.44),sy=Math.min(250,h*.29);
- const L={panel:[316,56,Math.min(820,w-316-340),Math.min(450,h-210)],site:[sx,sy,Math.min(660,w-sx-20),h-sy-100],ai:[w/2-270,66,540,Math.min(580,h-170)],brand:[w/2-410,46,820,h-140],rep:[w-480,58,460,Math.min(470,h-180)]};
+ const L={panel:[316,56,Math.min(820,w-316-340),Math.min(450,h-210)],site:[sx,sy,Math.min(660,w-sx-20),h-sy-100],brand:[w/2-410,46,820,h-140],rep:[w-480,58,460,Math.min(470,h-180)]};
  for(const k in L){const el=W[k];if(el.dataset.moved)continue;const [x,y,ww,hh]=L[k];Object.assign(el.style,{left:x+'px',top:y+'px',width:ww+'px',height:hh+'px'})}}
-['ai','brand','rep'].forEach(k=>W[k].classList.add('hide'));
+['brand','rep'].forEach(k=>W[k].classList.add('hide'));
 front(W.panel);front(W.site);layout();dockState();addEventListener('resize',layout);
 $$('.win .wbar').forEach(bar=>{const w=bar.parentElement;
  bar.addEventListener('pointerdown',e=>{if(e.target.closest('.tl')||!isDesk()||w.classList.contains('max'))return;front(w);const sx=e.clientX,sy=e.clientY,ox=w.offsetLeft,oy=w.offsetTop;bar.setPointerCapture(e.pointerId);
@@ -1714,12 +1704,11 @@ const notch=$('#notch');
 notch.addEventListener('mouseenter',()=>isDesk()&&notch.classList.add('open'));
 notch.addEventListener('mouseleave',()=>notch.classList.remove('open'));
 notch.addEventListener('click',e=>{if(!e.target.closest('button'))notch.classList.toggle('open')});
-$('#nNext').innerHTML=[['15:00','Paweł Z. · BMW M4 F82'],['15:30','Ania W. · Motion 6DOF'],['16:00','Firma Delta · 3 stanowiska']].map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+$('#nNext').innerHTML=[['15:00','Paweł Z. · Gokart 1'],['15:30','Ania W. · Gokart 3'],['16:00','Firma Delta · 3 gokarty']].map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
 function tick(){const d=new Date();$('#mbClock').textContent=d.toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'short'})+'  '+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
- $('#dwDay').textContent=d.toLocaleDateString('pl-PL',{weekday:'long'}).toUpperCase();$('#dwNum').textContent=d.getDate();
- $('#phTime').textContent=d.toLocaleTimeString('pl-PL',{hour:'numeric',minute:'2-digit'})}
+ $('#dwDay').textContent=d.toLocaleDateString('pl-PL',{weekday:'long'}).toUpperCase();$('#dwNum').textContent=d.getDate();}
 tick();setInterval(tick,20000);
-const NF=[['Nowa rezerwacja','Michał K. · BMW M4 · sob 18:00','Nowa rezerwacja · BMW M4 · 18:00'],['Płatność BLIK','Ania W. · opłacone online','Opłacone · Ania W. · BLIK'],['Czat AI','Zarezerwował 3 stanowiska dla grupy','Czat AI · rezerwacja grupy'],['Przypomnienia SMS','Wysłane do 6 osób na jutro','6 przypomnień wysłanych'],['Bon podarunkowy','Sprzedany online · 300 zł','Bon 300 zł sprzedany']];
+const NF=[['Nowa rezerwacja','Michał K. · Gokart 2 · sob 18:00','Nowa rezerwacja · Gokart 2 · 18:00'],['Rezerwacja grupy','Firma Delta · 3 gokarty · sob 16:00','Grupa · 3 gokarty · 16:00'],['Zmiana terminu','Ola S. przełożyła na niedzielę','Zmiana terminu · Ola S.'],['Bon podarunkowy','Sprzedany na miejscu','Bon sprzedany']];
 let nfi=0,nfOn=false;
 function nfStep(){const n=NF[nfi++%NF.length];$('#nfT').textContent=n[0];$('#nfB').textContent=n[1];const nt=$('#nText');nt.style.opacity=0;setTimeout(()=>{nt.textContent=n[2];nt.style.opacity=1},300);
  const el=$('#notif');el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3600);
@@ -1727,7 +1716,7 @@ function nfStep(){const n=NF[nfi++%NF.length];$('#nfT').textContent=n[0];$('#nfB
 const macIO=new IntersectionObserver(es=>es.forEach(e=>document.body.classList.toggle('inmac',e.isIntersecting&&e.intersectionRatio>.55)),{threshold:[0,.55,.8,1]});macIO.observe(mac);
 const nfIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!nfOn){nfOn=true;setTimeout(nfStep,1200);setInterval(nfStep,6000)}}),{threshold:.4});nfIO.observe(mac);
 
-analyze('2realsimracing.com');
+analyze('gokarty.przyklad.pl');
 }
 </script>
 </body>
