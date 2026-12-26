@@ -235,6 +235,21 @@ test("szerokości: brak przewijania strony w bok i pola dotyku co najmniej 44 px
   assert.deepEqual(bad, []);
 });
 
+test("tytuł widoku nie jest ucięty obok szczegółów, a pusty wieczór prowadzi do jutra", async () => {
+  const next = new Date(Date.parse(day + "T12:00:00Z") + 864e5).toISOString().slice(0, 10);
+  const b = await make("Tytuł Widoku", 1, { day: next });
+  for (const w of [1200, 1280, 1366, 1440]) {
+    const p = await open(`/panel/kalendarz?dzien=${next}&rezerwacja=${b.id}`, { w }); await ready(p, "Tytuł Widoku");
+    const r = await p.evaluate(() => { const h = document.querySelector(".pn-title h1"), t = document.querySelector(".pn-top"); return { title: h.scrollWidth - h.clientWidth, bar: t.scrollWidth - t.clientWidth, search: document.querySelector(".pn-search").offsetWidth }; });
+    assert.ok(r.title <= 0 && r.bar <= 0 && r.search >= 90, `${w}: ${JSON.stringify(r)}`);
+    if (w === 1366 && process.env.UI_SHOTS) await p.screenshot({ path: process.env.UI_SHOTS + "/1366-tytul.png" });
+    await p.context().close();
+  }
+  const keep = now; now = new Date(day + "T22:30:00Z"); const p = await open("/panel"); now = keep;
+  await p.getByRole("link", { name: "Zobacz jutro" }).click(); await p.waitForURL(new RegExp(`dzien=${next}`));
+  await p.context().close();
+});
+
 test("klawiatura w siatce, ograniczony ruch i brak uwięzienia fokusu na szerokim ekranie", async () => {
   const b = await make("Klawiatura");
   const p = await open("/panel/kalendarz", { ctx: { reducedMotion: "reduce" } });

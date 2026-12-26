@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { addDays } from "@/lib/time";
 import { DayList } from "./DayList";
 import { VisitRow } from "./VisitRow";
 import { gone, LIVE, parties, type Party, type Visit } from "./visits";
@@ -35,7 +36,7 @@ export function TodayBoard({ visits, tz, now: first, day, cases, off }: { visits
         {off.length > 0 && <p className="td-off">{off.map((r) => <Link key={r.id} href="/panel/blokady">{r.name} w serwisie{r.note ? `: ${r.note}` : ""}</Link>)}</p>}
       </section>
       <section className="td-next" aria-labelledby="td-2"><h2 id="td-2">Następni <span>{next.length}</span></h2>
-        {next.length ? rows(shown) : <p className="mute">Dziś nikt więcej nie jest zapisany.</p>}
+        {next.length ? rows(shown) : <><p className="mute">Dziś nikt więcej nie jest zapisany.</p><p className="td-link"><Link className="btn ghost small" href={`/panel?dzien=${addDays(day, 1)}`}>Zobacz jutro</Link></p></>}
         {next.length > 6 && <button className="link td-more" onClick={() => setMore(!more)}>{more ? "Pokaż mniej" : `Pokaż wszystkich (${next.length})`}</button>}</section>
       <details className="td-all"><summary>Cały dzień ({list.length})</summary><DayList visits={visits} tz={tz} now={now} day={day} empty="Brak rezerwacji." /></details>
     </div>

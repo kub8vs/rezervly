@@ -20,9 +20,10 @@
     "deploymentEnabled": {
       "claude/rezervly-wdrozenia": false,
       "claude/rezervly-premiera": false,
-      "claude/project-thread-fowadr": false,
       "claude/project-thread-fo3vn6": false,
-      "claude/strona-founding-partners": false
+      "claude/strona-founding-partners": false,
+      "claude/project-thread-fowadr": false,
+      "claude/project-thread-fo3vn6": false
     }
   }
 }

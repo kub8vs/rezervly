@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Silnik, przed zmianami | 27/27 | `scripts/test-local.sh` |
 | Silnik, po zmianach (role i izolacja firm także dla nowych adresów panelu) | 50/50 | `scripts/test-local.sh` |
-| Panel w Chromium | 13/13 | `node --test tests/ui/panel.test.cjs` |
+| Panel w Chromium | 14/14 | `node --test tests/ui/panel.test.cjs` |
 | Panel w WebKit (WebKitGTK 2.52.6, silnik Safari) | 13/13 | `xvfb-run node tests/ui/webkit.cjs` |
 
 Testy panelu wymagają `UI_PASS` i serwera bez `DEMO_SESSIONS` (przy włączonych sesjach demo wzorzec gokart4you jest tylko do odczytu).
@@ -19,6 +19,7 @@ Testy panelu wymagają `UI_PASS` i serwera bez `DEMO_SESSIONS` (przy włączonyc
 - Grupa: wpłata, przyjście, cofnięcie, odwołanie ze sprawą zwrotu. Zmiana terminu. Wyszukiwarka po nazwisku i kodzie.
 - Menu zwinięte jest zapamiętane, podpisy ikon działają też z klawiatury. Na telefonie menu się wysuwa.
 - 22 widoki × 7 szerokości (360, 390, 430, 768, 1024, 1366, 1440): strona nie przewija się w bok. Pola dotyku co najmniej 44 px sprawdzone na widokach Dzisiaj i Kalendarz (z wyjątkiem krótkich wizyt i pól w siatce oraz linków kontaktowych).
+- Tytuł widoku nie jest ucięty przy otwartych szczegółach (1200, 1280, 1366, 1440). Gdy na dziś nie ma już nikogo, „Zobacz jutro” otwiera następny dzień.
 - Ograniczony ruch, klawiatura w siatce, wyjście z panelu klawiszem Tab, uprawnienia recepcji, brak błędów JavaScript.
 
 ## Czego nie sprawdzono
