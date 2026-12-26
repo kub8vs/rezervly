@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { safePath } from "@/components/safePath";
 import { prisma } from "./db";
 import { can, homeFor, type Area } from "./roles";
 
@@ -56,7 +57,10 @@ export const tokenHash = (t: string) => createHash("sha256").update(t).digest("h
 /** Dla stron panelu: zalogowany albo przekierowanie na logowanie. Z obszarem: bez uprawnień wraca na swoją stronę startową. */
 export async function requireUser(area?: Area) {
   const u = await currentUser();
-  if (!u) redirect("/logowanie");
+  if (!u) {
+    const back = safePath((await headers()).get("x-rz-path"));
+    redirect("/logowanie" + (back && back !== "/panel" ? `?dalej=${encodeURIComponent(back)}` : ""));
+  }
   if (area && !can(u.role, area)) redirect(homeFor(u.role));
   return u;
 }

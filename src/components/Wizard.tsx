@@ -25,7 +25,7 @@ export function Wizard(p: Props) {
       <ol className="bf-steps" style={{ marginBottom: 32 }}>
         {STEPS.map((s, j) => <li key={s} className={j === i ? "now" : j < i ? "past" : ""}><b>{j + 1}</b> {s}</li>)}
       </ol>
-      <h1 style={{ fontSize: "clamp(32px,6vw,48px)", marginBottom: 8 }}>{["Kiedy jesteś ", "Co ", "Ile rezerwacji ", "Ostatnie "][i]}<em>{["otwarty?", "oferujesz?", "naraz?", "szczegóły."][i]}</em></h1>
+      <h2 className="pn-h">{["Kiedy jesteś ", "Co ", "Ile rezerwacji ", "Ostatnie "][i]}<em>{["otwarty?", "oferujesz?", "naraz?", "szczegóły."][i]}</em></h2>
       <p className="mute" style={{ marginBottom: 28 }}>{[
         "Ustawiliśmy typowe godziny dla Twojej branży. Popraw, jeśli trzeba.",
         "To zobaczy klient. Ceny podajesz brutto, płatność na miejscu.",

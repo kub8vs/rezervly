@@ -16,8 +16,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const done = c.bookings.filter((x) => ["COMPLETED", "PAID", "CONFIRMED"].includes(x.status) && x.start < new Date());
   return (
     <div style={{ maxWidth: 820 }}>
-      <p className="eyebrow">Karta klienta</p>
-      <h1 className="page">{c.name}</h1>
+      <h2 className="pn-h">{c.name}</h2>
       <p className="lead"><a href={`tel:+${c.phone}`}>{prettyPhone(c.phone)}</a>{c.email ? <> · <a href={`mailto:${c.email}`}>{c.email}</a></> : null}</p>
       <div className="kpi" style={{ marginBottom: 32 }}>
         <div><b>{done.length}</b><span>wizyt</span></div>

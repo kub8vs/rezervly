@@ -9,7 +9,6 @@ export default async function Page() {
   const d = (x: Date | null) => (x ? x.toISOString().slice(0, 10) : "");
   return (
     <div style={{ maxWidth: 900 }}>
-      <h1 className="page">Kody rabatowe</h1>
       <p className="lead">Klient wpisuje kod przy rezerwacji i od razu widzi niższą cenę. Kod „tylko panel” działa przy rezerwacjach przez telefon i na miejscu.</p>
       <CodeForm />
       <section className="sec">

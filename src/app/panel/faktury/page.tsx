@@ -28,8 +28,6 @@ export default async function Page() {
   const waiting = rows.filter((r) => !r.number);
   return (
     <>
-      <p className="eyebrow">Faktury</p>
-      <h1 className="page">Faktury VAT</h1>
       <p className="lead">Klient zaznacza „Chcę fakturę” przy rezerwacji albo bonie i wpisuje NIP. Po zapłacie system sam wystawia fakturę w Fakturowni Twojej firmy i wysyła ją klientowi.</p>
       {!live && <div className="box" style={{ margin: "16px 0" }}><b>Fakturownia nie jest podłączona.</b> <span className="mute">Wpisz domenę i klucz API w <Link href="/panel/ustawienia#faktury">Ustawienia → Płatności i faktury</Link>. Do tego czasu dane do faktur zbieramy, a wystawisz je jednym kliknięciem.</span></div>}
       <div className="kpi" style={{ margin: "16px 0 24px" }}>

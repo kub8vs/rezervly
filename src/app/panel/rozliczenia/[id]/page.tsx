@@ -18,7 +18,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     <div className="sheet" style={{ maxWidth: 820 }}>
       <div className="no-print" style={{ marginBottom: 16 }}><PrintButton label="Drukuj / zapisz PDF" /></div>
       <p className="eyebrow">{b.name}{b.address ? ` · ${b.address}` : ""}</p>
-      <h1 className="page">Rozliczenie {s.number}</h1>
+      <h2 className="pn-h">Rozliczenie {s.number}</h2>
       <p className="lead">Okres: {fmtLong(s.from, b.timezone)} – {fmtLong(s.to, b.timezone)} · {s.auto ? "zamknięte automatycznie" : `zamknął ${s.createdBy}`}</p>
       <section className="sec"><table className="t"><tbody>
         <Row l={`Rezerwacje (${t.bookingsCount})`} v={t.bookings} />

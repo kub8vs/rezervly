@@ -16,7 +16,6 @@ export default async function Page() {
   const sum = (m?: string) => list.filter((x) => !m || x.method === m).reduce((s, x) => s + x.amount, 0);
   return (
     <div style={{ maxWidth: 820 }}>
-      <h1 className="page">Sprzedaż na miejscu</h1>
       <p className="lead">Napoje, gadżety, karnety, cokolwiek sprzedajesz przy ladzie. Trafia do finansów i rozliczeń razem z rezerwacjami.</p>
       <SaleForm quick={recent.map((r) => ({ product: r.product, unit: Math.round(r.amount / r.qty) }))} />
       <section className="sec">

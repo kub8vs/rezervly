@@ -19,7 +19,6 @@ export default async function Page(props: { searchParams: Promise<{ q?: string }
   const now = new Date();
   return (
     <>
-      <h1 className="page">Klienci</h1>
       <p className="lead">Każdy, kto zarezerwował, trafia tu sam. Kliknij, żeby zobaczyć historię i dodać notatkę.</p>
       <form style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 24 }}>
         <input className="input" name="q" defaultValue={q} placeholder="Szukaj: imię, telefon, e-mail" style={{ maxWidth: 360 }} />

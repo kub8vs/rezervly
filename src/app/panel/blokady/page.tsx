@@ -16,7 +16,6 @@ export default async function Page() {
   ]);
   return (
     <div style={{ maxWidth: 820 }}>
-      <h1 className="page">Blokady</h1>
       <p className="lead">Zablokuj godziny (event, impreza zamknięta), wyłącz stanowisko na serwis albo zmień godziny w wybrane dni. Klienci nie zarezerwują tego czasu. Rezerwacje, które już są, zostają.</p>
       <BlockForm resources={resources.map((r) => ({ id: r.id, name: r.name }))} label={b.resourceLabel} today={today(b.timezone)} />
       <section className="sec">

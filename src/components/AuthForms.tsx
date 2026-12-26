@@ -41,7 +41,7 @@ export function SignupForm({ templates }: { templates: T[] }) {
   );
 }
 
-export function LoginForm() {
+export function LoginForm({ back = null }: { back?: string | null }) {
   const [f, setF] = useState({ email: "", haslo: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -49,7 +49,7 @@ export function LoginForm() {
     e.preventDefault();
     setBusy(true);
     const r = await send("/api/auth/logowanie", "POST", f);
-    if (r.ok) location.href = r.data.home ?? "/panel";
+    if (r.ok) location.href = back ?? r.data.home ?? "/panel";
     else { setError(r.data.error); setBusy(false); }
   }
   return (
