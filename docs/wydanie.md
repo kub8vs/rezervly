@@ -59,3 +59,27 @@ Nowe zmienne środowiskowe (żadna nie jest jeszcze ustawiona w Vercelu):
 - `OPERATOR_EMAILS` – kto widzi /operator (lista po przecinku).
 - `ORDERS_ENABLED=1` – włącza akceptację ofert online na produkcji. NIE ustawiać przed zatwierdzeniem cennika i regulaminu.
 - Nowy cron `/api/cron/zadania` co 15 min (plan Pro na to pozwala).
+
+## Premiera Founding Partners (gałąź claude/rezervly-premiera, 26.12 noc)
+| Migracja | Co dodaje | Zgodna wstecz | Cofnięcie |
+|---|---|---|---|
+| 0006_premiera | Business.demoExpiresAt/demoLastCode/assistantOn/assistantFaq, Offer.program, nowe pola Lead, LeadEvent, LaunchConfig (wiersz „main”: FOUNDING_PARTNERS, 5 miejsc, warunki niezatwierdzone), LaunchChange, PartnerSeat, OnboardingTask, MetricDaily | tak (kolumny z domyślną wartością albo NULL, nowe tabele) | stary kod ignoruje; tabele usuwać dopiero po kopii |
+
+Nowe zmienne (tylko nazwy; żadna nie jest ustawiona w Vercelu):
+- `DEMO_SESSIONS=1` – włącza demo bez hasła (osobna firma na odwiedzającego). Bez niej /api/demo/* zwraca 503 i demo nie otwiera niczego innego.
+- `LEGAL_DOCS_APPROVED=1` – bez niej formularze zgłoszeń na produkcji zwracają 503 (brak zatwierdzonej polityki prywatności i regulaminu).
+- `PRICES_APPROVED=1` – bez niej tryb PUBLIC_LAUNCH nie pokazuje cen ani zakupu.
+- `ORDERS_ENABLED=1` – jw. (akceptacja ofert online).
+- `SITE_URL` – adres strony produktu do podglądu trybów w /operator (domyślnie rezervly-strona.vercel.app).
+- Nadal brak: `RESEND_API_KEY`, `SMSAPI_TOKEN`, `LEADS_TO`, `OPERATOR_EMAILS`, `INTEGRATIONS_KEY`, `APP_URL`.
+
+### Kolejność publikacji (dopiero po osobnym poleceniu kuba)
+1. Osobna baza dla Preview (blokada z raportu): w Vercel → Storage nowa baza Prisma Postgres Free, podpięta TYLKO do środowiska Preview; ustawić `PRODUCTION_DB_HOST` = host produkcji. Do tego czasu podglądy gałęzi zostają wyłączone w vercel.json.
+2. Kopia produkcji (`pg_dump -Fc`), migracje 0003–0006 przez `release.mjs migrate --target=production --confirm=<host>`.
+3. Zmienne: `OPERATOR_EMAILS`, `LEADS_TO`, `DEMO_SESSIONS=1`; `LEGAL_DOCS_APPROVED=1` dopiero po zatwierdzeniu dokumentów.
+4. Scalenie claude/rezervly-premiera do main (wdrożenie silnika i panelu), potem rezervly-strona i gokart4you.
+5. Kontrola po wydaniu: /api/premiera zwraca FOUNDING_PARTNERS i 0 z 5; „Otwórz panel właściciela” na gokart4you otwiera Dzisiaj bez hasła; /panel bez sesji przekierowuje do logowania; zgłoszenie testowe trafia do /operator; cron zwraca demosRemoved.
+
+### Cofnięcie
+- Najszybsze wyłączenie bez wdrażania: usunąć `DEMO_SESSIONS` (demo bez hasła znika), w /operator „Zamknij nabór wcześniej” albo tryb WAITLIST, usunąć `LEGAL_DOCS_APPROVED` (formularz przestaje przyjmować dane).
+- Kod: Instant Rollback w Vercel do poprzedniego wdrożenia. Migracja 0006 jest zgodna wstecz, więc stary kod działa na nowej bazie.
