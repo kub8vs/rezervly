@@ -42,12 +42,14 @@ async function open(url,w=1366,h=768,opts={}){const ctx=await browser.newContext
 const shot=(p,n,full)=>p.screenshot({path:path.join(OUT,n+'.png'),fullPage:!!full});
 
 /* 1. szerokości: pierwszy ekran, brak poziomego przewijania, linki menu */
-for(const [w,h] of [[360,780],[390,844],[430,932],[768,1024],[1024,768],[1366,768],[1440,900]]){
+for(const [w,h] of [[320,640],[360,780],[375,667],[390,844],[430,932],[768,1024],[1024,768],[1280,720],[1366,768],[1440,900],[1920,1080]]){
  const p=await open('/',w,h);
  const r=await p.evaluate(()=>{const h1=document.querySelector('h1').getBoundingClientRect(),c=document.querySelector('.hero .cta .btn').getBoundingClientRect();
   return {sw:document.documentElement.scrollWidth,vw:innerWidth,h1:h1.bottom<=innerHeight,cta:c.bottom<=innerHeight,img:[...document.querySelectorAll('.hero img')].some(i=>i.complete&&i.naturalWidth>0&&i.getBoundingClientRect().width>0)}});
  ok(`${w}px: tytuł i główny przycisk widoczne od razu`,r.h1&&r.cta,r);
  ok(`${w}px: brak poziomego przewijania`,r.sw<=r.vw,r);
+ const fill=await p.evaluate(()=>{const h=document.querySelector('.hero').getBoundingClientRect(),t=document.querySelector('h1').getBoundingClientRect(),i=document.querySelector('.hero .shot').getBoundingClientRect();return {bottom:Math.round(h.bottom),vh:innerHeight,shot:Math.round(Math.min(i.bottom,innerHeight)-Math.max(i.top,0)),t:Math.round(t.top)}});
+ ok(`${w}px: pasek, menu i pierwszy ekran wypełniają okno, sprzęt widoczny`,fill.bottom>=fill.vh-1&&(h<=700||fill.bottom<=fill.vh+1)&&fill.shot>=100,fill);
  ok(`${w}px: zdjęcie sprzętu wczytane`,r.img,r);
  const small=await p.evaluate(()=>[...document.querySelectorAll('a.btn,button.btn,.menu a,.burger')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect()).filter(b=>b.height<42||b.width<42).length);
  ok(`${w}px: przyciski mają co najmniej 42 px wysokości`,small===0,small);
@@ -84,11 +86,11 @@ for(const [w,h] of [[360,780],[390,844],[430,932],[768,1024],[1024,768],[1366,76
  await shot(p,'tryb-founding-1366',true);await p.context().close()}
 {API={mode:'FOUNDING_PARTNERS',seats:{total:5,taken:4,held:1,free:0},lastSeatPending:true,terms:null,formOpen:false,waitlistOpen:true,contactOpen:true};
  const p=await open('/');const r=await p.evaluate(()=>({bar:document.getElementById('fpbar').innerText,seats:document.getElementById('seats').innerText,form:document.getElementById('formRoot').innerText}));
- ok('Ostatnie miejsce w finalizacji: prawdziwy komunikat i lista oczekujących',/finalizacji/.test(r.bar)&&/Ostatnie miejsce jest w trakcie finalizacji/.test(r.seats)&&/listę/.test(r.form),r);
+ ok('Ostatnie miejsce w finalizacji: prawdziwy komunikat i lista oczekujących',/finalizacji/.test(r.bar)&&/Ostatnie miejsce jest w trakcie finalizacji/.test(r.seats)&&/listy oczekujących|Dołącz do listy/.test(r.form),r);
  await p.context().close()}
 {API={mode:'WAITLIST',seats:{total:5,taken:5,held:0,free:0},terms:null,formOpen:false,waitlistOpen:true,contactOpen:true};
  const p=await open('/');const r=await p.evaluate(()=>({cta:[...document.querySelectorAll('[data-cta=primary]')].map(a=>a.textContent),form:document.getElementById('lead').innerText,demo:!document.getElementById('demo').hidden,real:!document.getElementById('2real').hidden}));
- ok('WAITLIST: przyciski naboru zamienione na zapis na listę',r.cta.every(t=>/listę/.test(t)),r.cta);
+ ok('WAITLIST: przyciski naboru zamienione na zapis na listę',r.cta.every(t=>t==='Dołącz do listy oczekujących'),r.cta);
  ok('WAITLIST: formularz listy oczekujących ze zgodą, demo i realizacja zostają',/Zgadzam się/.test(r.form)&&r.demo&&r.real,r);
  await p.fill('#f_name','Ala');await p.fill('#f_email','ala@przyklad.pl');calls=[];await p.click('#lead [type=submit]');await p.waitForTimeout(300);
  ok('WAITLIST: bez zgody nie wysyła',calls.length===0&&await p.$eval('#f_waitlistConsent',e=>e.getAttribute('aria-invalid')==='true'));
@@ -98,13 +100,34 @@ for(const [w,h] of [[360,780],[390,844],[430,932],[768,1024],[1024,768],[1366,76
 {API={mode:'PUBLIC_LAUNCH',seats:{total:5,taken:5,held:0,free:0},terms:null,formOpen:true,waitlistOpen:false,contactOpen:true,salesOpen:true};
  const p=await open('/');await p.waitForTimeout(400);const r=await p.evaluate(()=>({offer:!document.getElementById('oferta').hidden,tiers:document.querySelectorAll('#tiers .tier').length,fp:document.getElementById('founding-partners').hidden,txt:document.getElementById('tiers').innerText}));
  ok('PUBLIC_LAUNCH: istniejący konfigurator wraca (4 wersje, kwoty bez zmian)',r.offer&&r.tiers===4&&/590/.test(r.txt)&&/790/.test(r.txt)&&/990/.test(r.txt)&&r.fp,r);
+ const koszt=async(w,okres)=>{await p.click(`#bill [data-b=${okres}]`);await p.click(`#tiers [data-w="${w}"]`);return (await p.innerText('#costs')).replace(/[\u00a0\u202f\s]+/g,' ')};
+ const z=[await koszt('Start','m'),await koszt('Start','y'),await koszt('Pro','m'),await koszt('Pro','y')];
+ ok('Wzory oferty: rok z góry = 10 opłat, Pro zawiera AI (bez podwójnego doliczenia), wdrożenie raz',/ 590 zł netto \/ mies/.test(z[0])&&/5 ?900 zł netto za rok/.test(z[1])&&/ 990 zł netto \/ mies/.test(z[2])&&/9 ?900 zł netto za rok/.test(z[3])&&z.every(t=>/1 ?490 zł netto/.test(t)&&!/1 ?080|1 ?280|290 zł/.test(t.replace(/1 ?490/,''))),z);
  await shot(p,'tryb-public-1366',true);await p.context().close()}
 {API={mode:'PUBLIC_LAUNCH',seats:{total:5,taken:5,held:0,free:0},terms:null,formOpen:true,waitlistOpen:false,contactOpen:true,salesOpen:false};
  const p=await open('/');await p.waitForTimeout(400);const r=await p.evaluate(()=>[...document.querySelectorAll('[data-cta=primary]')].map(a=>a.textContent).concat(document.getElementById('zg-h').textContent));
  ok('PUBLIC_LAUNCH bez otwartej sprzedaży: nigdzie „Zamów wdrożenie”',r.length>2&&!r.some(t=>/Zamów/.test(t)),r);await p.context().close()}
+{API={mode:'PUBLIC_LAUNCH',seats:{total:5,taken:5,held:0,free:0},terms:null,formOpen:false,waitlistOpen:true,contactOpen:true,salesOpen:false};
+ const p=await open('/');await p.waitForTimeout(300);ok('PUBLIC_LAUNCH bez zatwierdzonych cen: żadnych kwot na stronie',await p.evaluate(()=>document.getElementById('oferta').hidden&&!/zł netto/.test(document.body.innerText)));
+ await p.fill('#f_name','Jan');await p.fill('#f_company','Tor Testowy');await p.fill('#f_email','jan@przyklad.pl');await p.check('#f_noWebsite');await p.click('#lead [type=submit]');await p.selectOption('#f_industry','VR');await p.selectOption('#f_intake','Telefonicznie');await p.click('#lead [type=submit]');
+ await p.fill('#f_problem','Brak wpłat z góry');await p.selectOption('#f_desiredDate','Później');calls=[];await p.click('#lead [type=submit]');await p.waitForTimeout(500);
+ ok('PUBLIC_LAUNCH: zapytanie idzie jako CONTACT z danymi firmy (FOUNDING byłby odrzucony 409)',calls.length===1&&calls[0].kind==='CONTACT'&&calls[0].company==='Tor Testowy'&&calls[0].industry==='VR',calls);await p.context().close();
+ const q=await open('/?podglad=WAITLIST');await q.fill('#f_name','Ala');await q.fill('#f_email','ala@przyklad.pl');await q.check('#f_waitlistConsent');calls=[];await q.click('#lead [type=submit]');await q.waitForTimeout(400);
+ ok('Podgląd trybu: formularz nic nie wysyła i mówi o tym wprost',calls.length===0&&/nic nie zostało wysłane/.test(await q.innerText('#fstat')));await q.context().close()}
 {API='down';const p=await open('/');const r=await p.evaluate(()=>({bar:document.getElementById('fpbar').hidden,fp:document.getElementById('founding-partners').hidden,offer:document.getElementById('oferta').hidden,form:document.getElementById('lead')?.innerText||'',demo:!document.getElementById('demo').hidden}));
  ok('Brak API: demo i kontakt zostają, nabór i ceny ukryte',r.bar&&r.fp&&r.offer&&/Wiadomość/.test(r.form)&&r.demo,r);
+ ok('Brak API: strona nie obiecuje panelu właściciela ani aplikacji w demo',await p.evaluate(()=>document.querySelector('[data-demo=owner]').hidden&&document.querySelector('[data-demo=guest]').href==='https://gokart4you.vercel.app/'&&document.querySelector('[data-app]').closest('p').hidden&&/otworzymy wkrótce/.test(document.getElementById('demo').innerText)&&!/Bez logowania/.test(document.getElementById('demo').innerText)));
  await shot(p,'tryb-brak-api-1366',true);await p.context().close()}
+
+/* 4b. pięć pól i kalendarz po zajęciu wszystkich miejsc */
+{API={mode:'WAITLIST',seats:{total:5,taken:5,held:0,free:0},terms:null,formOpen:false,waitlistOpen:true,contactOpen:true};
+ const p=await open('/founding-partners');await p.waitForTimeout(2200);
+ const st=()=>p.evaluate(()=>{const a=document.querySelector('.seatart');return {cells:a.querySelectorAll('.cell').length,cls:a.className.baseVal,dash:getComputedStyle(a.querySelector('.fr')).strokeDashoffset}});
+ const one=await st();ok('Pięć miejsc zajętych: pięć pól układa się w kalendarz',one.cells===5&&/done/.test(one.cls)&&!/still/.test(one.cls)&&parseFloat(one.dash)===0,one);
+ await p.reload({waitUntil:'networkidle'});const two=await st();ok('Ponowne wejście w tej samej wizycie: bez powtarzania ruchu',/still/.test(two.cls)&&/done/.test(two.cls),two);await p.context().close();
+ const r=await open('/founding-partners',1366,768,{reduced:true});ok('Ograniczony ruch: od razu gotowy kalendarz',await r.evaluate(()=>/still/.test(document.querySelector('.seatart').className.baseVal)));await r.context().close();
+ API={...API,seats:{total:5,taken:2,held:0,free:3}};const q=await open('/founding-partners');
+ ok('Nabór zamknięty wcześniej (2 z 5): brak symbolu kompletu',await q.evaluate(()=>!document.querySelector('.seatart.full')&&document.querySelectorAll('.seatart .t').length===2));await q.context().close()}
 
 /* 5. stare linki */
 API={mode:'FOUNDING_PARTNERS',seats:{total:5,taken:1,held:0,free:4},terms:null,formOpen:true,waitlistOpen:true,contactOpen:true};
@@ -119,11 +142,11 @@ for(const [from,to] of [['oferta','founding-partners'],['kontakt','zglos'],['rea
  ok('Krok 1: brak adresu strony i brak zaznaczenia → błąd przy adresie',await p.$eval('#f_website',e=>e.getAttribute('aria-invalid')==='true'));
  await p.check('#f_noWebsite');ok('„Nie mam jeszcze strony” wyłącza pole adresu',await p.$eval('#f_website',e=>e.disabled));
  await p.click('#lead [type=submit]');ok('Krok 2 po poprawnym kroku 1',/2\. Twój obiekt/.test(await p.innerText('.fsteps li.now')));
- await p.selectOption('#f_industry','Gokarty');await p.click('#back');
+ await p.selectOption('#f_industry','Karting');await p.click('#back');
  ok('Wstecz: dane z kroku 1 zostają',await p.inputValue('#f_company')==='Tor Testowy');
  await p.reload({waitUntil:'networkidle'});await p.waitForTimeout(300);
  ok('Po odświeżeniu dane i krok zostają',await p.inputValue('#f_name')==='Jan');
- await p.click('#lead [type=submit]');await p.selectOption('#f_industry','Gokarty');await p.selectOption('#f_intake','Telefonicznie');await p.click('#lead [type=submit]');
+ await p.click('#lead [type=submit]');await p.selectOption('#f_industry','Karting');await p.selectOption('#f_intake','Telefonicznie');await p.click('#lead [type=submit]');
  await p.fill('#f_problem','Telefony w czasie obsługi gości');await p.selectOption('#f_desiredDate','W lutym 2027');await p.check('#f_interviews');
  // 500: dane zostają
  LEAD='500';await p.click('#lead [type=submit]');await p.waitForTimeout(500);
@@ -137,13 +160,23 @@ for(const [from,to] of [['oferta','founding-partners'],['kontakt','zglos'],['rea
  ok('409 (zmiana trybu w trakcie): komunikat i propozycja listy, dane zostają',/Nabór właśnie się zmienił/.test(await p.innerText('#fstat'))&&await p.inputValue('#f_problem')!=='');
  LEAD='ok';calls=[];await p.evaluate(()=>{document.querySelector('#lead').requestSubmit();document.querySelector('#lead').requestSubmit()});await p.waitForTimeout(700);
  ok('Sukces dopiero po zapisie, podwójne wysłanie = jedno żądanie',calls.length===1&&/Zgłoszenie zapisane/.test(await p.innerText('#formRoot')),calls.length);
- const b=calls[0]||{};ok('Treść zgłoszenia zgodna z /api/leads',b.kind==='FOUNDING'&&b.company==='Tor Testowy'&&b.noWebsite===true&&b.industry==='Gokarty'&&b.intake==='Telefonicznie'&&b.desiredDate==='W lutym 2027'&&b.interviews===true&&b.idempotencyKey?.length>=8,b);
+ const b=calls[0]||{};ok('Treść zgłoszenia zgodna z /api/leads',b.kind==='FOUNDING'&&b.company==='Tor Testowy'&&b.noWebsite===true&&b.industry==='Karting'&&b.intake==='Telefonicznie'&&b.desiredDate==='W lutym 2027'&&b.interviews===true&&b.idempotencyKey?.length>=8,b);
  ok('Sukces: kolejny krok bez obietnicy czasu odpowiedzi',!/godzin|24 h|dni robocz/.test(await p.innerText('#formRoot')));
  const dl=await p.evaluate(()=>JSON.stringify(window.dataLayer||[]));ok('Warstwa danych bez danych osobowych',!/Jan|przyklad|Tor Testowy/.test(dl),dl.slice(0,200));
  ok('Po sukcesie szkic formularza usunięty',await p.evaluate(()=>!sessionStorage.getItem('rezervly.zgloszenie.v1')));
  await p.context().close()}
 {const p=await open('/');await p.click('#lead [data-k=CONTACT]');await p.fill('#f_name','Ola');await p.fill('#f_email','ola@przyklad.pl');await p.fill('#f_problem','Pytanie o system');calls=[];
  await p.click('#lead [type=submit]');await p.waitForTimeout(500);ok('Kontakt ogólny niezależnie od naboru (kind=CONTACT, treść w note)',calls[0]?.kind==='CONTACT'&&calls[0]?.note==='Pytanie o system',calls[0]);await p.context().close()}
+
+/* 6b. kontakt ogólny nie przejmuje programu: osobny klucz i powrót głównego przycisku do zgłoszenia */
+{API={mode:'FOUNDING_PARTNERS',seats:{total:5,taken:1,held:0,free:4},terms:null,formOpen:true,waitlistOpen:true,contactOpen:true};
+ const p=await open('/?utm_source=instagram&utm_medium=bio');await p.click('#lead [data-k=CONTACT]');await p.fill('#f_name','Ola');await p.fill('#f_email','ola@przyklad.pl');await p.fill('#f_problem','Pytanie');
+ LEAD='500';calls=[];await p.click('#lead [type=submit]');await p.waitForTimeout(500);LEAD='ok';
+ await p.click('.hero [data-cta=primary]');await p.waitForTimeout(700);ok('Główny przycisk po kontakcie wraca do zgłoszenia firmy',await p.$$eval('.fsteps li',l=>l.length)===3);
+ await p.fill('#f_company','Tor Testowy');await p.check('#f_noWebsite');await p.click('#lead [type=submit]');await p.selectOption('#f_industry','VR');await p.selectOption('#f_intake','Telefonicznie');await p.click('#lead [type=submit]');
+ await p.fill('#f_problem','Brak wpłat z góry');await p.selectOption('#f_desiredDate','W lutym 2027');await p.click('#lead [type=submit]');await p.waitForTimeout(500);
+ ok('Kontakt i zgłoszenie mają różne klucze ponowienia',calls.length===2&&calls[0].kind==='CONTACT'&&calls[1].kind==='FOUNDING'&&calls[0].idempotencyKey!==calls[1].idempotencyKey,calls);
+ ok('Źródło kampanii (UTM z Instagrama) trafia do zgłoszenia',calls[1]?.utm?.source==='instagram'&&calls[1]?.utm?.medium==='bio',calls[1]?.utm);await p.context().close()}
 
 /* 7. podstrona */
 {const p=await open('/founding-partners');const r=await p.evaluate(()=>({h1:document.querySelector('h1').textContent,cur:document.querySelector('#menu a[aria-current=page]')?.textContent,form:!!document.getElementById('lead'),seats:document.getElementById('seats').innerText,sw:document.documentElement.scrollWidth<=innerWidth}));

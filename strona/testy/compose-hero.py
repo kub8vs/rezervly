@@ -53,24 +53,21 @@ for seed,shot in [((690,1600),lap),((930,2356),ph)]:
     wa=np.asarray(warped).astype(float);wa=wa*0.97+255*0.035*sheen[...,None]
     warped=Image.fromarray(np.clip(wa,0,255).astype('uint8'))
     res=Image.composite(warped,res,M)
-res.save(out+'/hero-full.png')
-for w in (2400,1600,1200):
-    r=res.resize((w,round(w*H/W)),Image.LANCZOS);r.save(out+f'/hero-{w}.jpg',quality=84,optimize=False,progressive=True);r.save(out+f'/hero-{w}.webp',quality=82)
-# mobile crop: phone + right part of laptop, 4:3
-cx0,cy0,cw,ch=1560,360,1160,960
-mob=res.crop((cx0,cy0,cx0+cw,cy0+ch))
-for w in (900,600):
-    r=mob.resize((w,round(w*ch/cw)),Image.LANCZOS);r.save(out+f'/hero-m-{w}.jpg',quality=84,progressive=True);r.save(out+f'/hero-m-{w}.webp',quality=82)
-print('ok')
-# szeroki wariant: rozciągnięcie gładkiego tła po lewej (bez urządzeń), żeby tekst miał miejsce bez szwu
-ext=1500;strip=res.crop((0,0,560,H)).resize((560+ext,H),Image.BICUBIC)
-arr=np.asarray(strip).astype(float);arr+=np.random.default_rng(1).normal(0,1.2,arr.shape);strip=Image.fromarray(np.clip(arr,0,255).astype('uint8'))
-wide=Image.new('RGB',(W+ext,H));wide.paste(strip,(0,0));wide.paste(res.crop((560,0,W,H)),(560+ext,0))
-for w in (3000,2200,1600):
-    r=wide.resize((w,round(w*H/(W+ext))),Image.LANCZOS);r.save(out+f'/hero-w-{w}.jpg',quality=84,progressive=True);r.save(out+f'/hero-w-{w}.webp',quality=82)
-print('wide',wide.size)
-# tablet: kadr 16:10 na sprzęt, bez pustego tła
-t=res.crop((880,150,2720,1300))
-for w in (1600,1100):
-    r=t.resize((w,round(w*t.size[1]/t.size[0])),Image.LANCZOS);r.save(out+f'/hero-t-{w}.jpg',quality=84,progressive=True);r.save(out+f'/hero-t-{w}.webp',quality=82)
-print('tablet',t.size)
+def save(img,name,widths):
+    for w in widths:
+        r=img.resize((w,round(w*img.size[1]/img.size[0])),Image.LANCZOS)
+        r.save(out+f'/hero-{name}-{w}.jpg',quality=82,progressive=True);r.save(out+f'/hero-{name}-{w}.webp',quality=80)
+    print(name,img.size)
+def stretch(box,size,seed):
+    # gładkie tło rozciągnięte z brzegu zdjęcia, z lekkim szumem, żeby nie było pasów
+    a=np.asarray(res.crop(box).resize(size,Image.BICUBIC)).astype(np.int16);a+=np.random.default_rng(seed).integers(-1,2,a.shape,dtype=np.int16)
+    return Image.fromarray(np.clip(a,0,255).astype('uint8'))
+# komputer: skala zależy tylko od szerokości okna (urządzenia zajmują prawe 58%), a zapas tła u góry i u dołu przycina okno
+ext=500
+strip=stretch((0,0,560,H),(560+ext,H),1);wide=Image.new('RGB',(W+ext,H));wide.paste(strip,(0,0));wide.paste(res.crop((560,0,W,H)),(560+ext,0))
+res=wide;up,dn=540,500;WW=W+ext
+tall=Image.new('RGB',(WW,H+up+dn));tall.paste(stretch((0,0,WW,150),(WW,up+150),2),(0,0));tall.paste(res.crop((0,150,WW,H-90)),(0,up+150));tall.paste(stretch((0,H-90,WW,H),(WW,dn+90),3),(0,up+H-90))
+save(tall,'w',(3000,2200,1600))
+# telefon: telefon i prawa część laptopa; tablet w pionie: oba urządzenia w całości
+save(tall.crop((2020,690,3150,1945)),'m',(900,600))
+save(tall.crop((1090,500,3180,2140)),'t',(1600,1100))

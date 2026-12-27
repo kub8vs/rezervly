@@ -35,6 +35,8 @@ function metric(event){ // tylko warstwa danych strony; wejścia do demo i zapis
 const UTM=(()=>{const o={};['source','medium','campaign','term','content'].forEach(k=>{const v=Q.get('utm_'+k);if(v)o[k]=v.slice(0,100)});
  try{if(Object.keys(o).length)sessionStorage.setItem('rezervly.utm',JSON.stringify(o));return JSON.parse(sessionStorage.getItem('rezervly.utm'))||{}}catch(_){return o}})();
 
+const appLink=$('[data-app]');
+if(appLink)appLink.href=KONFIG.demo+'/aplikacja';
 /* ---------- wejścia do demo ---------- */
 $$('[data-demo]').forEach(a=>{
  const guest=a.dataset.demo==='guest';
@@ -54,13 +56,13 @@ $$('[data-demo]').forEach(a=>{
 /* ---------- stare linki: #oferta, #kontakt, #wdrozenie, #realizacja ---------- */
 function oldHash(mode){
  const h=location.hash.slice(1);if(!h)return;
- const map={kontakt:'zglos',wdrozenie:'jak',realizacja:'2real',oferta:mode==='PUBLIC_LAUNCH'?'oferta':'founding-partners'};
+ const map={kontakt:'zglos',wdrozenie:'jak',realizacja:'2real',oferta:mode!=='PUBLIC_LAUNCH'?'founding-partners':STATE.salesOpen===true?'oferta':'zglos'};
  const t=map[h];if(t&&document.getElementById(t)){history.replaceState(null,'','#'+t);document.getElementById(t).scrollIntoView({behavior:'instant'})}
 }
 
 /* ---------- FAQ ---------- */
 const FAQ=[
- ['Czy muszę zmieniać stronę?','Nie. Na Twojej stronie dodajemy przycisk „Zarezerwuj”, który prowadzi do rezerwacji w kolorach Twojej marki. Jeśli stronę prowadzi ktoś inny, przekazujemy mu gotowy kod do wklejenia.'],
+ ['Czy muszę zmieniać stronę?','Nie. Do obecnej strony dodajemy podstronę z rezerwacją, na przykład twojafirma.pl/rezerwacje, w kolorach Twojej marki. Jeśli stronę prowadzi ktoś inny, przekazujemy tej osobie gotowy kod.'],
  ['Czy pobieracie prowizję od rezerwacji?','Rezervly nie pobiera prowizji od rezerwacji. Płatności online przechodzą przez Twoje konto u operatora płatności, który pobiera własną opłatę według Twojej umowy z nim.'],
  ['Korzystam z Booksy albo innego systemu. Co z rezerwacjami?','Na czas przełączenia ustalamy jedno miejsce przyjmowania rezerwacji, żeby ten sam termin nie został sprzedany dwa razy. Przyszłe rezerwacje przenosimy razem według planu wdrożenia. Automatycznego importu jeszcze nie ma.'],
  ['Jak długo termin czeka na płatność?','Tyle, ile ustawisz w panelu. Jeśli gość nie zapłaci w tym czasie, termin wraca do sprzedaży.'],
@@ -72,20 +74,20 @@ const FAQ=[
 
 /* ---------- sytuacje z recepcji: małe kalendarze ---------- */
 const CASES=[
- {st:['ok','Działa'],h:'Grupa na jeden termin',p:'Gość zaznacza dwa gokarty i widzi tylko godziny, w których oba są wolne. Rezerwacja trafia do kalendarza jako jedna grupa z jedną płatnością.',
+ {h:'Grupa na jeden termin',p:'Gość zaznacza dwa gokarty i widzi tylko godziny, w których oba są wolne. Rezerwacja trafia do kalendarza jako jedna grupa z jedną płatnością.',
   cols:['Sport 3','Sport 5','Pro 11'],rows:['13:30','14:00','14:30'],b:[[0,1,1,'g','Marta N. · grupa'],[1,1,1,'g','Marta N. · grupa'],[2,0,1,'n','Piotr M.']],f:['2 gokarty · 14:00–14:20','<b>1 płatność</b>']},
- {st:['ok','Działa'],h:'Stanowisko w serwisie',p:'Oznaczasz gokart jako nieczynny na kilka godzin. Gość nie zobaczy go w wyborze, a recepcja widzi serwis w kalendarzu.',
+ {h:'Stanowisko w serwisie',p:'Oznaczasz gokart jako nieczynny na kilka godzin. Gość nie zobaczy go w wyborze, a recepcja widzi serwis w kalendarzu.',
   cols:['Pro 11','Pro 14','Tandem 27'],rows:['12:00','12:30','13:00'],b:[[2,0,3,'s','Serwis · nieczynne'],[0,1,1,'n','Ola K.'],[1,2,1,'n','Tomek R.']],f:['Tandem 27 · 12:00–13:30','<b>niewidoczny dla gości</b>']},
- {st:['ok','Działa'],h:'Zmiana wizyty',p:'Gość zmienia termin z linku w potwierdzeniu. Grupa przenosi się w całości, a w historii rezerwacji zostaje wpis o zmianie.',
+ {h:'Zmiana wizyty',p:'Gość zmienia termin z linku w potwierdzeniu. Grupa przenosi się w całości, a w historii rezerwacji zostaje wpis o zmianie.',
   cols:['Sport 3','Sport 5','Sport 8'],rows:['16:00','16:30','17:00'],b:[[0,2,1,'g','Firma Delta'],[1,2,1,'g','Firma Delta'],[2,0,1,'n','Ewa L.']],f:['16:00 → 17:00','<b>historia: zmiana przez gościa</b>']},
- {st:['part','Działa częściowo'],h:'Bon i rozliczenie',p:'Gość płaci bonem przy rezerwacji, a resztę dopłaca na miejscu. Recepcja widzi, ile zostało do pobrania. Na koniec miesiąca zamykasz rozliczenie w panelu.',lim:'Druku karty bonu jeszcze nie ma.',
+ {h:'Bon i rozliczenie',p:'Gość płaci bonem przy rezerwacji, a resztę dopłaca na miejscu. Recepcja widzi, ile zostało do pobrania. Na koniec miesiąca zamykasz rozliczenie w panelu.',lim:'Gotowej karty bonu do druku jeszcze nie ma. Kupujący dostaje kod.',
   cols:['Junior 1','Junior 2','Sport 3'],rows:['10:00','10:30','11:00'],b:[[0,1,1,'d','Kasia P.'],[1,0,1,'n','Bon B-120'],[2,2,1,'n','Jan B.']],f:['Bon B-120: −79 zł','<b>Do zapłaty na miejscu: 20 zł</b>']}
 ];
 {const box=$('#cases');if(box)box.innerHTML=CASES.map(c=>{
  const g=`grid-template-columns:52px repeat(${c.cols.length},1fr)`;
  const cells=c.rows.map(r=>`<div class="t">${r}</div>`+c.cols.map(()=>'<div class="c"></div>').join('')).join('');
  const blocks=c.b.map(([col,row,n,cl,t])=>`<div class="b ${cl}" style="left:calc(52px + (100% - 52px) * ${col}/${c.cols.length} + 3px);width:calc((100% - 52px)/${c.cols.length} - 6px);top:${34+row*34+3}px;height:${n*34-6}px">${esc(t)}</div>`).join('');
- return `<article class="case"><div class="ctext"><span class="st ${c.st[0]}">${c.st[1]}</span><h3>${esc(c.h)}</h3><p>${esc(c.p)}</p>${c.lim?`<p class="lim">${esc(c.lim)}</p>`:''}</div>
+ return `<article class="case"><div class="ctext"><h3>${esc(c.h)}</h3><p>${esc(c.p)}</p>${c.lim?`<p class="lim">${esc(c.lim)}</p>`:''}</div>
  <div class="mini" aria-hidden="true"><div class="mh">Kalendarz<span>dane przykładowe</span></div><div class="mg" style="${g}"><div class="hd"></div>${c.cols.map(x=>`<div class="hd">${x}</div>`).join('')}${cells}${blocks}</div><div class="mf"><span>${c.f[0]}</span><span>${c.f[1]}</span></div></div></article>`}).join('')}
 
 /* ---------- dokumenty w stopce ---------- */
@@ -102,7 +104,7 @@ async function loadMode(){
   const [t,h]=(Q.get('miejsca')||'1,0').split(',').map(Number);
   return {mode:MODES.includes(m)?m:'FOUNDING_PARTNERS',seats:{total:5,taken:t||0,held:h||0,free:Math.max(0,5-(t||0)-(h||0))},
    terms:Q.get('warunki')==='1'?{approved:true,items:['10% rabatu na wdrożenie','Gwarancja uzgodnionej ceny abonamentu przez 12 miesięcy','90 dni priorytetowej obsługi','Bezpośredni kontakt z twórcą systemu','Wpływ na kolejność nowych funkcji','Dobrowolny wcześniejszy dostęp do nowych funkcji']}:null,
-   formOpen:m==='FOUNDING_PARTNERS'&&(5-(t||0)-(h||0))>0,waitlistOpen:true,contactOpen:true,preview:true};
+   formOpen:m==='FOUNDING_PARTNERS'&&(5-(t||0)-(h||0))>0,waitlistOpen:true,contactOpen:true,salesOpen:m==='PUBLIC_LAUNCH'&&Q.get('ceny')==='1',preview:true};
  }
  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),KONFIG.timeoutMs);
   const r=await fetch(KONFIG.api+'/api/premiera',{signal:c.signal,headers:{accept:'application/json'}});clearTimeout(t);
@@ -110,46 +112,87 @@ async function loadMode(){
  catch(_){return {error:true}}
 }
 
+// wysokość paska programu: pierwszy ekran wypełnia dokładnie to, co zostaje pod paskiem
+const barH=()=>{const b=$('#fpbar');document.documentElement.style.setProperty('--bar',(b&&!b.hidden?b.offsetHeight:0)+'px')};
+addEventListener('resize',barH);
+
+/* Pięć miejsc jako pięć niebieskich pól. Gdy wszystkie są przyjęte, pola układają się raz w kalendarz.
+   Ruch trwa ok. 1,5 s, nie blokuje strony, kliknięcie go pomija, a przy ograniczonym ruchu widać od razu wynik. */
+const SEAT_KEY='rezervly.miejsca.komplet';
+function seatsArt(tot,t,h){
+ const f=Math.max(0,tot-t-h),full=t>=tot;
+ const cells=Array.from({length:tot},(_,i)=>`<rect class="cell ${i<t?'t':i<t+h?'h':'f'}" style="--i:${i}" x="0" y="0" width="52" height="52" rx="8"/>`).join('');
+ return `<svg class="seatart${full?' full':''}" viewBox="0 0 300 ${full?132:56}" role="img" aria-label="${full?'Wszystkie pięć miejsc jest zajętych':`Przyjęte: ${t}, w trakcie finalizacji: ${h}, wolne: ${f}`}">${full?'<g class="cal" aria-hidden="true"><rect class="fr" x="91" y="14" width="118" height="110" rx="14" pathLength="1"/><path class="fr" d="M91 46H209" pathLength="1"/><path class="fr" d="M121 6V22M179 6V22" pathLength="1"/></g>':''}${cells}</svg>`}
+function playSeats(box){
+ const a=$('.seatart.full',box);if(!a)return;
+ let seen=false;try{seen=sessionStorage.getItem(SEAT_KEY)==='1'}catch(_){}
+ const end=()=>{a.classList.remove('wait');a.classList.add('done');try{sessionStorage.setItem(SEAT_KEY,'1')}catch(_){}};
+ if(seen||matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window)){a.classList.add('still');return end()}
+ a.classList.add('wait');
+ const skip=()=>{a.classList.add('still');end()};
+ a.addEventListener('click',skip,{once:true});
+ const io=new IntersectionObserver(e=>{if(!e.some(x=>x.isIntersecting))return;io.disconnect();setTimeout(end,250)},{threshold:.6});io.observe(a)}
+
+// Na produkcji bez zatwierdzonej polityki prywatności formularz jest wyłączony, więc strona nie zaprasza do pisania.
+const formOff=isProd&&!KONFIG.prawne.polityka;
 let STATE={error:true};
-function applyMode(s){
+function applyMode(s,keepForm){
  STATE=s;const m=s.error?null:s.mode;document.body.dataset.mode=m||'BLAD';
  $$('[data-mode-show]').forEach(el=>{el.hidden=!m||!el.dataset.modeShow.split(' ').includes(m)});
+ // cennik tylko po zatwierdzeniu cen (salesOpen z serwera); bez tego zostaje samo zapytanie
+ if($('#oferta')&&s.salesOpen!==true)$('#oferta').hidden=true;
  // pasek programu
  const bar=$('#fpbar'),seats=s.seats||{};
  if(bar){let txt='',link='Sprawdź warunki',href='/founding-partners';
   if(m==='FOUNDING_PARTNERS'){
    if(seats.free>0)txt=`<b>Founding Partners</b><span class="lg"> · Przyjmujemy zgłoszenia od pięciu firm</span>`;
-   else if(seats.held>0){txt=`<b>Founding Partners</b><span class="lg"> · Ostatnie miejsca są w trakcie finalizacji</span>`;link='Zapisz się na listę oczekujących';href='/#zglos'}
-   else {txt=`<b>Founding Partners</b><span class="lg"> · Wszystkie miejsca są zajęte</span>`;link='Zapisz się na listę oczekujących';href='/#zglos'}
-  }else if(m==='WAITLIST'){txt=`<b>Founding Partners</b> · Nabór zamknięty`;link='Zapisz się na listę oczekujących';href='/#zglos'}
-  bar.hidden=!txt;$('#fpbarTxt').innerHTML=txt;const a=$('#fpbarLink');a.textContent=link;a.href=href}
+   else if(seats.held>0){txt=`<b>Founding Partners</b><span class="lg"> · Ostatnie miejsca są w trakcie finalizacji</span>`;link='Dołącz do listy oczekujących';href='/#zglos'}
+   else {txt=`<b>Founding Partners</b><span class="lg"> · Wszystkie miejsca są zajęte</span>`;link='Dołącz do listy oczekujących';href='/#zglos'}
+  }else if(m==='WAITLIST'){txt=`<b>Founding Partners</b> · Nabór zamknięty`;link='Dołącz do listy oczekujących';href='/#zglos'}
+  bar.hidden=!txt;$('#fpbarTxt').innerHTML=txt;const a=$('#fpbarLink');a.textContent=link;a.href=href;barH()}
  // główne CTA
  // „Zamów wdrożenie” tylko gdy serwer otworzył sprzedaż (salesOpen); bez tego zapytanie, nie zamówienie
  const sales=m==='PUBLIC_LAUNCH'&&s.salesOpen===true;
- const label=m==='WAITLIST'?'Zapisz się na listę':m==='PUBLIC_LAUNCH'?(sales?'Zamów wdrożenie':'Zapytaj o wdrożenie'):m?'Zgłoś firmę':'Napisz do nas';
+ const label=m==='WAITLIST'?'Dołącz do listy oczekujących':m==='PUBLIC_LAUNCH'?(sales?'Zamów wdrożenie':'Zapytaj o wdrożenie'):m?'Zgłoś firmę':'Napisz do nas';
  $$('[data-cta=primary]').forEach(a=>a.textContent=label);
+ // panel właściciela i aplikacja w demo potrzebują silnika z trybem premiery; bez niego nie obiecujemy wejścia
+ $$('[data-live]').forEach(el=>{el.hidden=!m});$$('[data-nolive]').forEach(el=>{el.hidden=!!m});
+ $$('[data-demo=guest]').forEach(x=>{x.href=KONFIG.demo+(m?KONFIG.demoGosc:'/')}); // starsza wersja demo nie zna /demo/gosc
+ if(formOff){
+  $$('[data-cta=primary]').forEach(a=>{if(a.closest('#nav')){a.textContent='Wypróbuj demo';a.href='/#demo'}else if(page==='home'){a.textContent='Jak to działa';a.href='#jak'}else a.hidden=true});
+  $$('[data-kind]').forEach(a=>{(a.closest('li')||a).hidden=true});
+ }
  // miejsca
  const box=$('#seats');
  if(box&&m){const tot=seats.total||5,t=seats.taken||0,h=seats.held||0,f=Math.max(0,tot-t-h);
-  const bars=Array.from({length:tot},(_,i)=>`<i class="${i<t?'t':i<t+h?'h':''}"></i>`).join('');
   let msg,btn;
-  if(m==='WAITLIST'){msg='Nabór jest zamknięty. Zostaw adres, a napiszemy, gdy otworzymy kolejne miejsca.';btn='Zapisz się na listę oczekujących'}
+  if(m==='WAITLIST'){msg='Nabór jest zamknięty. Zostaw adres, a napiszemy, gdy otworzymy kolejne miejsca.';btn='Dołącz do listy oczekujących'}
   else if(f>0){msg=h?`${h===1?'Jedno miejsce jest':h+' miejsca są'} w trakcie finalizacji.`:'';btn='Zgłoś firmę'}
-  else if(h>0){msg='Ostatnie miejsce jest w trakcie finalizacji. Jeśli finalizacja się nie uda, miejsce wróci do naboru.';btn='Zapisz się na listę oczekujących'}
-  else {msg='Wszystkie miejsca są zajęte.';btn='Zapisz się na listę oczekujących'}
+  else if(h>0){msg='Ostatnie miejsce jest w trakcie finalizacji. Jeśli finalizacja się nie uda, miejsce wróci do naboru.';btn='Dołącz do listy oczekujących'}
+  else {msg='Wszystkie miejsca są zajęte.';btn='Dołącz do listy oczekujących'}
   box.innerHTML=`<div class="k">Miejsca w programie</div><div class="v">${m==='WAITLIST'?'Nabór zamknięty':`Wolne: ${f} z ${tot}`}</div>
-   <div class="row" role="img" aria-label="Przyjęte: ${t}, w trakcie finalizacji: ${h}, wolne: ${f}">${bars}</div>
+   ${seatsArt(tot,t,h)}
    <div class="k">Przyjęte firmy: ${t} · W trakcie finalizacji: ${h}</div>${msg?`<p class="warn">${esc(msg)}</p>`:''}
    <a class="btn" href="#zglos">${btn}</a>
-   <p class="k" style="margin-top:14px">Miejsce zajmuje dopiero zaakceptowana współpraca i potwierdzona wpłata za wdrożenie. Samo zgłoszenie miejsca nie blokuje.</p>`}
+   <p class="k" style="margin-top:14px">Miejsce zajmuje dopiero zaakceptowana współpraca i potwierdzona wpłata za wdrożenie. Samo zgłoszenie miejsca nie blokuje.</p>`;playSeats(box)}
  // warunki programu: tylko zatwierdzone
  const tb=$('#fpTerms');
  if(tb)tb.innerHTML=s.terms&&s.terms.approved!==false&&s.terms.items?.length?`<ul>${s.terms.items.map(i=>`<li>${esc(typeof i==="string"?i:(i.text||i.title||""))}</li>`).join('')}</ul>`:
-  `<p><b>Warunki programu</b> (rabat na wdrożenie, gwarancja ceny, okres priorytetowej obsługi) podamy tutaj po ich zatwierdzeniu. Do tego czasu przedstawiamy je indywidualnie, przed akceptacją.</p>`;
+  `<p>Koszt wdrożenia, abonament i warunki programu dostajesz na piśmie w prywatnej ofercie. Płacisz dopiero po jej akceptacji.</p>`;
  // formularz
+ if(!isProd && ['FOUNDING_PARTNERS','WAITLIST','PUBLIC_LAUNCH','BLAD'].includes(Q.get('podglad'))){
+  for(const a of document.links){
+   if(a.origin!==location.origin || !['/','/founding-partners','/founding-partners/'].includes(a.pathname))continue;
+   if(a.getAttribute('href').startsWith('#'))continue;
+   const dest=new URL(a.href);
+   for(const key of ['podglad','warunki','miejsca','ceny'])if(Q.has(key))dest.searchParams.set(key,Q.get(key));
+   a.href=dest.href;
+  }
+ }
+ if(keepForm)return;
  Form.init(m,s);
  // oferta w pełnym starcie: istniejący konfigurator
- if(m==='PUBLIC_LAUNCH'&&$('#oferta')){const sc=document.createElement('script');sc.src='assets/oferta.js';document.body.appendChild(sc)}
+ if(sales&&$('#oferta')){const sc=document.createElement('script');sc.src='assets/oferta.js';document.body.appendChild(sc)}
  oldHash(m);
  // podgląd trybów, tylko poza produkcją
  if(s.preview&&!$('.modebar')){const d=document.createElement('nav');d.className='modebar';d.setAttribute('aria-label','Podgląd trybu (tylko poza produkcją)');
@@ -161,13 +204,14 @@ function applyMode(s){
    ===================================================== */
 const Form=(()=>{
  const KEY='rezervly.zgloszenie.v1',KKEY='rezervly.leadKey';
- let kind='FOUNDING',step=1,busy=false,D={};
+ let primary='FOUNDING',kind='FOUNDING',step=1,busy=false,D={};
  try{const s=JSON.parse(sessionStorage.getItem(KEY));if(s){D=s.d||{};step=s.step||1;kind=s.kind||kind}}catch(_){}
  const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify({d:D,step,kind}))}catch(_){}};
- const lkey=()=>{let k=sessionStorage.getItem(KKEY);if(!k){k=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));sessionStorage.setItem(KKEY,k)}return k};
- const newKey=()=>sessionStorage.removeItem(KKEY);
+ const kkey=()=>KKEY+'.'+kind; // osobny klucz dla każdego rodzaju: ponowiony kontakt nie może udawać zapisanego zgłoszenia
+ const lkey=()=>{const KK=kkey();let k=sessionStorage.getItem(KK);if(!k){k=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));sessionStorage.setItem(KK,k)}return k};
+ const newKey=()=>sessionStorage.removeItem(kkey());
  let root,mode;
- const IND=['Gokarty','Simracing','Escape room','Kręgle lub bilard','Park trampolin','Paintball lub laser tag','Strzelnica','Inna branża'];
+ const IND=['Karting','Simracing','VR','Escape room','Kręgielnia','Stanowiska na godziny','Inna branża'];
  const INT=['Telefonicznie','Booksy lub inny system','Formularz albo e-mail','Wiadomości w mediach społecznościowych','Inaczej'];
  const SC=['1–3 stanowiska','4–8 stanowisk','9 i więcej'];
  const WHEN=['Jak najszybciej','W lutym 2027','W marcu 2027','Później'];
@@ -182,13 +226,13 @@ const Form=(()=>{
    ${fld('name','Imię',inp('name','text','given-name'))}${fld('email','E-mail',inp('email','email','email'))}
    ${fld('problem','Wiadomość',`<textarea id="f_problem" name="problem" maxlength="2000" aria-describedby="f_problem_e">${v('problem')}</textarea>`)}
    <div class="hp" aria-hidden="true"><label for="f_www">Zostaw puste</label><input id="f_www" name="www" tabindex="-1" autocomplete="off"></div>
-   <div class="factions"><button class="btn" type="submit">Wyślij wiadomość</button>${mode&&mode!=='PUBLIC_LAUNCH'?`<button class="btn alt" type="button" data-k="${mode==='WAITLIST'?'WAITLIST':'FOUNDING'}">Wróć do zgłoszenia</button>`:''}</div>
+   <div class="factions"><button class="btn" type="submit">Wyślij wiadomość</button>${primary!=='CONTACT'?`<button class="btn alt" type="button" data-k="${primary}">Wróć do zgłoszenia</button>`:''}</div>
    <div class="fstat" id="fstat" role="status" aria-live="polite"></div>${privacy()}</form>`;
   if(kind==='WAITLIST')return `<form class="form" id="lead" novalidate><p class="fsmall" style="margin:0 0 16px">Napiszemy jedną wiadomość, gdy otworzymy kolejne miejsca.</p>
    ${fld('name','Imię',inp('name','text','given-name'))}${fld('email','E-mail',inp('email','email','email'))}${fld('company','Firma',inp('company','text','organization'),1)}
    <label class="chk"><input type="checkbox" id="f_waitlistConsent" ${D.waitlistConsent?'checked':''} aria-describedby="f_waitlistConsent_e"><span>Zgadzam się na wiadomość e-mail o otwarciu kolejnych miejsc w programie.</span></label><span class="err" id="f_waitlistConsent_e"></span>
    <div class="hp" aria-hidden="true"><label for="f_www">Zostaw puste</label><input id="f_www" name="www" tabindex="-1" autocomplete="off"></div>
-   <div class="factions"><button class="btn" type="submit">Zapisz mnie na listę</button><button class="btn alt" type="button" data-k="CONTACT">Mam pytanie</button></div>
+   <div class="factions"><button class="btn" type="submit">Dołącz do listy</button><button class="btn alt" type="button" data-k="CONTACT">Mam pytanie</button></div>
    <div class="fstat" id="fstat" role="status" aria-live="polite"></div>${privacy()}</form>`;
   const st=['Kontakt','Twój obiekt','Start'];
   const s1=`${fld('name','Imię',inp('name','text','given-name'))}${fld('company','Nazwa firmy',inp('company','text','organization'))}
@@ -234,10 +278,15 @@ const Form=(()=>{
   if(kind==='CONTACT'){b.note=D.problem;b.noWebsite=true}
   else if(kind==='WAITLIST'){b.company=D.company||null;b.waitlistConsent=!!D.waitlistConsent;b.noWebsite=true}
   else Object.assign(b,{company:D.company,phone:D.phone||null,website:D.noWebsite?null:D.website,noWebsite:!!D.noWebsite,industry:D.industry,intake:D.intake,scale:D.scale||null,problem:D.problem,desiredDate:D.desiredDate,interviews:!!D.interviews});
+  // po pilotażu to samo zgłoszenie jest zwykłym zapytaniem: nabór FOUNDING jest wtedy zamknięty i serwer odpowiada 409
+  if(kind==='FOUNDING'&&mode==='PUBLIC_LAUNCH'){b.kind='CONTACT';
+   if(STATE.salesOpen===true)try{const w=JSON.parse(localStorage.getItem('rezervly.wybor.v1'))||{};if(w.wer){b.plan=w.wer;b.billing=w.okres==='y'?'y':'m';b.setup=w.wdr||null}}catch(_){}}
   return b;
  }
  async function send(){
-  if(busy)return;busy=true;const btn=$('#lead [type=submit]');btn.disabled=true;status('Zapisuję…','info');
+  if(busy)return;
+  if(STATE.preview){status('Podgląd trybu: pola są poprawne, ale nic nie zostało wysłane ani zapisane.','info');return}
+  busy=true;const btn=$('#lead [type=submit]');btn.disabled=true;status('Zapisuję…','info');
   let r,j={};
   try{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
    r=await fetch(KONFIG.api+'/api/leads',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body()),signal:c.signal});clearTimeout(t);
@@ -247,7 +296,7 @@ const Form=(()=>{
    metric('form_submit');
    const nr=String(j.id).slice(-6).toUpperCase();
    const next=kind==='FOUNDING'?'Przeczytamy je i napiszemy na podany adres e-mail z propozycją krótkiej rozmowy. W rozmowie przedstawimy koszt i zakres, zanim cokolwiek zaakceptujesz.':kind==='WAITLIST'?'Gdy otworzymy kolejne miejsca, dostaniesz jedną wiadomość na podany adres.':'Odpowiemy na podany adres e-mail.';
-   const done=kind;D={};step=1;newKey();try{sessionStorage.removeItem(KEY)}catch(_){}
+   const done=kind;newKey();D={};step=1;try{sessionStorage.removeItem(KEY)}catch(_){}
    root.innerHTML=`<div class="form"><div class="fstat ok" role="status" tabindex="-1" id="fdone"><b>${done==='FOUNDING'?'Zgłoszenie zapisane.':done==='WAITLIST'?'Jesteś na liście oczekujących.':'Wiadomość zapisana.'}</b> Numer: ${esc(nr)}.<br>${next}</div><p class="fsmall"><a class="link" href="#demo">Wróć do demo</a></p></div>`;
    $('#fdone').focus();return}
   if(r&&r.status===422){const el=j.field?err(j.field==='note'?'problem':j.field,j.error||'Sprawdź to pole.'):null;
@@ -258,8 +307,8 @@ const Form=(()=>{
   if(r&&r.status===503){status('Formularz jest chwilowo wyłączony. Twoje dane zostały w formularzu. Spróbuj ponownie później.','bad');return}
   if(r&&r.status===429){status('Za dużo prób w krótkim czasie. Spróbuj ponownie za kilka minut. Twoje dane zostały w formularzu.','bad');return}
   if(r&&r.status===409){ // tryb zmienił się w trakcie wypełniania
-   status(`Nabór właśnie się zmienił i nie przyjmujemy teraz zgłoszeń do programu. Twoje dane zostały w formularzu. <button type="button" class="btn alt" data-k="WAITLIST" style="margin-top:10px">Zapisz mnie na listę oczekujących</button>`,'bad');
-   loadMode().then(s=>{if(!s.error){STATE=s}});return}
+   status(`Nabór właśnie się zmienił i nie przyjmujemy teraz zgłoszeń do programu. Twoje dane zostały w formularzu. <button type="button" class="btn alt" data-k="WAITLIST" style="margin-top:10px">Dołącz do listy oczekujących</button>`,'bad');
+   loadMode().then(s=>{if(!s.error){applyMode(s,true);mode=s.mode;primary=s.waitlistOpen===false?'CONTACT':'WAITLIST';if(primary==='CONTACT')status('Nabór i lista oczekujących są zamknięte. <button class="btn alt" type="button" data-k="CONTACT">Napisz do nas</button>','bad')}});return}
   status('Nie udało się zapisać. Twoje dane zostały w formularzu, spróbuj ponownie za chwilę.','bad');
  }
  function render(){
@@ -273,52 +322,38 @@ const Form=(()=>{
    if(kind==='FOUNDING'&&step<3){step++;save();render();$('#lead input,#lead select,#lead textarea')?.focus();return}
    send()};
  }
- function setKind(k,focus){kind=k;if(k==='FOUNDING')step=Math.min(step,3);save();render();
-  $('#zgKick').textContent=k==='WAITLIST'?'Lista oczekujących':k==='CONTACT'?'Kontakt':'Zgłoszenie';
-  $('#zg-h').textContent=k==='WAITLIST'?'Zapisz się na listę oczekujących':k==='CONTACT'?'Napisz do nas':mode==='PUBLIC_LAUNCH'?(STATE.salesOpen===true?'Zamów wdrożenie':'Zapytaj o wdrożenie'):'Zgłoś firmę';
+ function setKind(k,focus){if(busy)return;kind=k==='CONTACT'?k:k==='WAITLIST'&&STATE.waitlistOpen!==false?'WAITLIST':primary;k=kind;if(k==='FOUNDING')step=Math.min(step,3);save();render();
+   $('#zg-h').textContent=k==='WAITLIST'?'Dołącz do listy oczekujących':k==='CONTACT'?'Napisz do nas':mode==='PUBLIC_LAUNCH'?(STATE.salesOpen===true?'Zamów wdrożenie':'Zapytaj o wdrożenie'):'Zgłoś firmę';
   $('#zgLead').textContent=k==='WAITLIST'?'Wystarczy imię i e-mail. Nie wysyłamy nic poza informacją o nowych miejscach.':k==='CONTACT'?'Masz pytanie o system albo program? Napisz, odpowiemy mailem.':'Trzy krótkie kroki, około dwóch minut. Nie potrzebujesz konta ani danych płatniczych.';
   if(focus)$('#lead input')?.focus()}
  function init(m,s){
   root=$('#formRoot');if(!root)return;mode=m;
-  if(isProd&&!KONFIG.prawne.polityka){root.innerHTML=`<div class="formoff">Formularz uruchomimy po opublikowaniu polityki prywatności. Do tego czasu możesz <a class="link" href="#demo">wypróbować demo</a>.</div>`;return}
-  let k=kind;
+  if(formOff){$('#zg-h').textContent='Zgłoszenia otworzymy wkrótce';$('#zgLead').textContent='';root.innerHTML=`<div class="formoff">Formularz uruchomimy po opublikowaniu polityki prywatności. Do tego czasu możesz <a class="link" href="/#demo">wypróbować demo</a>.</div>`;return}
+  let k='FOUNDING';
   if(!m)k='CONTACT';                                   // brak API: tylko kontakt
   else if(m==='WAITLIST'&&k==='FOUNDING')k=s.waitlistOpen===false?'CONTACT':'WAITLIST';
   else if(m==='FOUNDING_PARTNERS'&&(s.formOpen===false||(s.seats&&s.seats.free===0))&&k==='FOUNDING')k=s.waitlistOpen===false?'CONTACT':'WAITLIST';
-  else if(m==='FOUNDING_PARTNERS'&&k==='WAITLIST'&&s.seats&&s.seats.free>0)k='FOUNDING';
-  setKind(k);
-  $$('[data-kind]').forEach(a=>a.addEventListener('click',()=>setKind(a.dataset.kind)));
+  primary=k;
+  setKind(location.hash==='#kontakt'?'CONTACT':k);
+  $$('[data-kind],[data-cta=primary]').forEach(a=>{
+   a.href='#zglos';
+   a.onclick=()=>{if(kind!==(a.dataset.kind||primary))setKind(a.dataset.kind||primary)};
+  });
  }
  return {init};
 })();
 
-/* =====================================================
-   WYGLĄD: kolor belki menu, wskaźnik sekcji, odsłanianie manifestu
-   ===================================================== */
+/* belka menu jest ciemna nad granatowymi sekcjami i jasna nad jasnymi */
 (()=>{
- const nav=document.getElementById('nav'),all$=()=>[...document.querySelectorAll('main section[data-room],footer[data-room]')].filter(s=>!s.hidden);
- // belka jest ciemna nad granatowymi sekcjami, jasna nad jasnymi
- const tone=()=>{if(!nav)return;const y=nav.getBoundingClientRect().top+30;let dk=false;
-  for(const s of all$()){const r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>y){dk=s.classList.contains('on-dark');break}}
-  nav.classList.toggle('dk',dk)};
- // wskaźnik sekcji: numery i nazwa bieżącej
- const room=document.getElementById('room');
- const draw=()=>{if(!room)return;const vis=all$();const mid=innerHeight*.5;let cur=0;
-  vis.forEach((s,i)=>{const r=s.getBoundingClientRect();if(r.top<=mid)cur=i});
-  room.querySelector('.nums').innerHTML=vis.map((_,i)=>i===cur?`<b>${i}</b>`:`<span>${i}</span>`).join('');
-  room.querySelector('.lab').innerHTML=`Sekcja <b>${vis[cur]?vis[cur].dataset.room:''}</b>`;room.classList.toggle('on',scrollY>innerHeight*.4&&!(vis[cur]&&vis[cur].querySelector('#formRoot')))};
- // manifest: słowa ciemnieją w trakcie przewijania (bez ruchu, gdy użytkownik go ograniczył)
- const man=document.querySelector('[data-reveal]');let words=[];
- if(man&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-  const wrap=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.append(t);return}const w=document.createElement('span');w.className='w';w.textContent=t;f.append(w)});c.replaceWith(f)}else if(c.nodeType===1)wrap(c)})};
-  wrap(man);man.classList.add('rv');words=[...man.querySelectorAll('.w')]}
- const reveal=()=>{if(!words.length)return;const r=man.getBoundingClientRect(),st=innerHeight*.85,en=innerHeight*.35;
-  const p=Math.min(1,Math.max(0,(st-r.top)/((st-en)+r.height*.6)));const n=Math.round(p*words.length);words.forEach((w,i)=>w.classList.toggle('on',i<n))};
- let q=0;const all=()=>{q=0;tone();draw();reveal()};
- addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(all)},{passive:true});addEventListener('resize',all);
- new MutationObserver(all).observe(document.body,{attributes:true,subtree:true,attributeFilter:['hidden']});
- all();
+ const nav=$('#nav');if(!nav)return;
+ const tone=()=>{q=0;const y=nav.getBoundingClientRect().top+30;
+  const s=$$('main section[data-sec],footer[data-sec]').find(s=>{if(s.hidden)return false;const r=s.getBoundingClientRect();return r.top<=y&&r.bottom>y});
+  nav.classList.toggle('dk',!!s&&s.classList.contains('on-dark'))};
+ let q=0;
+ addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(tone)},{passive:true});addEventListener('resize',tone);
+ new MutationObserver(tone).observe(document.body,{attributes:true,subtree:true,attributeFilter:['hidden']});
+ tone();
 })();
 
-loadMode().then(applyMode);
+loadMode().then(s=>applyMode(s));
 })();

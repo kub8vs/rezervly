@@ -2,6 +2,20 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [
-    {"source": "/assets/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=604800"}]}
-  ]
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    }
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "codex/gokart-pwa": false,
+      "claude/project-thread-0ra9qt": false
+    }
+  }
 }
