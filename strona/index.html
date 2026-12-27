@@ -6,8 +6,8 @@
 <title>Rezervly · rezerwacje online na Twojej stronie</title>
 <meta name="description" content="Goście wybierają wolne stanowiska i godzinę na Twojej stronie. Recepcja widzi cały grafik w jednym panelu. Rezervly by The Domain.">
 <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=3">
-<link rel="stylesheet" href="assets/start.css?v=1">
+<link rel="stylesheet" href="assets/site.css?v=4">
+<link rel="stylesheet" href="assets/start.css?v=2">
 <script>{const d=document.documentElement;d.classList.add("js");if(!location.hash&&!matchMedia("(prefers-reduced-motion:reduce)").matches)d.classList.add("intro-on")}</script>
 </head>
 <body data-page="home">
@@ -34,7 +34,7 @@
 
 <main id="main">
 <section class="vhero on-dark" id="hero" aria-labelledby="h1" data-sec>
- <div class="bg" aria-hidden="true"><video id="tor" muted loop playsinline preload="none" poster="assets/tor.jpg"><source src="assets/tor.mp4" type="video/mp4"></video></div>
+ <div class="bg" aria-hidden="true"><canvas id="kropki"></canvas></div>
  <div class="wrap">
   <p class="eye f" style="--t:.15s">Dla torów, salonów i miejsc na godziny</p>
   <h1 id="h1"><span class="ln"><span>Rezerwacje online</span></span> <span class="ln"><span>na Twojej stronie.</span></span></h1>
@@ -60,48 +60,24 @@
    <h2 id="demo-h" class="rise">Od kliknięcia gościa do recepcji.</h2>
    <p class="up">Gość rezerwuje na stronie firmy. Recepcja dostaje znać, otwiera panel i widzi wszystko o wizycie. Obejrzyj albo przeklikaj to po swojemu.</p>
   </div>
-  <div class="show up">
-   <div class="sw2" role="tablist" aria-label="Sposób oglądania"><button type="button" role="tab" id="t-pokaz" aria-controls="w-pokaz" aria-selected="true">Obejrzyj</button><button type="button" role="tab" id="t-klik" aria-controls="w-klik" aria-selected="false" tabindex="-1">Kliknij sam</button></div>
-   <div id="w-pokaz" role="tabpanel" aria-labelledby="t-pokaz">
-    <div class="pokaz">
-     <ol class="kroki" id="kroki">
-      <li><button type="button"><i>1</i><div><b>Gość rezerwuje</b><span><span>Wybiera dwa gokarty i widzi tylko godziny, w których oba są wolne. Płaci raz za całą grupę.</span></span></div></button></li>
-      <li><button type="button"><i>2</i><div><b>Przychodzi powiadomienie</b><span><span>Nowa rezerwacja pojawia się w panelu od razu. Powiadomienia na telefon są w przygotowaniu.</span></span></div></button></li>
-      <li><button type="button"><i>3</i><div><b>Otwiera się panel</b><span><span>Rezerwacja stoi już w kalendarzu. Po kliknięciu szczegóły otwierają się po prawej stronie.</span></span></div></button></li>
-      <li><button type="button"><i>4</i><div><b>Grupa jest na miejscu</b><span><span>Recepcja potwierdza przyjście jednym kliknięciem. Wpłata i historia są zapisane.</span></span></div></button></li>
-     </ol>
-     <div>
-      <div class="scena" id="scena" aria-hidden="true">
-       <div class="sc" data-t="0-7.4">
-        <div class="sbar">gokart4you.pl/rezerwacja</div>
-        <div class="gosc">
-         <div><h3>Zarezerwuj jazdę</h3><p class="lb">Gokart, możesz wybrać kilka</p><div class="chips"><i id="k1" data-t="1.4-99">Sport 3</i><i>Sport 5</i><i id="k2" data-t="2.4-99">Pro 11</i><i class="x">Pro 14</i></div><p class="lb">Godzina, dziś</p><div class="chips"><i>17:30</i><i class="x">18:00</i><i class="x">18:15</i><i id="k3" data-t="3.5-99">18:45</i><i>19:30</i></div></div>
-         <div class="kosz"><div class="r" data-t="1.4-99"><span>Sport 3, 20 minut</span><b>99 zł</b></div><div class="r" data-t="2.4-99"><span>Pro 11, 20 minut</span><b>139 zł</b></div><div class="r" data-t="3.5-99"><span>Razem, 18:45</span><b>238 zł</b></div><div class="pay" id="k4" data-t="3.5-99">Zapłać 238 zł</div><div class="ok" data-t="5.2-99"><b>Rezerwacja potwierdzona</b><small>Dziś 18:45, dwa gokarty</small></div></div>
-        </div>
-       </div>
-       <div class="sc tel" data-t="7.4-12"><video id="telv" muted playsinline preload="none" poster="assets/telefon.jpg"><source src="assets/telefon.mp4" type="video/mp4"></video>
-        <div class="push" id="k5" data-t="8.9-99"><span class="ap">r</span><div><b>Nowa rezerwacja</b><small>Marta Z., 2 gokarty, dziś 18:45, opłacone</small></div></div>
-        <p class="info">Powiadomienia na telefon są w przygotowaniu. W panelu rezerwacja jest od razu.</p></div>
-       <div class="sc" data-t="12-99"><div class="pan">
-        <nav><b>rezervly</b><span>Dzisiaj</span><span class="on">Kalendarz</span><span>Rezerwacje</span><span>Klienci</span><span>Sprzedaż i bony</span><span>Finanse</span></nav>
-        <div class="pk"><div class="h">Kalendarz<small>Dziś, <span id="ile">11</span> rezerwacji</small></div><div class="gr" id="gr"></div></div>
-        <div class="szcz" data-t="15-99"><h4>Marta Zielińska</h4><div>Dziś, 18:45–19:05<br>Sport 3 i Pro 11</div><div class="zm" data-t="19.6-99"><span class="pl">Czeka na wizytę</span><span class="pl g">Grupa przyszła</span></div><div class="r"><span>Należność</span><b>238 zł</b></div><div class="r"><span>Wpłacono online</span><b>238 zł</b></div><div class="r"><span>Zostało</span><b>0 zł</b></div><div class="ac" id="k7" data-t="19.6-99">Potwierdź przyjście (2)</div></div>
-       </div></div>
-       <svg class="kur" id="kur" viewBox="0 0 24 24"><path d="M5 2.5 19 13l-6.4 1L9 20.5z" fill="#101820" stroke="#fff" stroke-width="1.6"/></svg>
-      </div>
-      <div class="pasek"><button type="button" id="pauza" aria-label="Zatrzymaj animację"></button><div><i id="post"></i></div><span>Dane przykładowe</span></div>
-     </div>
-    </div>
-   </div>
-   <div id="w-klik" role="tabpanel" aria-labelledby="t-klik" hidden><div class="ekran"><iframe data-src="/ekran" title="Interaktywny ekran: strona firmy z rezerwacją i panel"></iframe></div></div>
+ </div>
+ <div class="show" id="show">
+  <div class="belka">
+   <div class="sw2" role="group" aria-label="Sposób oglądania"><button type="button" id="t-pokaz" aria-pressed="true">Obejrzyj</button><button type="button" id="t-klik" aria-pressed="false">Kliknij sam</button></div>
+   <ol class="kroki" id="kroki"><li><button type="button">Gość rezerwuje</button></li><li><button type="button">Powiadomienie</button></li><li><button type="button">Szczegóły w panelu</button></li><li><button type="button">Cały panel</button></li></ol>
+   <p class="wsk" id="wsk" hidden>Zarezerwuj na stronie albo kliknij rezerwację w panelu.</p>
+   <button type="button" class="pau" id="pauza" aria-label="Zatrzymaj pokaz"></button>
   </div>
+  <div class="scena" id="scena"><iframe data-src="/ekran" title="Strona firmy z rezerwacją i panel, dane przykładowe"></iframe><button type="button" class="zasl" id="zasl" tabindex="-1" aria-hidden="true"></button></div>
+ </div>
+ <div class="wrap">
   <div class="demogo up">
    <div>
     <h3>Całe demo gokart4you</h3>
     <p data-live>Przejdź rezerwację na stronie przykładowej firmy, a potem przełącz widok na „Właściciel” i obejrzyj cały panel. Bez logowania i bez hasła.</p>
-    <p data-nolive hidden>Przejdź całą rezerwację na stronie przykładowej firmy. Wejście do panelu właściciela otworzymy wkrótce, a jego skrót przeklikasz powyżej.</p>
+    <p data-nolive hidden>Przejdź rezerwację na stronie przykładowej firmy albo wejdź od razu do panelu. Bez logowania i bez hasła. Panel jest pokazowy i działa na przykładowych danych.</p>
    </div>
-   <div class="cta"><a class="btn" data-demo="guest" href="https://gokart4you.vercel.app/demo/gosc">Wypróbuj demo</a><a class="btn alt" data-live data-demo="owner" href="https://gokart4you.vercel.app/demo/wlasciciel">Otwórz panel właściciela</a></div>
+   <div class="cta"><a class="btn" data-demo="guest" href="https://gokart4you.vercel.app/demo/gosc">Wypróbuj demo</a><a class="btn alt" data-demo="owner" href="https://gokart4you.vercel.app/demo/wlasciciel">Otwórz panel właściciela</a></div>
   </div>
   <p class="demonote" data-live><a class="link" data-app href="https://gokart4you.vercel.app/aplikacja">Otwórz gokart4you na telefonie i dodaj do ekranu głównego</a></p>
   <p class="demonote">Firma gokart4you jest wymyślona.<span data-live> Każdy odwiedzający ma własną kopię danych.</span> Płatności, SMS-y i maile w demo są tylko symulowane.</p>
@@ -131,8 +107,7 @@
 
 <section class="sec join" id="funkcje" aria-labelledby="fun-h" data-sec>
  <div class="wrap">
-  <div class="intro"><h2 id="fun-h" class="rise">Cała droga gościa, krok po kroku.</h2><p class="up">Dziewięć rzeczy, które system robi w dniu pracy. Opisujemy to, co działa dziś.</p></div>
-  <div class="droga"><nav aria-label="Funkcje"><ol class="spis" id="spis" style="list-style:none"></ol></nav><div id="etapy"></div></div>
+  <div class="droga"><div class="lewa"><div class="przy"><h2 id="fun-h" class="rise">Cała droga gościa, krok po kroku.</h2><p class="up">Dziewięć rzeczy, które system robi w dniu pracy.</p><nav aria-label="Funkcje"><ol class="spis" id="spis"></ol></nav></div></div><div id="etapy"></div></div>
   <div class="pasekcta up"><b>Sprawdź to na przykładowej firmie.</b><a class="btn" data-demo="guest" href="https://gokart4you.vercel.app/demo/gosc">Wypróbuj demo</a></div>
  </div>
 </section>
@@ -174,18 +149,17 @@
   <div class="intro">
    <h2 id="real-h" class="rise">2Real Simracing. Wdrożenie, z którego wyrósł Rezervly.</h2>
   </div>
-  <figure class="realfoto up"><img src="https://2realsimracing.com/img/sesja/s08054.webp" width="1400" height="933" alt="Stanowisko symulatora jazdy w salonie 2Real Simracing" loading="lazy" decoding="async"></figure>
-  <div class="real on-dark">
-   <div>
+  <div class="real on-dark up">
+   <figure><img class="tlo" src="https://2realsimracing.com/img/sesja/s07713.webp" width="1400" height="933" alt="Stanowiska symulatorów w salonie 2Real Simracing" loading="lazy" decoding="async"><img class="znak" src="https://2realsimracing.com/img/2real-logo.webp" width="1109" height="384" alt="2Real Simracing by Tirenders" loading="lazy" decoding="async"></figure>
+   <div class="opis">
     <p class="q">Salon symulatorów jazdy potrzebował strony z rezerwacjami. W trakcie projektu powstał też panel do obsługi całego salonu.</p>
     <p>Studio The Domain zbudowało dla 2Real Simracing osobny system na zamówienie. Rezervly to nowy produkt, w który przenieśliśmy doświadczenia z tego wdrożenia. Salon nie korzysta z Rezervly.</p>
+    <dl>
+     <dt>W panelu salonu</dt><dd>Kalendarz stanowisk, recepcja, bony i kody rabatowe, rozliczenia, historia zmian</dd>
+     <dt>Wykonawca</dt><dd>The Domain</dd>
+    </dl>
     <div class="links"><a class="btn alt" href="https://2realsimracing.com" rel="noopener">Zobacz realizację: 2realsimracing.com</a></div>
    </div>
-   <dl>
-    <dt>Rodzaj</dt><dd>Strona z rezerwacjami i panel na zamówienie</dd>
-    <dt>Wykonawca</dt><dd>The Domain</dd>
-    <dt>W panelu salonu</dt><dd>Kalendarz stanowisk, recepcja, bony i kody rabatowe, rozliczenia, historia zmian</dd>
-   </dl>
   </div>
   <div id="wywiad" hidden></div>
  </div>
@@ -249,17 +223,18 @@
 <footer class="foot on-dark" data-sec>
  <div class="wrap">
   <div class="fcols">
-   <div><a class="logo" href="/">rezervly<i></i></a><p class="by">Rezerwacje online na stronie Twojego obiektu.<br>Rezervly by The Domain</p></div>
+   <a class="logo" href="/" aria-label="Rezervly, strona główna">rezervly<i></i></a>
+   <div class="prawa"><p class="by">Rezerwacje online na stronie Twojego obiektu.</p>
    <div><h4>Produkt</h4><ul><li><a href="/#demo">Demo</a></li><li><a href="/#funkcje">Funkcje</a></li><li><a href="/#jak">Jak to działa</a></li><li><a href="/#2real">2Real</a></li><li><a href="/founding-partners">Founding Partners</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
-   <div><h4>Kontakt</h4><ul><li><a href="/#zglos" data-kind="CONTACT">Napisz do nas</a></li><li><a href="https://gokart4you.vercel.app">Przykładowa firma: gokart4you</a></li></ul></div>
+   <div><h4>Kontakt</h4><ul><li><a href="/#zglos" data-kind="CONTACT">Napisz do nas</a></li><li><a href="https://www.instagram.com/rezervly.app/" rel="noopener">Instagram @rezervly.app</a></li><li><a href="https://gokart4you.vercel.app">Przykładowa firma: gokart4you</a></li></ul></div>
    <div id="fLegal" hidden><h4>Dokumenty</h4><ul></ul></div>
+   </div>
   </div>
-  <p class="word" aria-hidden="true">rezervly</p>
   <p class="legal"><span>© 2026 The Domain</span><span>Rezervly jest marką The Domain</span></p>
  </div>
 </footer>
 
-<script src="assets/start.js?v=1" defer></script>
-<script src="assets/site.js?v=3" defer></script>
+<script src="assets/start.js?v=2" defer></script>
+<script src="assets/site.js?v=4" defer></script>
 </body>
 </html>

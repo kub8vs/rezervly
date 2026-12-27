@@ -138,6 +138,7 @@ function applyMode(s,keepForm){
  $$('[data-cta=primary]').forEach(a=>a.textContent=label);
  // panel właściciela i aplikacja w demo potrzebują silnika z trybem premiery; bez niego nie obiecujemy wejścia
  $$('[data-live]').forEach(el=>{el.hidden=!m});$$('[data-nolive]').forEach(el=>{el.hidden=!!m});
+ $$('[data-demo=owner]').forEach(x=>{x.href=m?KONFIG.demo+KONFIG.demoWlasciciel:'/ekran?widok=panel'}); // zanim ruszy nowy silnik: panel pokazowy bez logowania
  $$('[data-demo=guest]').forEach(x=>{x.href=KONFIG.demo+(m?KONFIG.demoGosc:'/')}); // starsza wersja demo nie zna /demo/gosc
  if(formOff){
   $$('[data-cta=primary]').forEach(a=>{if(a.closest('#nav')){a.textContent='Wypróbuj demo';a.href='/#demo'}else if(page==='home'){a.textContent='Jak to działa';a.href='#jak'}else a.hidden=true});
@@ -172,7 +173,7 @@ function applyMode(s,keepForm){
  }
  if(keepForm)return;
  Form.init(m,s);
- if($('#oferta')){window.REZ_OFERTA={ceny:sales,formOff};const sc=document.createElement('script');sc.src='assets/oferta.js?v=3';document.body.appendChild(sc)}
+ if($('#oferta')){window.REZ_OFERTA={ceny:sales,formOff};const sc=document.createElement('script');sc.src='assets/oferta.js?v=4';document.body.appendChild(sc)}
  oldHash(m);
  // podgląd trybów, tylko poza produkcją
  if(s.preview&&!$('.modebar')){const d=document.createElement('nav');d.className='modebar';d.setAttribute('aria-label','Podgląd trybu (tylko poza produkcją)');
@@ -308,7 +309,7 @@ const Form=(()=>{
   if(focus)$('#lead input')?.focus()}
  function init(m,s){
   root=$('#formRoot');if(!root)return;mode=m;
-  if(formOff){$('#zg-h').textContent='Zgłoszenia otworzymy wkrótce';$('#zgLead').textContent='';root.innerHTML=`<div class="formoff">Formularz uruchomimy po opublikowaniu polityki prywatności. Do tego czasu możesz <a class="link" href="/#demo">wypróbować demo</a>.</div>`;return}
+  if(formOff){$('#zg-h').textContent='Zgłoszenia otworzymy wkrótce';$('#zgLead').textContent='';root.innerHTML=`<div class="formoff">Formularz uruchomimy po opublikowaniu polityki prywatności. Do tego czasu napisz do nas na Instagramie <a class="link" href="https://ig.me/m/rezervly.app" target="_blank" rel="noopener">@rezervly.app</a> albo <a class="link" href="/#demo">wypróbuj demo</a>.</div>`;return}
   let k='FOUNDING';
   if(!m)k='CONTACT';                                   // brak API: tylko kontakt
   else if(m==='WAITLIST'&&k==='FOUNDING')k=s.waitlistOpen===false?'CONTACT':'WAITLIST';

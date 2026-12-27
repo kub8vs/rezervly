@@ -13,6 +13,7 @@ const CENY={
  minMies:6            // minimalna umowa
 };
 
+const ROZMOWA='https://ig.me/m/rezervly.app'; // dopóki formularz jest wyłączony, rozmowę umawiamy na Instagramie
 const ST={ok:['Działa','ok'],konto:['Wymaga konta','konto'],plan:['W przygotowaniu','plan']};
 
 const WERSJE=[
@@ -59,7 +60,10 @@ function render(){
  $('#costs').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
  $('#bill').hidden=$('#costs').hidden=!KWOTY;
  $('#wdr').innerHTML=WDROZ.map(x=>`<div class="tier" role="radio" tabindex="${x.id===S.wdr?0:-1}" aria-checked="${x.id===S.wdr}" data-w="${x.id}"><h3>${x.nm}</h3><p>${x.p}</p></div>`).join('');
- $('#wybor').innerHTML=`<p><b>${w?`${w.id} · ${d.nm}`:'Wybierz wersję powyżej'}</b><span>${!w?'Wybór możesz zmienić w każdej chwili.':formOff?'Zgłoszenia otworzymy wkrótce. Zapamiętamy Twój wybór na tym urządzeniu.':'Możesz teraz przejść do zgłoszenia.'}</span></p>${formOff?'<a class="btn" href="#demo">Wypróbuj demo</a>':w?'<a class="btn" href="#zglos">Dalej</a>':''}`;
+ const box=$('#wybor'),msg=w?`Dzień dobry, interesuje mnie Rezervly: wersja ${w.id}, ${d.nm.toLowerCase().replace('rezervly','Rezervly')}. Proszę o termin rozmowy.`:'';
+ box.classList.toggle('jest',!!w);
+ box.innerHTML=`<p><b>${w?`${w.id} · ${d.nm}`:'Wybierz wersję powyżej'}</b><span id="wybInfo">${!w?'Wybór możesz zmienić w każdej chwili.':formOff?'Napisz do nas na Instagramie @rezervly.app. Treść wiadomości skopiujemy, wystarczy ją wkleić.':KWOTY?'Zakres i koszt potwierdzamy na piśmie przed płatnością.':'W rozmowie ustalimy zakres, termin i koszt. Rozmowa jest bezpłatna.'}</span></p>${w?`<div class="akcje">${formOff?`<a class="btn" id="kup" href="${ROZMOWA}" target="_blank" rel="noopener">Umów rozmowę</a>`:`<a class="btn" id="kup" href="#zglos">${KWOTY?'Zamów wdrożenie':'Umów rozmowę'}</a>`}</div>`:''}`;
+ if(w&&formOff)$('#kup').onclick=()=>{const t=$('#wybInfo'),ok=()=>{t.textContent='Skopiowane. Wklej wiadomość w rozmowie na Instagramie.'},nie=()=>{t.textContent='Wiadomość do wysłania: '+msg};navigator.clipboard?navigator.clipboard.writeText(msg).then(ok,nie):nie()};
  $$('#bill button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===S.okres));
  for(const [box,key] of [['#tiers','wer'],['#wdr','wdr']]){const items=$$(box+' .tier');
   items.forEach((t,i)=>{t.onclick=()=>{S[key]=t.dataset.w;save();render();$(`${box} [data-w="${S[key]}"]`).focus({preventScroll:true})};

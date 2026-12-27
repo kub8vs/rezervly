@@ -13,12 +13,14 @@ const day=i=>{const d=new Date();d.setDate(d.getDate()+i);return d};
 const dn=i=>i===0?'Dziś':i===1?'Jutro':day(i).toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'numeric'});
 
 /* ---------- dane ---------- */
-let id=1,B=[];
+let id=1,B=[];const film={on:false,play:true,tok:0,krok:0,cb:null};
 const put=(name,d,s,len,karts,paid,extra)=>{const b={id:id++,name,d,s,len,karts,paid,sum:karts.reduce((a,k)=>a+price(k,len*30),0),...extra};B.push(b);return b};
+const zasiej=()=>{id=1;B=[];
 [['Marta Z.',0,2,1,[0,2],1],['Paweł K.',0,5,2,[1],0],['Iga N.',0,6,1,[0,3],1],['Tomek R.',0,9,2,[2,3],1],['Magda L.',0,12,1,[0,1],0],['Ola P.',0,10,1,[4],1],
  ['Bartek W.',1,1,2,[2],1],['Firma Delta',1,5,2,[0,1,2,3],1],['Kasia D.',1,10,1,[4],0],['Natalia Z.',1,12,1,[2,3],1],
  ['Szymon G.',2,3,1,[0],0],['Urodziny Leny',2,6,2,[0,1,4],1],['Adam C.',2,11,2,[3],1]].forEach(a=>put(...a,{src:a[5]?'Strona':'Telefon'}));
-[0,1,2].forEach(d=>B.push({id:id++,block:1,name:'Przerwa techniczna',d,s:8,len:1,karts:[0,1,2,3,4]}));
+[0,1,2].forEach(d=>B.push({id:id++,block:1,name:'Przerwa techniczna',d,s:8,len:1,karts:[0,1,2,3,4]}));};
+zasiej();
 const free=(d,s,len,karts,skip)=>s+len<=SLOTS&&!B.some(b=>b.id!==skip&&b.d===d&&b.s<s+len&&s<b.s+b.len&&b.karts.some(k=>karts.includes(k)));
 const real=()=>B.filter(b=>!b.block);
 
@@ -69,31 +71,38 @@ $('#det').onclick=e=>{const b=B.find(b=>b.id===sel);if(e.target.closest('[data-x
  panel();site()};
 
 /* ---------- strona firmy ---------- */
-let F={karts:[2],min:30,d:0,s:null,done:null},brand={n:'gokart4you',acc:'#dc0f1d',bg:'#0d0d0f'};
+let F={karts:[2],min:30,d:0,s:null,done:null},brand={n:'gokart4you',acc:'#dc0f1d',bg:'#ffffff'};
+/* gokart z góry, ten sam rysunek co na stronie gokart4you (demo/src/cars.tsx) */
+const car=n=>{const kind=n.split(' ')[0],no=n.split(' ')[1],T=kind==='Tandem',P=kind==='Pro',[p,d,a]=P?['#0d0d0f','#29292d','#dc0f1d']:T?['#fff','#d4d4d6','#0d0d0f']:['#dc0f1d','#a30812','#fff'],e=P?'#d9d9dc':'#0a0a0b',w=P?26:23;
+ const ty=(x,y,w,h)=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="5" fill="#0a0a0b" stroke="#77777d" stroke-width="1.2"/>`,se=x=>`<path d="M${x-17} 112q-3 34 4 44q13 7 26 0q7-10 4-44q-4-4-8 0v18q-9 6-18 0v-18q-4-4-8 0z" fill="#19191c" stroke="#8a8a91" stroke-width="1.4"/>`,st=(x,y)=>`<path d="M${x} ${y}v-26" stroke="#9b9ba2" stroke-width="3"/><ellipse cx="${x}" cy="${y}" rx="13" ry="7.5" fill="none" stroke="#f1f1f2" stroke-width="3.6"/>`;
+ return `<svg viewBox="0 8 120 218" aria-hidden="true"><path d="M22 62H98M20 172H100M44 50V186M76 50V186" stroke="#8d8d94" stroke-width="5"/>${ty(18,62,17,34)}${ty(102,62,17,34)}${ty(17,172,w,42)}${ty(103,172,w,42)}<path d="M38 78H82V164H38z" fill="#2b2b2f"/><path d="M60 16C84 16 101 22 104 33L100 41C92 38 82 40 78 48L73 74H47L42 48C38 40 28 38 20 41L16 33C19 22 36 16 60 16Z" fill="${p}" stroke="${e}" stroke-width="1.6"/><path d="M22 88C16 90 14 98 14 112S17 140 24 143L34 141V90Z" fill="${p}" stroke="${e}" stroke-width="1.6"/><path d="M98 88C104 90 106 98 106 112S103 140 96 143L86 141V90Z" fill="${d}" stroke="${e}" stroke-width="1.6"/><path d="M17 104L34 98V110L17 118ZM103 104L86 98V110L103 118Z" fill="${a}"/><path d="M30 203Q60 211 90 203V212Q60 221 30 212Z" fill="${p}" stroke="${e}" stroke-width="1.6"/><circle cx="60" cy="42" r="14.5" fill="${P?'#dc0f1d':T?'#0d0d0f':'#fff'}"/><text x="60" y="48.5" text-anchor="middle" font-size="18" font-weight="800" fill="${P||T?'#fff':'#0d0d0f'}">${no}</text>${T?se(43)+se(77)+st(43,102):se(58)+st(60,100)}<path d="M46 180H72V196H46z" fill="${a}" stroke="#0a0a0b" stroke-width="1.2"/></svg>`};
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const onC=h=>lum(h)>.4?'#101820':'#ffffff';
 function site(){
  const el=$('#site'),len=F.min/30,sum=F.karts.reduce((a,k)=>a+price(k,F.min),0),y=el.scrollTop;
  for(const [k,v] of [['--bg',brand.bg],['--acc',brand.acc],['--fg',onC(brand.bg)],['--on',onC(brand.acc)]])el.style.setProperty(k,v);
  $('#addr').textContent=(brand.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/[^a-z0-9]+/g,'')||'twojafirma')+'.pl/rezerwacja';
- const top=`<div class="top"><b>${esc(brand.n)}</b><span>Rezerwacja</span></div>`;
+ const g4=brand.n==='gokart4you';el.classList.toggle('g4',g4);
+ const top=`<div class="top"><b>${g4?'gokart<i>4</i>you':esc(brand.n)}</b><span class="mn" aria-hidden="true"><span>Tor</span><span>Cennik</span><span>Bony</span></span><span>Rezerwacja</span></div>`;
  if(F.done){const b=F.done;el.innerHTML=`${top}<div class="fin"><h2>Rezerwacja przyjęta</h2><p>${when(b)}<br>${b.karts.map(k=>KARTS[k]).join(', ')}, razem ${zl(b.sum)}</p><p>Płatność była symulowana. Rezerwacja jest już w kalendarzu recepcji.</p><button type="button" class="pay" data-see>Zobacz ją w panelu</button><button type="button" class="pay o2" data-again>Zarezerwuj kolejną</button></div>`;return}
  if(F.s!=null&&!free(F.d,F.s,len,F.karts))F.s=null;
- el.innerHTML=`${top}<h2>Zarezerwuj termin</h2><div class="ks">${KARTS.map((k,i)=>`<button type="button" class="o ${F.karts.includes(i)?'on':''}" aria-pressed="${F.karts.includes(i)}" data-k="${i}">${k}<small>${zl(price(i,F.min))}</small></button>`).join('')}</div>
- <p class="lb">Czas i dzień</p><div class="fl">${[30,60].map(m=>`<button type="button" class="o ${m===F.min?'on':''}" aria-pressed="${m===F.min}" data-m="${m}">${m} min</button>`).join('')}${[0,1,2].map(d=>`<button type="button" class="o ${d===F.d?'on':''}" aria-pressed="${d===F.d}" data-d="${d}">${dn(d)}</button>`).join('')}</div>
- <p class="lb">Godzina, wolna dla wszystkich wybranych gokartów</p><div class="fl">${[...Array(SLOTS).keys()].map(s=>`<button type="button" class="o ${s===F.s?'on':''}" aria-pressed="${s===F.s}" data-s="${s}" ${F.karts.length&&free(F.d,s,len,F.karts)?'':'disabled'}>${hm(s)}</button>`).join('')}</div>
- <button type="button" class="pay" data-pay ${F.s==null?'disabled':''}>${!F.karts.length?'Wybierz gokart':F.s==null?'Wybierz godzinę':`Zapłać ${zl(sum)} i zarezerwuj`}</button>`;el.scrollTop=y}
+ el.innerHTML=`${top}<h2>Zarezerwuj jazdę</h2><div class="uk"><div>
+ <p class="lb">Ile jedziesz i kiedy</p><div class="fl">${[30,60].map(m=>`<button type="button" class="o ${m===F.min?'on':''}" aria-pressed="${m===F.min}" data-m="${m}">${m} min</button>`).join('')}<span class="od"></span>${[0,1,2].map(d=>`<button type="button" class="o ${d===F.d?'on':''}" aria-pressed="${d===F.d}" data-d="${d}">${dn(d)}</button>`).join('')}</div>
+ <p class="lb">Czym jedziesz, możesz wybrać kilka</p><div class="ks">${KARTS.map((k,i)=>`<button type="button" class="o ${F.karts.includes(i)?'on':''}" aria-pressed="${F.karts.includes(i)}" data-k="${i}">${g4?car(k):''}${k}<small>${zl(price(i,F.min))}</small></button>`).join('')}</div>
+ <p class="lb">Godzina, wolna dla wszystkich wybranych</p><div class="fl gd">${[...Array(SLOTS).keys()].map(s=>`<button type="button" class="o ${s===F.s?'on':''}" aria-pressed="${s===F.s}" data-s="${s}" ${F.karts.length&&free(F.d,s,len,F.karts)?'':'disabled'}>${hm(s)}</button>`).join('')}</div></div>
+ <div class="pod"><div class="ps"><b>Twoja jazda</b>${F.karts.map(k=>`<div><span>${KARTS[k]}</span><span>${zl(price(k,F.min))}</span></div>`).join('')||'<div><span>Wybierz gokart z listy</span></div>'}<div><span>${dn(F.d)}${F.s==null?'':', '+hm(F.s)}</span><span>${F.min} min</span></div><div class="rz"><span>Razem</span><span>${zl(sum)}</span></div></div>
+ <button type="button" class="pay" data-pay ${F.s==null||!F.karts.length?'disabled':''}>${!F.karts.length?'Wybierz gokart':F.s==null?'Wybierz godzinę':`Zapłać ${zl(sum)} i zarezerwuj`}</button></div></div>`;el.scrollTop=y}
 $('#site').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const x=b.dataset;
  if(x.k){const k=+x.k;F.karts=F.karts.includes(k)?F.karts.filter(i=>i!==k):[...F.karts,k].sort()}
  else if(x.m)F.min=+x.m;else if(x.d)F.d=+x.d;else if(x.s)F.s=+x.s;
  else if('pay' in x){if(!free(F.d,F.s,F.min/30,F.karts))return site();
-  F.done=put('Twoja rezerwacja',F.d,F.s,F.min/30,F.karts,1,{src:'Strona'});tab='Kalendarz';cd=F.d;sel=F.done.id;fresh=F.done.id;panel();note('Nowa rezerwacja',`${dn(F.d)} ${hm(F.s)}, ${zl(F.done.sum)}`);$('#site').scrollTop=0}
+  F.done=put(film.on?'Julia Nowak':'Twoja rezerwacja',F.d,F.s,F.min/30,F.karts,1,{src:'Strona'});tab='Kalendarz';cd=F.d;sel=F.done.id;fresh=F.done.id;panel();note('Nowa rezerwacja',`${dn(F.d)} ${hm(F.s)}, ${zl(F.done.sum)}`);$('#site').scrollTop=0}
  else if('see' in x){tab='Kalendarz';cd=F.done.d;sel=B.includes(F.done)?F.done.id:null;panel();open('panel');return}
  else if('again' in x)F={...F,s:null,done:null};
  site()};
 
 /* ---------- marka ---------- */
-const PRE=[['gokart4you','#dc0f1d','#0d0d0f'],['Pokój Zagadek','#c9f24b','#14162b'],['Kręgle Centrum','#1f6f5c','#ffffff']];
+const PRE=[['gokart4you','#dc0f1d','#ffffff'],['Pokój Zagadek','#c9f24b','#14162b'],['Kręgle Centrum','#1f6f5c','#ffffff']];
 $('#presets').innerHTML=PRE.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');
 const setB=()=>{brand={n:$('#mName').value.trim()||'Twoja firma',acc:$('#mAcc').value,bg:$('#mBg').value};site()};
 $('#presets').onclick=e=>{const p=PRE[e.target.dataset.i];if(p){[$('#mName').value,$('#mAcc').value,$('#mBg').value]=p;setB()}};
@@ -132,4 +141,33 @@ $$('.win').forEach(w=>{w.addEventListener('pointerdown',()=>{if(!w.classList.con
   bar.onpointerup=bar.onpointercancel=()=>{bar.onpointermove=null}}});
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'short'})+', '+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});$('#dkD').textContent=d.toLocaleDateString('pl-PL',{weekday:'short'});$('#dkN').textContent=d.getDate()};
 tick();setInterval(tick,20000);panel();site();front(W.panel);front(W.strona);layout();addEventListener('resize',layout);
+
+/* ---------- pokaz: kursor sam przechodzi całą rezerwację, a potem panel ----------
+   Klika te same przyciski co odwiedzający. Strona główna steruje nim przez window.POKAZ. */
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,kur=$('#kur'),tel=$('#tel'),tv=$('#tv');
+const DL=[14.5,4.8,7.6,15]; // przybliżony czas kroków, tylko do paska postępu
+let czas=0;
+const czekaj=ms=>new Promise((ok,no)=>{const t=film.tok;if(RM)return setTimeout(()=>t===film.tok?ok():no('stop'),0);let zost=ms,was=performance.now();
+ const k=n=>{if(t!==film.tok)return no('stop');const d=Math.min(100,Math.max(0,n-was));was=n;if(film.play){zost-=d;czas+=d/1000;film.cb&&film.cb(film.krok,Math.min(1,czas/DL[film.krok]))}zost<=0?ok():requestAnimationFrame(k)};requestAnimationFrame(k)});
+async function klik(f,po=600){let el=f();if(!el)return;const box=el.closest('.site,.pmain,.det,.side');
+ if(box){const r=el.getBoundingClientRect(),q=box.getBoundingClientRect(),y=r.bottom>q.bottom-24||r.top<q.top+40,x=r.right>q.right||r.left<q.left;
+  if(x||y){box.scrollTo({top:box.scrollTop+(y?r.top-q.top-q.height*.45:0),left:box.scrollLeft+(x?r.left-q.left-40:0),behavior:RM?'auto':'smooth'});await czekaj(620)}}
+ el=f();if(!el)return;const r=el.getBoundingClientRect(),q=mac.getBoundingClientRect();
+ kur.style.transform=`translate(${r.left-q.left+Math.min(r.width*.55,130)}px,${r.top-q.top+Math.min(r.height*.6,120)}px)`;await czekaj(780);
+ kur.classList.remove('cl');void kur.getBoundingClientRect();kur.classList.add('cl');await czekaj(110);el=f();if(el)el.click();await czekaj(po)}
+const naj=k=>{W[k].classList.remove('hide');for(const x in W)W[x].classList.toggle('max',x===k);front(W[k])};
+const kup=()=>{if(F.done&&B.includes(F.done))return;F={karts:[1,2],min:60,d:1,s:null,done:null};F.s=[...Array(SLOTS).keys()].find(s=>s>=6&&free(1,s,2,F.karts));F.done=put('Julia Nowak',1,F.s,2,F.karts,1,{src:'Strona'});site()};
+const SC=[async()=>{zasiej();bonCash=0;F={karts:[],min:30,d:0,s:null,done:null};brand={n:'gokart4you',acc:'#dc0f1d',bg:'#ffffff'};tab='Kalendarz';cd=0;sel=null;panel();site();$('#site').scrollTop=0;naj('strona');await czekaj(1000);
+  await klik(()=>$('#site [data-m="60"]'));await klik(()=>$('#site [data-d="1"]'));await klik(()=>$('#site [data-k="1"]'));await klik(()=>$('#site [data-k="2"]'),700);
+  await klik(()=>$$('#site [data-s]:not(:disabled)').find(b=>+b.dataset.s>=6)||$('#site [data-s]:not(:disabled)'),900);await klik(()=>$('#site [data-pay]'),1900)},
+ async()=>{kup();tel.classList.add('on');$('#pushT').textContent=`Julia Nowak, ${F.done.karts.length} gokarty, ${dn(F.done.d).toLowerCase()} ${hm(F.done.s)}, opłacone`;try{tv.currentTime=0}catch(_){}if(!RM)tv.play().catch(()=>{});
+  await czekaj(1300);$('#push').classList.add('on');await czekaj(1500);await klik(()=>$('#push'),RM?0:350)},
+ async()=>{kup();tab='Kalendarz';cd=F.done.d;sel=null;fresh=F.done.id;panel();naj('panel');await czekaj(1300);await klik(()=>$(`#pmain .bk[data-id="${F.done.id}"]`),1700);await klik(()=>$('#det [data-do=here]'),1700)},
+ async()=>{kup();naj('panel');for(const t of ['Rezerwacje','Klienci','Bony','Finanse']){await klik(()=>$(`#tabs [data-t="${t}"]`),1500);if(t==='Bony')await klik(()=>$('#pmain [data-bon]'),1300)}await czekaj(1600)}];
+async function graj(i){const t=++film.tok;film.on=true;document.body.classList.add('film');
+ try{for(let k=i;;k=(k+1)%SC.length){film.krok=k;czas=0;if(k!==1){tel.classList.remove('on');$('#push').classList.remove('on');tv.pause()}film.cb&&film.cb(k,0);await SC[k]();if(RM||t!==film.tok)return}}catch(e){if(e!=='stop')throw e}}
+function oddaj(){film.tok++;film.on=false;document.body.classList.remove('film');tel.classList.remove('on');tv.pause();for(const x in W)W[x].classList.remove('max');W.strona.classList.remove('hide');W.panel.classList.remove('hide');F={karts:[2],min:30,d:0,s:null,done:null};site();panel();front(W.panel);front(W.strona);layout()}
+window.POKAZ={graj,oddaj,film,pauza:v=>{film.play=!v;if(tel.classList.contains('on'))v?tv.pause():tv.play().catch(()=>{})}};
+if(parent===window){const b=$('#wroc');b.hidden=false}
+if(/widok=panel/.test(location.search)){W.strona.classList.add('hide');naj('panel')}
 })();

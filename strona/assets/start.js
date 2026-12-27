@@ -25,6 +25,22 @@ const U={
  miesiac:()=>`<div class="ui">${hd('Rozliczenie R/2026/012','grudzień')}${row('Rezerwacje','14 210 zł')}${row('Sprzedaż na miejscu','2 730 zł')}${row('Bony','1 480 zł')}${row('Razem','18 420 zł','s')}<div class="chips"><i class="on">Zamknięte</i><i>Drukuj</i><i>Excel</i></div></div>`
 };
 
+/* ---------- kropki w tle: fala światła przechodzi przez siatkę, a kropki rosną pod kursorem ---------- */
+function kropki(cv,box){
+ const cx=cv.getContext('2d'),G=22,R=210,N=14;let W=0,H=0,mx=-999,my=-999,tx=-999,ty=-999,raf=0,was=0,czas=2,gra=RUCH,widac=true;
+ const kol=Array.from({length:N+1},(_,i)=>`rgba(184,208,222,${(.07+i/N*.8).toFixed(3)})`);
+ const rys=()=>{cx.clearRect(0,0,W,H);const P=Array.from({length:N+1},()=>new Path2D());
+  for(let y=G/2;y<H;y+=G)for(let x=G/2;x<W;x+=G){
+   const f1=Math.sin(x*.0052+y*.0034-czas*.75),f2=Math.sin(x*.0031-y*.0061-czas*.48+1.7),fala=Math.pow(Math.max(0,(f1+f2)/2),2.2);
+   const d=Math.hypot(x-mx,y-my),k=d<R?(1-d/R)**2:0,v=Math.min(1,fala*.72+k),r=1+fala*1.5+k*3.2,p=P[Math.round(v*N)];p.moveTo(x+r,y);p.arc(x,y,r,0,6.283)}
+  P.forEach((p,i)=>{cx.fillStyle=kol[i];cx.fill(p)})};
+ const tik=t=>{raf=0;if(t-was>30){czas+=Math.min(.1,(t-was)/1000);was=t;mx+=(tx-mx)*.2;my+=(ty-my)*.2;rys()}rusz()};
+ const rusz=()=>{if(gra&&widac&&!document.hidden&&!raf)raf=requestAnimationFrame(tik)};
+ new ResizeObserver(()=>{const q=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*q;cv.height=H*q;cx.setTransform(q,0,0,q,0,0);rys()}).observe(cv);
+ new IntersectionObserver(e=>{widac=e[0].isIntersecting;rusz()}).observe(box);document.addEventListener('visibilitychange',rusz);
+ box.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=cv.getBoundingClientRect();tx=e.clientX-r.left;ty=e.clientY-r.top;if(mx<-500){mx=tx;my=ty}});box.addEventListener('pointerleave',()=>{tx=ty=mx=my=-999});
+ return v=>{gra=v;rusz()}}
+
 /* ---------- karuzela na wejściu ---------- */
 const cov=$('#cov');
 if(cov){
@@ -39,12 +55,10 @@ if(cov){
  const idz=i=>{T.classList.remove('run');pokaz(i);void T.offsetWidth;plan()};
  cards.forEach((c,i)=>c.onclick=()=>{if(i!==cur)idz(i)});tabs.forEach((t,i)=>t.onclick=()=>idz(i));
  let x0=null;cov.addEventListener('pointerdown',e=>x0=e.clientX);cov.addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>45)idz(cur+(d<0?1:-1))});cov.style.touchAction='pan-y';
- const st=$('#stop'),v=$('#tor');
- const gra=()=>{if(stoi||!widac)v.pause();else v.play().catch(()=>{})};
- st.onclick=()=>{stoi=!stoi;st.textContent=stoi?'Wznów pokaz':'Zatrzymaj pokaz';plan();gra()};if(!RUCH)st.hidden=true;
- new IntersectionObserver(e=>{widac=e[0].isIntersecting;plan();gra()}).observe($('#hero'));document.addEventListener('visibilitychange',plan);
+ const st=$('#stop'),K0=kropki($('#kropki'),$('#hero'));
+ st.onclick=()=>{stoi=!stoi;st.textContent=stoi?'Wznów pokaz':'Zatrzymaj pokaz';plan();K0(!stoi)};if(!RUCH)st.hidden=true;
+ new IntersectionObserver(e=>{widac=e[0].isIntersecting;plan()}).observe($('#hero'));document.addEventListener('visibilitychange',plan);
  pokaz(0);
- const h=$('#hero');if(RUCH&&matchMedia('(hover:hover)').matches)h.addEventListener('pointermove',e=>{const r=h.getBoundingClientRect();h.style.setProperty('--mx',e.clientX-r.left+'px');h.style.setProperty('--my',e.clientY-r.top+'px')});
 }
 
 /* ---------- liczby ---------- */
@@ -57,7 +71,7 @@ const bento=$('#bento');
 if(bento)bento.innerHTML=[['l','Rezerwacja na Twojej stronie','Gość widzi tylko wolne stanowiska i godziny. Zajęty termin znika od razu.','termin'],['m','Kalendarz recepcji','Stanowiska obok siebie, godziny w dół. Szczegóły otwierają się po prawej.','kalendarz'],
  ['','Wpłaty i dopłaty','Online na Twoje konto u operatora albo na miejscu.','platnosc'],['','Klienci','Historia wizyt i notatki dla recepcji.','klient'],['','Finanse','Wpływy, metody płatności i obłożenie stanowisk.','raport']]
  .map(([c,h,p,u],i)=>`<article class="bc glow up ${c}" style="--i:${i%3}"><h3>${h}</h3><p>${p}</p><div class="fr anim" aria-hidden="true">${U[u]()}</div></article>`).join('');
-{const m=$('#mq');if(m){const t=['Rezerwacje online','Kalendarz stanowisk','Wpłaty','Rezerwacje grupowe','Bony','Kody rabatowe','Klienci','Serwis stanowisk','Sprzedaż na miejscu','Rozliczenia','Role w zespole','Raport Excel'].map(x=>`<span>${x}</span>`).join('');m.innerHTML=RUCH?t+t:t}}
+{const m=$('#mq');if(m){const t=['Rezerwacje online','Kalendarz stanowisk','Wpłaty','Rezerwacje grupowe','Bony','Kody rabatowe','Klienci','Serwis stanowisk','Sprzedaż na miejscu','Rozliczenia','Role w zespole','Raport Excel'].map(x=>`<span>${x}</span>`).join('');m.innerHTML=t.repeat(6)}}
 
 /* ---------- funkcje ze spisem treści ---------- */
 const etapy=$('#etapy');
@@ -101,40 +115,24 @@ raz($$('.rise,.up,.anim:not(.cd),#os'),e=>{if(e.matches('.rise'))linie(e);e.clas
 $$('.glow').forEach(g=>g.addEventListener('pointermove',e=>{const r=g.getBoundingClientRect();g.style.setProperty('--mx',e.clientX-r.left+'px');g.style.setProperty('--my',e.clientY-r.top+'px')}));
 {const nav=$('#nav'),f=()=>{const d=document.documentElement,m=d.scrollHeight-innerHeight;nav.style.setProperty('--sp',m>0?Math.min(1,scrollY/m):0);nav.classList.toggle('top',scrollY<24)};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()}
 
-/* ---------- pokaz: gość, powiadomienie, panel ---------- */
+/* ---------- pokaz na cały ekran: steruje kursorem w /ekran (assets/ekran.js, window.POKAZ) ---------- */
 const sc=$('#scena');
 if(sc){
-
- const godz=['18:00','18:15','18:45','19:00','19:15','19:30'],cols=['Sport 3','Pro 11','Sport 5','Sport 8'];
- $('#gr').innerHTML=`<div class="k"></div>${cols.map((c,i)=>`<div class="k ${i===3?'m0':''}">${c}</div>`).join('')}${godz.map((g,r)=>`<div class="g" style="grid-area:${r+2}/1">${g}</div>${cols.map((c,i)=>`<div class="c ${i===3?'m0':''}" style="grid-area:${r+2}/${i+2}"></div>`).join('')}`).join('')}
- ${[['2/2/3/3','Natalia Z.',''],['2/4/4/5','Szymon L.','d'],['3/3/4/4','Iga N.',''],['5/5/6/6','Paweł B.','d m0'],['6/2/7/3','Przerwa','p'],['6/3/7/4','Przerwa','p'],['6/4/7/5','Przerwa','p'],['6/5/7/6','Przerwa','p m0'],['7/4/8/5','Ola P.','']].map(([a,t,c])=>`<div class="bl ${c}" style="grid-area:${a}">${t}</div>`).join('')}
- <div class="bl d nw" id="k6" data-t="12.9-99" style="grid-area:4/2/5/3">Marta Z.</div><div class="bl d nw" data-t="13.1-99" style="grid-area:4/3/5/4">Marta Z.</div>`;
- const START=[0,7.4,12,16.6],KONIEC=22.5,el=$$('[data-t]',sc).map(e=>[e,...e.dataset.t.split('-').map(Number)]),kroki=$$('#kroki li'),kur=$('#kur'),post=$('#post'),vid=$('#telv'),ile=$('#ile');
- // kursor: [od kiedy jedzie, do czego, kiedy klika]
- const KUR=[[0.6,'#k1',1.4],[1.7,'#k2',2.4],[2.7,'#k3',3.5],[4.1,'#k4',5],[9.7,'#k5',11.4],[13.7,'#k6',14.8],[18.2,'#k7',19.5]];
- let krok=-1,T=0,last=0,gra=RUCH,widac=false,ost=-1,klik=-1,raf=0,vs=false;
- const rysuj=()=>{
-  el.forEach(([e,a,b])=>e.classList.toggle('on',T>=a&&T<b));$('#k6').classList.toggle('sel',T>=14.8);
-  let s=0;START.forEach((a,i)=>{if(T>=a)s=i});if(s!==krok){krok=s;const l=$('#kroki');if(l.scrollWidth>l.clientWidth)l.scrollTo({left:kroki[s].offsetLeft-l.offsetLeft-4,behavior:RUCH?'smooth':'auto'})}kroki.forEach((k,i)=>{k.classList.toggle('now',i===s);k.classList.toggle('done',i<s);$('i',k).textContent=i<s?'✓':i+1;const b=$('button',k);i===s?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
-  ile.textContent=T>=12.9?12:11;post.style.transform=`scaleX(${T/KONIEC})`;
-  let k=-1;KUR.forEach((c,i)=>{if(T>=c[0])k=i});
-  kur.style.opacity=k<0||(T>=5.6&&T<9.7)||(T>=11.9&&T<13.7)||T>21?0:1;
-  if(k!==ost){ost=k;if(k>=0){const t=$(KUR[k][1]),r=t.getBoundingClientRect(),q=sc.getBoundingClientRect();let x=r.left-q.left+Math.min(r.width*.6,150),y=r.top-q.top+r.height*.6;if(KUR[k][1]==='#k5')y=sc.clientHeight*.16+46;kur.style.transform=`translate(${x}px,${y}px)`}else kur.style.transform=`translate(${sc.clientWidth*.6}px,${sc.clientHeight*.85}px)`}
-  const c=k>=0&&T>=KUR[k][2]?k:-1;if(c!==klik){klik=c;if(c>=0&&T-KUR[c][2]<.4){kur.classList.remove('cl');void kur.getBoundingClientRect();kur.classList.add('cl')}}
-  const v=T>=7.2&&T<12.3;if(v!==vs){vs=v;if(v){vid.currentTime=0;if(RUCH)vid.play().catch(()=>{})}else vid.pause()}
- };
- const tik=t=>{raf=0;const d=Math.min(.1,(t-last)/1000);last=t;T+=d;if(T>=KONIEC){T=0;ost=-2}rysuj();start()};
- const start=()=>{if(gra&&widac&&!document.hidden&&!raf){raf=requestAnimationFrame(tik)}};
- const rusz=()=>{last=performance.now();start()};
- const P=$('#pauza'),ik=()=>{P.innerHTML=gra?'<svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1h3v12H3zM8 1h3v12H8z" fill="currentColor"/></svg>':'<svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1l10 6-10 6z" fill="currentColor"/></svg>';P.setAttribute('aria-label',gra?'Zatrzymaj animację':'Odtwórz animację')};
- P.onclick=()=>{gra=!gra;if(!gra){cancelAnimationFrame(raf);raf=0}ik();rusz()};
- kroki.forEach((k,i)=>$('button',k).onclick=()=>{T=RUCH?START[i]:[6,10,15.5,20][i];ost=-2;rysuj();rusz()});
- new IntersectionObserver(e=>{widac=e[0].isIntersecting;if(widac)vid.preload='auto';rusz()},{threshold:.35}).observe(sc);
- document.addEventListener('visibilitychange',rusz);
- if(!RUCH)T=15.5;ik();rysuj();
- // zakładki: pokaz albo samodzielne klikanie
- const tb=[$('#t-pokaz'),$('#t-klik')],pn=[$('#w-pokaz'),$('#w-klik')];
- const tab=(i,f)=>{tb.forEach((b,j)=>{b.setAttribute('aria-selected',i===j);b.tabIndex=i===j?0:-1;pn[j].hidden=i!==j});if(i){const fr=$('iframe',pn[1]);if(!fr.src)fr.src=fr.dataset.src}if(f)tb[i].focus()};
- tb.forEach((b,i)=>{b.onclick=()=>tab(i);b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();tab(1-i,true)}}});
+ const fr=$('iframe',sc),kroki=$$('#kroki li'),P=$('#pauza'),zasl=$('#zasl'),tp=$('#t-pokaz'),tk=$('#t-klik');let api=null,film=true,stoi=false,widac=false,ruszyl=false,krok=-1;
+ // na dużym monitorze ekran rośnie razem z oknem, zamiast pokazywać drobne litery
+ const skala=()=>{const w=sc.clientWidth,h=sc.clientHeight,k=Math.max(1,Math.min(w/1440,h/690));fr.style.width=w/k+'px';fr.style.height=h/k+'px';fr.style.transform=k>1?`scale(${k})`:''};
+ new ResizeObserver(skala).observe(sc);skala();
+ const pasek=(i,p)=>{if(i!==krok){krok=i;kroki.forEach((k,j)=>{k.classList.toggle('now',j===i);k.classList.toggle('done',j<i);k.style.setProperty('--p',0);const b=$('button',k);j===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')})}kroki[i].style.setProperty('--p',p)};
+ const ik=()=>{P.innerHTML=`<svg width="14" height="14" viewBox="0 0 14 14"><path d="${stoi?'M3 1l10 6-10 6z':'M3 1h3v12H3zM8 1h3v12H8z'}" fill="currentColor"/></svg>`;P.setAttribute('aria-label',stoi?'Odtwórz pokaz':'Zatrzymaj pokaz')};
+ const stan=()=>{if(!api||!film)return;if(widac&&!ruszyl){ruszyl=true;api.graj(0)}api.pauza(stoi||!widac||document.hidden)};
+ const naSrodek=()=>scrollTo({top:$('#show').getBoundingClientRect().top+scrollY-64,behavior:RUCH?'smooth':'auto'});
+ const tryb=f=>{film=f;naSrodek();tp.setAttribute('aria-pressed',f);tk.setAttribute('aria-pressed',!f);$('#kroki').hidden=!f;$('#wsk').hidden=f;zasl.hidden=!f;P.hidden=!f||!RUCH;if(!api)return;if(f){ruszyl=false;stoi=false;ik();stan()}else api.oddaj()};
+ fr.addEventListener('load',()=>{api=fr.contentWindow&&fr.contentWindow.POKAZ;if(!api)return;api.film.cb=pasek;film?stan():api.oddaj()});
+ tp.onclick=()=>{if(!film)tryb(true)};tk.onclick=()=>{if(film)tryb(false)};zasl.onclick=()=>tryb(false);
+ P.onclick=()=>{stoi=!stoi;ik();stan()};
+ kroki.forEach((k,i)=>$('button',k).onclick=()=>{if(!api)return;ruszyl=true;stoi=false;ik();api.graj(i);stan()});
+ new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();fr.src=fr.dataset.src}},{rootMargin:'900px 0px'}).observe(sc);
+ new IntersectionObserver(e=>{widac=e[e.length-1].isIntersecting;stan()},{threshold:.45}).observe(sc);
+ document.addEventListener('visibilitychange',stan);ik();P.hidden=!RUCH;pasek(0,0);
 }
 })();

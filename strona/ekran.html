@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Rezervly · ekran do klikania</title>
-<link rel="stylesheet" href="/assets/ekran.css?v=1">
+<link rel="stylesheet" href="/assets/ekran.css?v=2">
 </head>
 <body>
 <div class="mac" id="mac">
- <div class="menubar"><b class="logo">rezervly<i></i></b><span class="mb-demo">Demo, dane przykładowe</span><span class="clock" id="clock"></span></div>
+ <div class="menubar"><b class="logo">rezervly<i></i></b><a id="wroc" href="/#demo" hidden>Wróć na stronę Rezervly</a><span class="mb-demo">Demo, dane przykładowe</span><span class="clock" id="clock"></span></div>
  <button class="notch" id="notch" type="button" data-open="panel" aria-label="Ostatnie zdarzenie, otwórz panel"><i class="live"></i><span id="nText">Tor otwarty</span></button>
 
  <div class="wl">
@@ -42,13 +42,18 @@
   <form class="marka" id="marka">
    <p>Rezerwacja przyjmuje wygląd Twojej strony. Wpisz nazwę i wybierz kolory.</p>
    <label>Nazwa firmy<input id="mName" maxlength="24" autocomplete="off" value="gokart4you"></label>
-   <div class="row"><label>Kolor główny<input id="mAcc" type="color" value="#dc0f1d"></label><label>Tło<input id="mBg" type="color" value="#0d0d0f"></label></div>
+   <div class="row"><label>Kolor główny<input id="mAcc" type="color" value="#dc0f1d"></label><label>Tło<input id="mBg" type="color" value="#ffffff"></label></div>
    <div class="presets" id="presets"></div>
    <button class="go" type="submit">Pokaż na stronie</button>
   </form>
  </section>
 
  <div class="notif" id="notif" role="status"><span class="nf">r</span><div><b id="nfT"></b><span id="nfB"></span></div></div>
+
+ <div class="tel" id="tel" aria-hidden="true"><video id="tv" muted playsinline preload="none" poster="/assets/telefon.jpg"><source src="/assets/telefon.mp4" type="video/mp4"></video>
+  <div class="push" id="push"><span class="nf">r</span><div><b>Nowa rezerwacja</b><small id="pushT"></small></div></div>
+  <p>Powiadomienia na telefon są w przygotowaniu. W panelu rezerwacja jest od razu.</p></div>
+ <svg class="kur" id="kur" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5 19 13l-6.4 1L9 20.5z" fill="#101820" stroke="#fff" stroke-width="1.6"/></svg>
 
  <nav class="dock" id="dock" aria-label="Aplikacje">
   <button type="button" data-open="strona"><span class="ic web"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></span><small>Strona</small></button>
@@ -57,6 +62,6 @@
   <button type="button" data-open="marka"><span class="ic mk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></span><small>Marka</small></button>
  </nav>
 </div>
-<script src="/assets/ekran.js?v=1"></script>
+<script src="/assets/ekran.js?v=2"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@ const OUT=process.argv[2]||'/tmp/rezervly-zrzuty';fs.mkdirSync(OUT,{recursive:tr
 const res=[];const ok=(n,c,d='')=>{res.push([c?'OK':'BŁĄD',n,typeof d==='string'?d:JSON.stringify(d)]);console.log((c?'OK  ':'BŁĄD')+' | '+n+(c?'':' | '+(typeof d==='string'?d:JSON.stringify(d))))};
 
 /* serwer plików: jak Vercel z cleanUrls */
-const MIME={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.png':'image/png'};
+const MIME={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.webp':'image/webp','.mp4':'video/mp4','.woff2':'font/woff2','.png':'image/png'};
 const files=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';let f=path.join(ROOT,p);
  if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f+='/index.html';if(!fs.existsSync(f)&&fs.existsSync(f+'.html'))f+='.html';if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
  r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
@@ -118,7 +118,7 @@ for(const [w,h] of [[320,640],[360,780],[375,667],[390,844],[430,932],[768,1024]
  ok('Podgląd trybu: formularz nic nie wysyła i mówi o tym wprost',calls.length===0&&/nic nie zostało wysłane/.test(await q.innerText('#fstat')));await q.context().close()}
 {API='down';const p=await open('/');const r=await p.evaluate(()=>({bar:document.getElementById('fpbar').hidden,fp:document.getElementById('founding-partners').hidden,offer:document.getElementById('oferta').hidden,prices:/zł netto/.test(document.body.innerText),form:document.getElementById('lead')?.innerText||'',demo:!document.getElementById('demo').hidden}));
  ok('Brak API: demo, wybór wersji i kontakt zostają, nabór i kwoty ukryte',r.bar&&r.fp&&!r.offer&&!r.prices&&/Wiadomość/.test(r.form)&&r.demo,r);
- ok('Brak API: strona nie obiecuje panelu właściciela ani aplikacji w demo',await p.evaluate(()=>document.querySelector('[data-demo=owner]').hidden&&document.querySelector('[data-demo=guest]').href==='https://gokart4you.vercel.app/'&&document.querySelector('[data-app]').closest('p').hidden&&/otworzymy wkrótce/.test(document.getElementById('demo').innerText)&&!/Bez logowania/.test(document.getElementById('demo').innerText)));
+ ok('Brak API: panel właściciela to opisany panel pokazowy, bez obietnicy aplikacji',await p.evaluate(()=>!document.querySelector('[data-demo=owner]').hidden&&/\/ekran\?widok=panel$/.test(document.querySelector('[data-demo=owner]').href)&&document.querySelector('[data-demo=guest]').href==='https://gokart4you.vercel.app/'&&document.querySelector('[data-app]').closest('p').hidden&&/Panel jest pokazowy/.test(document.getElementById('demo').innerText)&&!/własną kopię danych/.test(document.getElementById('demo').innerText)));
  await shot(p,'tryb-brak-api-1366',true);await p.context().close()}
 
 /* 4b. pięć pól i kalendarz po zajęciu wszystkich miejsc */
@@ -141,15 +141,25 @@ for(const w of [1366,390]){API={mode:'FOUNDING_PARTNERS',seats:{total:5,taken:1,
  await p.click('#tiers [data-w=Plus]');await p.click('#wdr [data-w=opiekun]');ok(`${w}px oferta: wybór wersji i wdrożenia z podsumowaniem`,/Plus · Mam opiekuna strony/.test(await p.innerText('#wybor')));
  await p.reload({waitUntil:'networkidle'});ok(`${w}px oferta: wybór zostaje po odświeżeniu`,/Plus · Mam opiekuna strony/.test(await p.innerText('#wybor')));await p.context().close()}
 
-/* 4d. pokaz: gość, powiadomienie, panel; spis funkcji; ograniczony ruch */
-for(const w of [1366,390]){const p=await open('/',w,800);await p.evaluate(()=>document.querySelector('.show').scrollIntoView({behavior:'instant'}));
- const on=s=>p.$eval(s,e=>e.classList.contains('on'));
- await p.$eval('#kroki li:nth-child(2) button',e=>e.click());await p.waitForTimeout(2600);ok(`${w}px pokaz: krok 2 pokazuje powiadomienie z dopiskiem „w przygotowaniu”`,await on('#k5')&&/przygotowaniu/.test(await p.innerText('.tel .info')));
- await p.$eval('#kroki li:nth-child(3) button',e=>e.click());await p.waitForTimeout(3900);ok(`${w}px pokaz: panel z nową rezerwacją i szczegółami po prawej`,await on('#k6')&&await on('.szcz'));
- await p.click('#pauza');const a=await p.$eval('#post',e=>e.style.transform);await p.waitForTimeout(500);ok(`${w}px pokaz: pauza zatrzymuje animację`,a===await p.$eval('#post',e=>e.style.transform));
- await p.evaluate(()=>document.getElementById('f6').scrollIntoView({behavior:'instant'}));await p.waitForTimeout(500);ok(`${w}px spis funkcji zaznacza bieżącą`,/Serwis/.test(await p.$eval('#spis [aria-current]',e=>e.textContent)));
+/* 4d. pokaz na cały ekran, spis funkcji, przycisk oferty, stopka, ograniczony ruch */
+for(const [w,h] of [[1366,768],[390,844],[1920,1080]]){const p=await open('/',w,h);await p.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';scrollTo(0,document.querySelector('#show').getBoundingClientRect().top+scrollY-64)});await p.waitForTimeout(1500);
+ const f=p.frame({url:/ekran/});const r=await p.evaluate(()=>{const s=document.querySelector('#show').getBoundingClientRect(),i=document.querySelector('.scena iframe').getBoundingClientRect();return {w:s.width,d:Math.round(s.bottom-innerHeight),iw:Math.round(i.width-innerWidth),id:Math.round(i.bottom-innerHeight)}});
+ ok(`${w}px pokaz: wypełnia cały ekran pod menu`,r.w===w&&Math.abs(r.d)<3&&Math.abs(r.iw)<2&&Math.abs(r.id)<3,r);
+ ok(`${w}px pokaz: startuje sam po dojechaniu do sekcji`,await f.evaluate(()=>window.POKAZ.film.on&&document.body.classList.contains('film')));
+ await f.waitForFunction(()=>/Rezerwacja przyjęta/.test(document.querySelector('#site').textContent),null,{timeout:20000});ok(`${w}px pokaz: kursor sam kończy rezerwację gościa`,true);
+ if(w!==1920){await p.$eval('#kroki li:nth-child(2) button',e=>e.click());await f.waitForSelector('#push.on',{timeout:6000});ok(`${w}px pokaz: powiadomienie z dopiskiem „w przygotowaniu”`,/przygotowaniu/.test(await f.innerText('#tel p')));
+ await p.$eval('#kroki li:nth-child(3) button',e=>e.click());await f.waitForFunction(()=>/Julia Nowak/.test(document.querySelector('#det').textContent)&&!document.querySelector('#det').hidden,null,{timeout:8000});ok(`${w}px pokaz: panel ze szczegółami nowej rezerwacji`,true);
+ await p.click('#pauza');await p.waitForTimeout(200);const g=()=>p.$eval('#kroki .now',e=>e.style.getPropertyValue('--p')),a=await g();await p.waitForTimeout(600);ok(`${w}px pokaz: pauza zatrzymuje`,a===await g());
+ await p.$eval('#kroki li:nth-child(4) button',e=>e.click());await f.waitForFunction(()=>/wpłaty za dziś/.test(document.querySelector('#pmain').textContent),null,{timeout:20000});ok(`${w}px pokaz: przechodzi całe menu panelu aż do finansów`,true)}
+ await p.click('#zasl');await p.waitForTimeout(700);ok(`${w}px pokaz: kliknięcie w ekran oddaje sterowanie`,await f.evaluate(()=>!window.POKAZ.film.on)&&await p.$eval('#zasl',e=>e.hidden));
+ const st=[];for(const n of [2,5,8]){await p.evaluate(n=>scrollTo(0,document.getElementById('f'+n).getBoundingClientRect().top+scrollY-200),n);await p.waitForTimeout(250);st.push(await p.evaluate(()=>[Math.round(document.querySelector('#spis').getBoundingClientRect().top),document.querySelector('#spis [aria-current]').getAttribute('href')]))}
+ ok(`${w}px spis treści stoi w miejscu i zaznacza bieżącą funkcję`,st.every(x=>Math.abs(x[0]-st[0][0])<2&&x[0]>0&&x[0]<h)&&st.map(x=>x[1]).join()==='#f2,#f5,#f8',st);
+ const mq=await p.evaluate(()=>document.querySelector('#mq').scrollWidth/2>=innerWidth);ok(`${w}px pasek funkcji: połowa taśmy szersza niż ekran, pętla bez przerwy`,mq);
+ const ft=await p.evaluate(()=>{const a=document.querySelector('.foot .logo').getBoundingClientRect(),b=document.querySelector('.foot .prawa').getBoundingClientRect();return [a.right,b.left,a.bottom,b.top]});ok(`${w}px stopka: logo i linki nie nachodzą na siebie`,w<=820?ft[2]<=ft[3]:ft[0]<=ft[1],ft);
  ok(`${w}px brak poziomego przewijania po animacjach`,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.context().close()}
-{const p=await open('/',1366,768,{reduced:true});ok('Ograniczony ruch: bez kurtyny, treść od razu widoczna, pokaz stoi',await p.evaluate(()=>getComputedStyle(document.getElementById('intro')).display==='none'&&[...document.querySelectorAll('.up,.w>span')].every(e=>getComputedStyle(e).opacity==='1'&&getComputedStyle(e).transform==='none')&&document.querySelector('.szcz').classList.contains('on')&&document.getElementById('tor').paused));await p.context().close()}
+{const p=await open('/',1366,768,{reduced:true});ok('Ograniczony ruch: bez kurtyny, treść od razu widoczna',await p.evaluate(()=>getComputedStyle(document.getElementById('intro')).display==='none'&&[...document.querySelectorAll('.up,.w>span')].every(e=>getComputedStyle(e).opacity==='1'&&getComputedStyle(e).transform==='none')));await p.context().close()}
+{const p=await open('/',1366,768);ok('Bez wyboru wersji nie ma przycisku zamówienia',await p.$('#kup')===null);await p.click('#tiers [data-w=Plus]');const r=await p.evaluate(()=>{const b=document.querySelector('#kup').getBoundingClientRect();return {t:document.querySelector('#kup').textContent,widac:b.top>=0&&b.bottom<=innerHeight,h:document.querySelector('#kup').getAttribute('href')}});ok('Po wyborze wersji „Umów rozmowę” jest od razu na ekranie',r.t==='Umów rozmowę'&&r.widac&&r.h==='#zglos',r);await p.context().close()}
+{const p=await open('/ekran?widok=panel',1366,768);ok('Panel pokazowy otwiera się od razu, bez logowania',await p.evaluate(()=>document.querySelector('#w-panel').classList.contains('max')&&document.querySelectorAll('.bk').length>5&&!document.querySelector('input[type=password]')&&!document.querySelector('#wroc').hidden));await p.context().close()}
 
 /* 5. stare linki */
 RUCH=false;
