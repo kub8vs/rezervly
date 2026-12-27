@@ -206,6 +206,7 @@ h3{font-size:20px;line-height:1.25;letter-spacing:-.01em;font-weight:600}
 .fp li+li{margin-top:6px}
 @media (max-width:820px){.fp{grid-template-columns:1fr}}
 .seats{border-radius:var(--rl);padding:26px;background:var(--ice)}
+.seats:empty{display:none}
 .seats .k{font-size:14px;color:var(--muted)}
 .seats>.k:first-child{font:500 14px/1.4 var(--font)}
 .seatart{display:block;width:100%;height:auto;margin:18px 0;overflow:visible}
