@@ -56,7 +56,7 @@ $$('[data-demo]').forEach(a=>{
 /* ---------- stare linki: #oferta, #kontakt, #wdrozenie, #realizacja ---------- */
 function oldHash(mode){
  const h=location.hash.slice(1);if(!h)return;
- const map={kontakt:'zglos',wdrozenie:'jak',realizacja:'2real',oferta:mode!=='PUBLIC_LAUNCH'?'founding-partners':STATE.salesOpen===true?'oferta':'zglos'};
+ const map={kontakt:'zglos',wdrozenie:'jak',realizacja:'2real',oferta:'oferta'};
  const t=map[h];if(t&&document.getElementById(t)){history.replaceState(null,'','#'+t);document.getElementById(t).scrollIntoView({behavior:'instant'})}
 }
 
@@ -139,8 +139,7 @@ let STATE={error:true};
 function applyMode(s,keepForm){
  STATE=s;const m=s.error?null:s.mode;document.body.dataset.mode=m||'BLAD';
  $$('[data-mode-show]').forEach(el=>{el.hidden=!m||!el.dataset.modeShow.split(' ').includes(m)});
- // cennik tylko po zatwierdzeniu cen (salesOpen z serwera); bez tego zostaje samo zapytanie
- if($('#oferta')&&s.salesOpen!==true)$('#oferta').hidden=true;
+ // wybór wersji jest zawsze; kwoty dopiero po zatwierdzeniu cen (salesOpen z serwera), patrz oferta.js
  // pasek programu
  const bar=$('#fpbar'),seats=s.seats||{};
  if(bar){let txt='',link='Sprawdź warunki',href='/founding-partners';
@@ -191,8 +190,7 @@ function applyMode(s,keepForm){
  }
  if(keepForm)return;
  Form.init(m,s);
- // oferta w pełnym starcie: istniejący konfigurator
- if(sales&&$('#oferta')){const sc=document.createElement('script');sc.src='assets/oferta.js';document.body.appendChild(sc)}
+ if($('#oferta')){window.REZ_OFERTA={ceny:sales,formOff};const sc=document.createElement('script');sc.src='assets/oferta.js?v=2';document.body.appendChild(sc)}
  oldHash(m);
  // podgląd trybów, tylko poza produkcją
  if(s.preview&&!$('.modebar')){const d=document.createElement('nav');d.className='modebar';d.setAttribute('aria-label','Podgląd trybu (tylko poza produkcją)');

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rezervly · ekran do klikania</title>
+<link rel="stylesheet" href="/assets/ekran.css?v=1">
+</head>
+<body>
+<div class="mac" id="mac">
+ <div class="menubar"><b class="logo">rezervly<i></i></b><span class="mb-demo">Demo, dane przykładowe</span><span class="clock" id="clock"></span></div>
+ <button class="notch" id="notch" type="button" data-open="panel" aria-label="Ostatnie zdarzenie, otwórz panel"><i class="live"></i><span id="nText">Tor otwarty</span></button>
+
+ <div class="wl">
+  <div class="wg"><p class="wl-l">Dziś</p><p class="big"><b id="wCount">0</b> rezerwacji</p><div class="bar"><i id="wBar"></i></div><p class="sub" id="wFree"></p></div>
+  <div class="wg"><p class="wl-l">Przychód dziś</p><p class="big"><b id="wCash">0 zł</b></p><p class="sub">Rośnie, gdy zarezerwujesz coś na stronie.</p></div>
+  <button class="wg" type="button" data-open="marka"><p class="wl-l">Twoja marka</p><p class="ask">Zobacz rezerwację w swoich kolorach</p></button>
+ </div>
+
+ <section class="win" id="w-panel" data-w="panel" aria-label="Panel firmy">
+  <header class="wbar"><span class="tl"><button type="button" data-a="close" aria-label="Zamknij okno"></button><button type="button" data-a="max" aria-label="Powiększ okno"></button></span><b>Panel firmy</b></header>
+  <div class="panel">
+   <nav class="side" id="tabs" aria-label="Panel"></nav>
+   <div class="pmain" id="pmain"></div>
+   <aside class="det" id="det" aria-live="polite" hidden></aside>
+  </div>
+ </section>
+
+ <section class="win" id="w-strona" data-w="strona" aria-label="Strona firmy">
+  <header class="wbar"><span class="tl"><button type="button" data-a="close" aria-label="Zamknij okno"></button><button type="button" data-a="max" aria-label="Powiększ okno"></button></span><b class="addr" id="addr">gokart4you.pl/rezerwacja</b></header>
+  <div class="site" id="site"></div>
+ </section>
+
+ <section class="win" id="w-ai" data-w="ai" aria-label="Asystent">
+  <header class="wbar"><span class="tl"><button type="button" data-a="close" aria-label="Zamknij okno"></button><button type="button" data-a="max" aria-label="Powiększ okno"></button></span><b>Asystent AI</b></header>
+  <div class="chat"><p class="soon">W przygotowaniu. Tak będzie działał asystent w panelu.</p><div class="msgs" id="msgs" aria-live="polite"></div><div class="qs" id="qs"></div></div>
+ </section>
+
+ <section class="win" id="w-marka" data-w="marka" aria-label="Twoja marka">
+  <header class="wbar"><span class="tl"><button type="button" data-a="close" aria-label="Zamknij okno"></button><button type="button" data-a="max" aria-label="Powiększ okno"></button></span><b>Twoja marka</b></header>
+  <form class="marka" id="marka">
+   <p>Rezerwacja przyjmuje wygląd Twojej strony. Wpisz nazwę i wybierz kolory.</p>
+   <label>Nazwa firmy<input id="mName" maxlength="24" autocomplete="off" value="gokart4you"></label>
+   <div class="row"><label>Kolor główny<input id="mAcc" type="color" value="#dc0f1d"></label><label>Tło<input id="mBg" type="color" value="#0d0d0f"></label></div>
+   <div class="presets" id="presets"></div>
+   <button class="go" type="submit">Pokaż na stronie</button>
+  </form>
+ </section>
+
+ <div class="notif" id="notif" role="status"><span class="nf">r</span><div><b id="nfT"></b><span id="nfB"></span></div></div>
+
+ <nav class="dock" id="dock" aria-label="Aplikacje">
+  <button type="button" data-open="strona"><span class="ic web"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></span><small>Strona</small></button>
+  <button type="button" data-open="panel"><span class="ic cal"><em id="dkD"></em><b id="dkN"></b></span><small>Panel</small></button>
+  <button type="button" data-open="ai"><span class="ic ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></span><small>Asystent</small></button>
+  <button type="button" data-open="marka"><span class="ic mk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></span><small>Marka</small></button>
+ </nav>
+</div>
+<script src="/assets/ekran.js?v=1"></script>
+</body>
+</html>

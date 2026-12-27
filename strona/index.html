@@ -8,7 +8,7 @@
 <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" type="image/webp" href="assets/hero-w-2200.webp" imagesrcset="assets/hero-w-1600.webp 1600w, assets/hero-w-2200.webp 2200w, assets/hero-w-3000.webp 3000w" imagesizes="100vw" media="(min-width:960px) and (min-aspect-ratio:5/4)">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=2">
 </head>
 <body data-page="home">
 <a class="skip" href="#main">Przejdź do treści</a>
@@ -22,6 +22,7 @@
    <li><a href="/#demo">Demo</a></li>
    <li><a href="/#jak">Jak to działa</a></li>
    <li><a href="/#2real">2Real</a></li>
+   <li><a href="/#oferta">Oferta</a></li>
    <li><a href="/founding-partners" data-np>Founding Partners</a></li>
    <li><a href="/#faq">FAQ</a></li>
   </ul>
@@ -69,29 +70,20 @@
 <section class="sec ice" id="demo" aria-labelledby="demo-h" data-sec>
  <div class="wrap">
   <div class="intro">
-   <h2 id="demo-h">Wypróbuj Rezervly <em>z obu stron</em></h2>
-   <p data-live>Zarezerwuj dwa gokarty jak gość. Potem sprawdź, co widzi recepcja. Do panelu możesz też wejść od razu, bez rezerwacji.</p>
-   <p data-nolive hidden>Zarezerwuj dwa gokarty jak gość. Obok widać, jak wygląda panel recepcji.</p>
+   <h2 id="demo-h">Kliknij i <em>sprawdź sam</em></h2>
+   <p>Zarezerwuj gokart na stronie firmy. Rezerwacja od razu pojawi się w panelu, a Ty możesz ją przyjąć, przełożyć albo odwołać.</p>
   </div>
-  <div class="sides">
-   <div class="side">
-    <span class="tag">Strona firmy · gość</span>
-    <div class="scr"><img src="assets/demo-gosc.jpg" width="1200" height="750" alt="Ekran wyboru godziny w przykładowej firmie gokart4you" loading="lazy"></div>
-    <h3>Zarezerwuj jak gość</h3>
-    <p>Wybierasz czas jazdy, kilka gokartów i wspólną godzinę. Płatność w demo jest symulowana.</p>
-    <a class="btn" data-demo="guest" href="https://gokart4you.vercel.app/demo/gosc">Zarezerwuj jako gość</a>
+  <div class="ekran"><iframe src="/ekran" title="Interaktywny ekran: strona firmy z rezerwacją i panel" loading="lazy"></iframe></div>
+  <div class="demogo">
+   <div>
+    <h3>Pełna wersja na przykładowej firmie</h3>
+    <p data-live>Przejdź całą rezerwację na stronie gokart4you, a potem wejdź do panelu właściciela. Bez logowania i bez hasła.</p>
+    <p data-nolive hidden>Przejdź całą rezerwację na stronie gokart4you. Wejście do panelu właściciela otworzymy wkrótce.</p>
    </div>
-   <div class="side">
-    <span class="tag">Panel firmy · właściciel</span>
-    <div class="scr"><img src="assets/demo-panel.jpg" width="1200" height="750" alt="Kalendarz recepcji Rezervly z rezerwacją grupy na dwa gokarty" loading="lazy"></div>
-    <h3>Panel właściciela</h3>
-    <p>Widok Dzisiaj, kalendarz stanowisk, bony i rozliczenia przykładowej firmy.<span data-live> Bez logowania i bez hasła.</span></p>
-    <p data-nolive hidden>Wejście do panelu w demo otworzymy wkrótce.</p>
-    <a class="btn" data-live data-demo="owner" href="https://gokart4you.vercel.app/demo/wlasciciel">Otwórz panel właściciela</a>
-   </div>
+   <div class="cta"><a class="btn" data-demo="guest" href="https://gokart4you.vercel.app/demo/gosc">Wypróbuj demo</a><a class="btn alt" data-live data-demo="owner" href="https://gokart4you.vercel.app/demo/wlasciciel">Otwórz panel właściciela</a></div>
   </div>
   <ol class="path" data-live>
-   <li>Zarezerwuj dwa gokarty na tę samą godzinę.</li>
+   <li>W pełnym demo zarezerwuj dwa gokarty na tę samą godzinę.</li>
    <li>Przełącz widok na „Właściciel” w górnym pasku demo.</li>
    <li>Kliknij rezerwację w kalendarzu i zobacz szczegóły.</li>
   </ol>
@@ -137,6 +129,7 @@
   <div class="intro">
    <h2 id="real-h">2Real Simracing. <em>Wdrożenie, z którego wyrósł Rezervly.</em></h2>
   </div>
+  <figure class="realfoto"><img src="https://2realsimracing.com/img/sesja/s08054.webp" width="1400" height="933" alt="Stanowisko symulatora jazdy w salonie 2Real Simracing" loading="lazy" decoding="async"></figure>
   <div class="real on-dark">
    <div>
     <p class="q">Salon symulatorów jazdy potrzebował strony z rezerwacjami. W trakcie projektu powstał też panel do obsługi całego salonu.</p>
@@ -168,12 +161,15 @@
  </div>
 </section>
 
-<section class="sec" id="oferta" aria-labelledby="of-h" data-mode-show="PUBLIC_LAUNCH" data-sec hidden>
+<section class="sec" id="oferta" aria-labelledby="of-h" data-sec>
  <div class="wrap">
-  <div class="intro"><h2 id="of-h">Wybierz <em>wersję</em></h2><p>Kwoty netto. Funkcje oznaczone „W przygotowaniu” jeszcze nie działają. Ostateczny zakres i koszt dostajesz przed akceptacją.</p></div>
-  <div class="bill" id="bill" role="group" aria-label="Okres rozliczeń"><button type="button" data-b="m">Miesięcznie</button><button type="button" data-b="y">Rok z góry</button></div>
+  <div class="intro"><h2 id="of-h">Wybierz <em>wersję</em></h2><p>Zaznacz wersję i sposób wdrożenia. Funkcje oznaczone „W przygotowaniu” jeszcze nie działają. Zakres i koszt dostajesz na piśmie przed akceptacją.</p></div>
+  <div class="bill" id="bill" role="group" aria-label="Okres rozliczeń" hidden><button type="button" data-b="m">Miesięcznie</button><button type="button" data-b="y">Rok z góry</button></div>
   <div class="tiers" id="tiers" role="radiogroup" aria-label="Wersja systemu"></div>
-  <div class="costs" id="costs"></div>
+  <h3 class="wdr-h">Kto podłącza system do strony?</h3>
+  <div class="wdr" id="wdr" role="radiogroup" aria-label="Sposób wdrożenia"></div>
+  <div class="costs" id="costs" hidden></div>
+  <div class="wybor" id="wybor" aria-live="polite"></div>
  </div>
 </section>
 
@@ -213,6 +209,6 @@
  </div>
 </footer>
 
-<script src="assets/site.js" defer></script>
+<script src="assets/site.js?v=2" defer></script>
 </body>
 </html>

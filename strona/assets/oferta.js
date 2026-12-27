@@ -1,6 +1,7 @@
-/* Rezervly · konfigurator oferty. Ładowany tylko w trybie PUBLIC_LAUNCH (decyzja operatora).
+/* Rezervly · wybór wersji i wdrożenia. Widoczny zawsze; kwoty tylko, gdy REZ_OFERTA.ceny (sprzedaż otwarta przez operatora).
    Kwoty, nazwy wersji i zobowiązania bez zmian względem wersji z 26.12 (NIEZATWIERDZONE). */
 (()=>{
+const {ceny:KWOTY=false,formOff=false}=window.REZ_OFERTA||{};
 const CENY={
  wdrozenie:1490,      // jednorazowo, ze szkoleniem
  pakiet1:590,         // System w stronie / mies.
@@ -48,18 +49,21 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
 const perMonth=k=>S.okres==='y'?CENY[k]*(12-CENY.gratisMies)/12:CENY[k];
 function render(){
  $('#tiers').innerHTML=WERSJE.map((v,i)=>`<div class="tier" role="radio" tabindex="${(S.wer?v.id===S.wer:i===0)?0:-1}" aria-checked="${v.id===S.wer}" data-w="${v.id}">
-  <h3>${v.id}</h3><p style="color:var(--muted);font-size:15px">${v.what}</p>
-  ${v.cena?`<div class="pr">${nz(perMonth(v.cena))} <small>zł netto / mies.</small></div>`:`<div class="pr" style="font-size:22px">Wycena indywidualna</div>`}
+  <h3>${v.id}</h3><p>${v.what}</p>
+  ${!KWOTY?`<div class="pr tx">${v.cena?'Wycena w ofercie':'Wycena indywidualna'}</div>`:v.cena?`<div class="pr">${nz(perMonth(v.cena))} <small>zł netto / mies.</small></div>`:`<div class="pr" style="font-size:22px">Wycena indywidualna</div>`}
   <ul>${v.li.map(([t,s])=>`<li>${t}${badge(s)}</li>`).join('')}</ul></div>`).join('');
  const w=WERSJE.find(x=>x.id===S.wer),d=WDROZ.find(x=>x.id===S.wdr),wd=d.cena?CENY[d.cena]:null,custom=w&&!w.cena;
  const rows=[['Wdrożenie, jednorazowo',custom?'w wycenie':wd!=null?nz(wd)+' zł netto':'do ustalenia'],
   ['Abonament Rezervly',!w?'zależy od wersji':custom?'w wycenie':S.okres==='y'?`${nz(CENY[w.cena]*(12-CENY.gratisMies))} zł netto za rok z góry`:`${nz(CENY[w.cena])} zł netto / mies.`],
   ['Prowizja Rezervly od rezerwacji','0 zł'],['Opłaty operatora płatności','według Twojej umowy z operatorem']];
  $('#costs').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+ $('#bill').hidden=$('#costs').hidden=!KWOTY;
+ $('#wdr').innerHTML=WDROZ.map(x=>`<div class="tier" role="radio" tabindex="${x.id===S.wdr?0:-1}" aria-checked="${x.id===S.wdr}" data-w="${x.id}"><h3>${x.nm}</h3><p>${x.p}</p></div>`).join('');
+ $('#wybor').innerHTML=`<p><b>${w?`${w.id} · ${d.nm}`:'Wybierz wersję powyżej'}</b><span>${!w?'Wybór możesz zmienić w każdej chwili.':formOff?'Zgłoszenia otworzymy wkrótce. Zapamiętamy Twój wybór na tym urządzeniu.':'Możesz teraz przejść do zgłoszenia.'}</span></p>${formOff?'<a class="btn" href="#demo">Wypróbuj demo</a>':w?'<a class="btn" href="#zglos">Dalej</a>':''}`;
  $$('#bill button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===S.okres));
- const items=$$('#tiers .tier');
- items.forEach((t,i)=>{t.onclick=()=>{S.wer=t.dataset.w;save();render();$(`#tiers [data-w="${S.wer}"]`).focus()};
-  t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t.click()}else if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();const n=items[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:items.length-1))%items.length];n.click()}}});
+ for(const [box,key] of [['#tiers','wer'],['#wdr','wdr']]){const items=$$(box+' .tier');
+  items.forEach((t,i)=>{t.onclick=()=>{S[key]=t.dataset.w;save();render();$(`${box} [data-w="${S[key]}"]`).focus({preventScroll:true})};
+   t.onkeydown=e=>{const k=e.key;if(k==='Enter'||k===' '){e.preventDefault();t.click()}else if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(k)){e.preventDefault();items[(i+(k==='ArrowRight'||k==='ArrowDown'?1:items.length-1))%items.length].click()}}})}
 }
 $$('#bill button').forEach(b=>b.onclick=()=>{S.okres=b.dataset.b;save();render()});
 $('#bill button[data-b=y]').textContent=`Rok z góry, ${CENY.gratisMies} mies. gratis`;

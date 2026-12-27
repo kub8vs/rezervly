@@ -10,7 +10,7 @@ const res=[];const ok=(n,c,d='')=>{res.push([c?'OK':'BŁĄD',n,typeof d==='strin
 /* serwer plików: jak Vercel z cleanUrls */
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.png':'image/png'};
 const files=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';let f=path.join(ROOT,p);
- if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f+='/index.html';if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
+ if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f+='/index.html';if(!fs.existsSync(f)&&fs.existsSync(f+'.html'))f+='.html';if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
  r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
 await new Promise(r=>files.listen(8090,r));
 
@@ -81,7 +81,7 @@ for(const [w,h] of [[320,640],[360,780],[375,667],[390,844],[430,932],[768,1024]
   offer:document.getElementById('oferta').hidden,prices:/zł netto/.test(document.body.innerText),cta:[...document.querySelectorAll('[data-cta=primary]')].map(a=>a.textContent),terms:document.getElementById('fpTerms').innerText}));
  ok('FOUNDING_PARTNERS: pasek „Przyjmujemy zgłoszenia od pięciu firm”',/pięciu firm/.test(r.bar||''),r.bar);
  ok('FOUNDING_PARTNERS: licznik z API (wolne 3 z 5, 1 przyjęta, 1 w finalizacji)',/Wolne: 3 z 5/.test(r.seats)&&/Przyjęte firmy: 1/.test(r.seats)&&/finalizacji: 1/.test(r.seats),r.seats);
- ok('FOUNDING_PARTNERS: pakiety i ceny ukryte',r.offer&&!r.prices,r);
+ ok('FOUNDING_PARTNERS: wybór wersji widoczny, kwoty ukryte',!r.offer&&!r.prices,r);
  ok('FOUNDING_PARTNERS: niezatwierdzone warunki nie są publikowane',!/10%|12 miesięcy|90 dni/.test(r.terms),r.terms);
  await shot(p,'tryb-founding-1366',true);await p.context().close()}
 {API={mode:'FOUNDING_PARTNERS',seats:{total:5,taken:4,held:1,free:0},lastSeatPending:true,terms:null,formOpen:false,waitlistOpen:true,contactOpen:true};
@@ -108,14 +108,14 @@ for(const [w,h] of [[320,640],[360,780],[375,667],[390,844],[430,932],[768,1024]
  const p=await open('/');await p.waitForTimeout(400);const r=await p.evaluate(()=>[...document.querySelectorAll('[data-cta=primary]')].map(a=>a.textContent).concat(document.getElementById('zg-h').textContent));
  ok('PUBLIC_LAUNCH bez otwartej sprzedaży: nigdzie „Zamów wdrożenie”',r.length>2&&!r.some(t=>/Zamów/.test(t)),r);await p.context().close()}
 {API={mode:'PUBLIC_LAUNCH',seats:{total:5,taken:5,held:0,free:0},terms:null,formOpen:false,waitlistOpen:true,contactOpen:true,salesOpen:false};
- const p=await open('/');await p.waitForTimeout(300);ok('PUBLIC_LAUNCH bez zatwierdzonych cen: żadnych kwot na stronie',await p.evaluate(()=>document.getElementById('oferta').hidden&&!/zł netto/.test(document.body.innerText)));
+ const p=await open('/');await p.waitForTimeout(300);ok('PUBLIC_LAUNCH bez zatwierdzonych cen: żadnych kwot na stronie',await p.evaluate(()=>!document.getElementById('oferta').hidden&&document.querySelectorAll('#tiers .tier').length===4&&document.getElementById('bill').hidden&&!/zł netto/.test(document.body.innerText)));
  await p.fill('#f_name','Jan');await p.fill('#f_company','Tor Testowy');await p.fill('#f_email','jan@przyklad.pl');await p.check('#f_noWebsite');await p.click('#lead [type=submit]');await p.selectOption('#f_industry','VR');await p.selectOption('#f_intake','Telefonicznie');await p.click('#lead [type=submit]');
  await p.fill('#f_problem','Brak wpłat z góry');await p.selectOption('#f_desiredDate','Później');calls=[];await p.click('#lead [type=submit]');await p.waitForTimeout(500);
  ok('PUBLIC_LAUNCH: zapytanie idzie jako CONTACT z danymi firmy (FOUNDING byłby odrzucony 409)',calls.length===1&&calls[0].kind==='CONTACT'&&calls[0].company==='Tor Testowy'&&calls[0].industry==='VR',calls);await p.context().close();
  const q=await open('/?podglad=WAITLIST');await q.fill('#f_name','Ala');await q.fill('#f_email','ala@przyklad.pl');await q.check('#f_waitlistConsent');calls=[];await q.click('#lead [type=submit]');await q.waitForTimeout(400);
  ok('Podgląd trybu: formularz nic nie wysyła i mówi o tym wprost',calls.length===0&&/nic nie zostało wysłane/.test(await q.innerText('#fstat')));await q.context().close()}
-{API='down';const p=await open('/');const r=await p.evaluate(()=>({bar:document.getElementById('fpbar').hidden,fp:document.getElementById('founding-partners').hidden,offer:document.getElementById('oferta').hidden,form:document.getElementById('lead')?.innerText||'',demo:!document.getElementById('demo').hidden}));
- ok('Brak API: demo i kontakt zostają, nabór i ceny ukryte',r.bar&&r.fp&&r.offer&&/Wiadomość/.test(r.form)&&r.demo,r);
+{API='down';const p=await open('/');const r=await p.evaluate(()=>({bar:document.getElementById('fpbar').hidden,fp:document.getElementById('founding-partners').hidden,offer:document.getElementById('oferta').hidden,prices:/zł netto/.test(document.body.innerText),form:document.getElementById('lead')?.innerText||'',demo:!document.getElementById('demo').hidden}));
+ ok('Brak API: demo, wybór wersji i kontakt zostają, nabór i kwoty ukryte',r.bar&&r.fp&&!r.offer&&!r.prices&&/Wiadomość/.test(r.form)&&r.demo,r);
  ok('Brak API: strona nie obiecuje panelu właściciela ani aplikacji w demo',await p.evaluate(()=>document.querySelector('[data-demo=owner]').hidden&&document.querySelector('[data-demo=guest]').href==='https://gokart4you.vercel.app/'&&document.querySelector('[data-app]').closest('p').hidden&&/otworzymy wkrótce/.test(document.getElementById('demo').innerText)&&!/Bez logowania/.test(document.getElementById('demo').innerText)));
  await shot(p,'tryb-brak-api-1366',true);await p.context().close()}
 
@@ -129,9 +129,19 @@ for(const [w,h] of [[320,640],[360,780],[375,667],[390,844],[430,932],[768,1024]
  API={...API,seats:{total:5,taken:2,held:0,free:3}};const q=await open('/founding-partners');
  ok('Nabór zamknięty wcześniej (2 z 5): brak symbolu kompletu',await q.evaluate(()=>!document.querySelector('.seatart.full')&&document.querySelectorAll('.seatart .t').length===2));await q.context().close()}
 
+/* 4c. ekran do klikania i wybór wersji */
+for(const w of [1366,390]){API={mode:'FOUNDING_PARTNERS',seats:{total:5,taken:1,held:0,free:4},terms:null,formOpen:true,waitlistOpen:true,contactOpen:true};
+ const p=await open('/',w,800);await p.evaluate(()=>document.querySelector('.ekran').scrollIntoView({behavior:'instant'}));await p.waitForTimeout(700);const f=p.frame({url:/ekran/}),n=()=>f.$eval('#wCount',e=>+e.textContent),a=await n();
+ await f.click('#dock [data-open=strona]');await f.click('#site [data-k="0"]');const s=await f.$eval('#site [data-s]:not([disabled])',e=>e.dataset.s);await f.click(`#site [data-s="${s}"]`);await f.click('#site [data-pay]');await f.click('#site [data-see]');
+ ok(`${w}px ekran: rezerwacja ze strony od razu w panelu, ze szczegółami`,await n()===a+1&&/Twoja rezerwacja/.test(await f.innerText('#det'))&&/328/.test(await f.innerText('#det')));
+ await f.click('#dock [data-open=strona]');await f.click('#site [data-again]');ok(`${w}px ekran: zajęta godzina znika ze strony`,await f.$eval(`#site [data-s="${s}"]`,e=>e.disabled));
+ await f.click('#dock [data-open=panel]');await f.click('#det [data-do=del]');ok(`${w}px ekran: odwołanie zwalnia termin`,await n()===a&&await f.$eval(`#site [data-s="${s}"]`,e=>!e.disabled));
+ await p.click('#tiers [data-w=Plus]');await p.click('#wdr [data-w=opiekun]');ok(`${w}px oferta: wybór wersji i wdrożenia z podsumowaniem`,/Plus · Mam opiekuna strony/.test(await p.innerText('#wybor')));
+ await p.reload({waitUntil:'networkidle'});ok(`${w}px oferta: wybór zostaje po odświeżeniu`,/Plus · Mam opiekuna strony/.test(await p.innerText('#wybor')));await p.context().close()}
+
 /* 5. stare linki */
 API={mode:'FOUNDING_PARTNERS',seats:{total:5,taken:1,held:0,free:4},terms:null,formOpen:true,waitlistOpen:true,contactOpen:true};
-for(const [from,to] of [['oferta','founding-partners'],['kontakt','zglos'],['realizacja','2real'],['wdrozenie','jak']]){
+for(const [from,to] of [['kontakt','zglos'],['realizacja','2real'],['wdrozenie','jak']]){
  const p=await open('/#'+from);await p.waitForTimeout(500);const r=await p.evaluate(t=>({h:location.hash,top:document.getElementById(t).getBoundingClientRect().top}),to);
  ok(`Stary link #${from} prowadzi do #${to}`,r.h==='#'+to&&Math.abs(r.top)<200,r);await p.context().close()}
 
