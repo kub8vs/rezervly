@@ -65,6 +65,9 @@ function render(){
   items.forEach((t,i)=>{t.onclick=()=>{S[key]=t.dataset.w;save();render();$(`${box} [data-w="${S[key]}"]`).focus({preventScroll:true})};
    t.onkeydown=e=>{const k=e.key;if(k==='Enter'||k===' '){e.preventDefault();t.click()}else if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(k)){e.preventDefault();items[(i+(k==='ArrowRight'||k==='ArrowDown'?1:items.length-1))%items.length].click()}}})}
 }
+// porównanie: od której wersji jest dana funkcja (0 Start, 1 Plus, 2 Pro)
+const POR=[['Rezerwacje online na Twojej stronie',0,'ok'],['Kilka stanowisk w jednej rezerwacji',0,'ok'],['Panel recepcji i kalendarz',0,'ok'],['Bony, kody rabatowe i sprzedaż na miejscu',0,'ok'],['Finanse, rozliczenia i raport Excel',0,'ok'],['Płatności online, maile i SMS-y do gości',0,'konto'],['Osobne konta dla zespołu',1,'ok'],['Aplikacja z Twoim logo i powiadomienia',1,'plan'],['Asystent AI w panelu i na stronie',2,'plan']];
+{const t=$('#por');if(t)t.innerHTML=`<table><caption>Porównanie wersji</caption><thead><tr><th scope="col"><span class="sr">Funkcja</span></th>${WERSJE.map(w=>`<th scope="col">${w.id}</th>`).join('')}</tr></thead><tbody>${POR.map(([n,od,s])=>`<tr><th scope="row">${n}</th>${WERSJE.map((w,i)=>i===3&&od?'<td>do ustalenia</td>':i<od?'<td>nie</td>':`<td class="${s==='ok'?'y':''}">${s==='ok'?'tak':ST[s][0].toLowerCase()}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
 $$('#bill button').forEach(b=>b.onclick=()=>{S.okres=b.dataset.b;save();render()});
 $('#bill button[data-b=y]').textContent=`Rok z góry, ${CENY.gratisMies} mies. gratis`;
 render();

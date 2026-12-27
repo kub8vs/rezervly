@@ -35,8 +35,10 @@ await new Promise(r=>api.listen(8791,r));
 const B='http://127.0.0.1:8090';
 const browser=await chromium.launch();
 const errs=[];
-async function open(url,w=1366,h=768,opts={}){const ctx=await browser.newContext({viewport:{width:w,height:h},reducedMotion:opts.reduced?'reduce':'no-preference',isMobile:w<600,hasTouch:w<600});
+let RUCH=true; // testy formularza nie sprawdzają animacji, więc idą z ograniczonym ruchem
+async function open(url,w=1366,h=768,opts={}){const ctx=await browser.newContext({viewport:{width:w,height:h},reducedMotion:opts.reduced||!RUCH?'reduce':'no-preference',isMobile:w<600,hasTouch:w<600});
  await ctx.addInitScript(()=>{window.REZERVLY_API='http://127.0.0.1:8791'});
+ await ctx.route(u=>u.hostname!=='127.0.0.1',r=>r.abort()); // test nie zależy od sieci
  const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errs.push(m.text())});
  await p.goto(B+url,{waitUntil:'networkidle'});await p.waitForTimeout(250);return p}
 const shot=(p,n,full)=>p.screenshot({path:path.join(OUT,n+'.png'),fullPage:!!full});
@@ -44,13 +46,13 @@ const shot=(p,n,full)=>p.screenshot({path:path.join(OUT,n+'.png'),fullPage:!!ful
 /* 1. szerokości: pierwszy ekran, brak poziomego przewijania, linki menu */
 for(const [w,h] of [[320,640],[360,780],[375,667],[390,844],[430,932],[768,1024],[1024,768],[1280,720],[1366,768],[1440,900],[1920,1080]]){
  const p=await open('/',w,h);
- const r=await p.evaluate(()=>{const h1=document.querySelector('h1').getBoundingClientRect(),c=document.querySelector('.hero .cta .btn').getBoundingClientRect();
-  return {sw:document.documentElement.scrollWidth,vw:innerWidth,h1:h1.bottom<=innerHeight,cta:c.bottom<=innerHeight,img:[...document.querySelectorAll('.hero img')].some(i=>i.complete&&i.naturalWidth>0&&i.getBoundingClientRect().width>0)}});
+ const r=await p.evaluate(()=>{const h1=document.querySelector('h1').getBoundingClientRect(),c=document.querySelector('#hero .cta .btn').getBoundingClientRect();
+  return {sw:document.documentElement.scrollWidth,vw:innerWidth,h1:h1.bottom<=innerHeight,cta:c.bottom<=innerHeight,img:document.querySelectorAll('#cov .cd').length===7&&document.querySelector('#cov .cd.c').getBoundingClientRect().width>200}});
  ok(`${w}px: tytuł i główny przycisk widoczne od razu`,r.h1&&r.cta,r);
  ok(`${w}px: brak poziomego przewijania`,r.sw<=r.vw,r);
- const fill=await p.evaluate(()=>{const h=document.querySelector('.hero').getBoundingClientRect(),t=document.querySelector('h1').getBoundingClientRect(),i=document.querySelector('.hero .shot').getBoundingClientRect();return {bottom:Math.round(h.bottom),vh:innerHeight,shot:Math.round(Math.min(i.bottom,innerHeight)-Math.max(i.top,0)),t:Math.round(t.top)}});
- ok(`${w}px: pasek, menu i pierwszy ekran wypełniają okno, sprzęt widoczny`,fill.bottom>=fill.vh-1&&(h<=700||fill.bottom<=fill.vh+1)&&fill.shot>=100,fill);
- ok(`${w}px: zdjęcie sprzętu wczytane`,r.img,r);
+ const fill=await p.evaluate(()=>{const h=document.querySelector('#hero').getBoundingClientRect(),c=document.querySelector('#cov .cd.c').getBoundingClientRect();return {bottom:Math.round(h.bottom),vh:innerHeight,karta:Math.round(innerHeight-c.top)}});
+ ok(`${w}px: pierwszy ekran wypełnia okno, karta systemu wystaje od dołu`,fill.bottom>=fill.vh&&(h<=700||fill.karta>=60),fill);
+ ok(`${w}px: karuzela ma siedem ekranów systemu`,r.img,r);
  const small=await p.evaluate(()=>[...document.querySelectorAll('a.btn,button.btn,.menu a,.burger')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect()).filter(b=>b.height<42||b.width<42).length);
  ok(`${w}px: przyciski mają co najmniej 42 px wysokości`,small===0,small);
  await shot(p,`hero-${w}`);await p.context().close();
@@ -131,7 +133,7 @@ for(const [w,h] of [[320,640],[360,780],[375,667],[390,844],[430,932],[768,1024]
 
 /* 4c. ekran do klikania i wybór wersji */
 for(const w of [1366,390]){API={mode:'FOUNDING_PARTNERS',seats:{total:5,taken:1,held:0,free:4},terms:null,formOpen:true,waitlistOpen:true,contactOpen:true};
- const p=await open('/',w,800);await p.evaluate(()=>document.querySelector('.ekran').scrollIntoView({behavior:'instant'}));await p.waitForTimeout(700);const f=p.frame({url:/ekran/}),n=()=>f.$eval('#wCount',e=>+e.textContent),a=await n();
+ const p=await open('/',w,800);await p.evaluate(()=>document.querySelector('.show').scrollIntoView({behavior:'instant'}));await p.click('#t-klik');await p.waitForTimeout(900);const f=p.frame({url:/ekran/}),n=()=>f.$eval('#wCount',e=>+e.textContent),a=await n();
  await f.click('#dock [data-open=strona]');await f.click('#site [data-k="0"]');const s=await f.$eval('#site [data-s]:not([disabled])',e=>e.dataset.s);await f.click(`#site [data-s="${s}"]`);await f.click('#site [data-pay]');await f.click('#site [data-see]');
  ok(`${w}px ekran: rezerwacja ze strony od razu w panelu, ze szczegółami`,await n()===a+1&&/Twoja rezerwacja/.test(await f.innerText('#det'))&&/328/.test(await f.innerText('#det')));
  await f.click('#dock [data-open=strona]');await f.click('#site [data-again]');ok(`${w}px ekran: zajęta godzina znika ze strony`,await f.$eval(`#site [data-s="${s}"]`,e=>e.disabled));
@@ -139,7 +141,18 @@ for(const w of [1366,390]){API={mode:'FOUNDING_PARTNERS',seats:{total:5,taken:1,
  await p.click('#tiers [data-w=Plus]');await p.click('#wdr [data-w=opiekun]');ok(`${w}px oferta: wybór wersji i wdrożenia z podsumowaniem`,/Plus · Mam opiekuna strony/.test(await p.innerText('#wybor')));
  await p.reload({waitUntil:'networkidle'});ok(`${w}px oferta: wybór zostaje po odświeżeniu`,/Plus · Mam opiekuna strony/.test(await p.innerText('#wybor')));await p.context().close()}
 
+/* 4d. pokaz: gość, powiadomienie, panel; spis funkcji; ograniczony ruch */
+for(const w of [1366,390]){const p=await open('/',w,800);await p.evaluate(()=>document.querySelector('.show').scrollIntoView({behavior:'instant'}));
+ const on=s=>p.$eval(s,e=>e.classList.contains('on'));
+ await p.$eval('#kroki li:nth-child(2) button',e=>e.click());await p.waitForTimeout(2600);ok(`${w}px pokaz: krok 2 pokazuje powiadomienie z dopiskiem „w przygotowaniu”`,await on('#k5')&&/przygotowaniu/.test(await p.innerText('.tel .info')));
+ await p.$eval('#kroki li:nth-child(3) button',e=>e.click());await p.waitForTimeout(3900);ok(`${w}px pokaz: panel z nową rezerwacją i szczegółami po prawej`,await on('#k6')&&await on('.szcz'));
+ await p.click('#pauza');const a=await p.$eval('#post',e=>e.style.transform);await p.waitForTimeout(500);ok(`${w}px pokaz: pauza zatrzymuje animację`,a===await p.$eval('#post',e=>e.style.transform));
+ await p.evaluate(()=>document.getElementById('f6').scrollIntoView({behavior:'instant'}));await p.waitForTimeout(500);ok(`${w}px spis funkcji zaznacza bieżącą`,/Serwis/.test(await p.$eval('#spis [aria-current]',e=>e.textContent)));
+ ok(`${w}px brak poziomego przewijania po animacjach`,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.context().close()}
+{const p=await open('/',1366,768,{reduced:true});ok('Ograniczony ruch: bez kurtyny, treść od razu widoczna, pokaz stoi',await p.evaluate(()=>getComputedStyle(document.getElementById('intro')).display==='none'&&[...document.querySelectorAll('.up,.w>span')].every(e=>getComputedStyle(e).opacity==='1'&&getComputedStyle(e).transform==='none')&&document.querySelector('.szcz').classList.contains('on')&&document.getElementById('tor').paused));await p.context().close()}
+
 /* 5. stare linki */
+RUCH=false;
 API={mode:'FOUNDING_PARTNERS',seats:{total:5,taken:1,held:0,free:4},terms:null,formOpen:true,waitlistOpen:true,contactOpen:true};
 for(const [from,to] of [['kontakt','zglos'],['realizacja','2real'],['wdrozenie','jak']]){
  const p=await open('/#'+from);await p.waitForTimeout(500);const r=await p.evaluate(t=>({h:location.hash,top:document.getElementById(t).getBoundingClientRect().top}),to);
@@ -182,13 +195,14 @@ for(const [from,to] of [['kontakt','zglos'],['realizacja','2real'],['wdrozenie',
 {API={mode:'FOUNDING_PARTNERS',seats:{total:5,taken:1,held:0,free:4},terms:null,formOpen:true,waitlistOpen:true,contactOpen:true};
  const p=await open('/?utm_source=instagram&utm_medium=bio');await p.click('#lead [data-k=CONTACT]');await p.fill('#f_name','Ola');await p.fill('#f_email','ola@przyklad.pl');await p.fill('#f_problem','Pytanie');
  LEAD='500';calls=[];await p.click('#lead [type=submit]');await p.waitForTimeout(500);LEAD='ok';
- await p.click('.hero [data-cta=primary]');await p.waitForTimeout(700);ok('Główny przycisk po kontakcie wraca do zgłoszenia firmy',await p.$$eval('.fsteps li',l=>l.length)===3);
+ await p.click('#hero [data-cta=primary]');await p.waitForTimeout(700);ok('Główny przycisk po kontakcie wraca do zgłoszenia firmy',await p.$$eval('.fsteps li',l=>l.length)===3);
  await p.fill('#f_company','Tor Testowy');await p.check('#f_noWebsite');await p.click('#lead [type=submit]');await p.selectOption('#f_industry','VR');await p.selectOption('#f_intake','Telefonicznie');await p.click('#lead [type=submit]');
  await p.fill('#f_problem','Brak wpłat z góry');await p.selectOption('#f_desiredDate','W lutym 2027');await p.click('#lead [type=submit]');await p.waitForTimeout(500);
  ok('Kontakt i zgłoszenie mają różne klucze ponowienia',calls.length===2&&calls[0].kind==='CONTACT'&&calls[1].kind==='FOUNDING'&&calls[0].idempotencyKey!==calls[1].idempotencyKey,calls);
  ok('Źródło kampanii (UTM z Instagrama) trafia do zgłoszenia',calls[1]?.utm?.source==='instagram'&&calls[1]?.utm?.medium==='bio',calls[1]?.utm);await p.context().close()}
 
 /* 7. podstrona */
+RUCH=true;
 {const p=await open('/founding-partners');const r=await p.evaluate(()=>({h1:document.querySelector('h1').textContent,cur:document.querySelector('#menu a[aria-current=page]')?.textContent,form:!!document.getElementById('lead'),seats:document.getElementById('seats').innerText,sw:document.documentElement.scrollWidth<=innerWidth}));
  ok('/founding-partners: tytuł, licznik, ten sam formularz, menu zaznaczone',/Pięć firm/.test(r.h1)&&r.cur==='Founding Partners'&&r.form&&/Wolne/.test(r.seats)&&r.sw,r);
  await shot(p,'founding-partners-1366',true);await p.context().close();

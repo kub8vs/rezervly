@@ -72,24 +72,6 @@ const FAQ=[
 ];
 {const q=$('#qa');if(q)q.innerHTML=FAQ.map(f=>`<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join('')}
 
-/* ---------- sytuacje z recepcji: małe kalendarze ---------- */
-const CASES=[
- {h:'Grupa na jeden termin',p:'Gość zaznacza dwa gokarty i widzi tylko godziny, w których oba są wolne. Rezerwacja trafia do kalendarza jako jedna grupa z jedną płatnością.',
-  cols:['Sport 3','Sport 5','Pro 11'],rows:['13:30','14:00','14:30'],b:[[0,1,1,'g','Marta N. · grupa'],[1,1,1,'g','Marta N. · grupa'],[2,0,1,'n','Piotr M.']],f:['2 gokarty · 14:00–14:20','<b>1 płatność</b>']},
- {h:'Stanowisko w serwisie',p:'Oznaczasz gokart jako nieczynny na kilka godzin. Gość nie zobaczy go w wyborze, a recepcja widzi serwis w kalendarzu.',
-  cols:['Pro 11','Pro 14','Tandem 27'],rows:['12:00','12:30','13:00'],b:[[2,0,3,'s','Serwis · nieczynne'],[0,1,1,'n','Ola K.'],[1,2,1,'n','Tomek R.']],f:['Tandem 27 · 12:00–13:30','<b>niewidoczny dla gości</b>']},
- {h:'Zmiana wizyty',p:'Gość zmienia termin z linku w potwierdzeniu. Grupa przenosi się w całości, a w historii rezerwacji zostaje wpis o zmianie.',
-  cols:['Sport 3','Sport 5','Sport 8'],rows:['16:00','16:30','17:00'],b:[[0,2,1,'g','Firma Delta'],[1,2,1,'g','Firma Delta'],[2,0,1,'n','Ewa L.']],f:['16:00 → 17:00','<b>historia: zmiana przez gościa</b>']},
- {h:'Bon i rozliczenie',p:'Gość płaci bonem przy rezerwacji, a resztę dopłaca na miejscu. Recepcja widzi, ile zostało do pobrania. Na koniec miesiąca zamykasz rozliczenie w panelu.',lim:'Gotowej karty bonu do druku jeszcze nie ma. Kupujący dostaje kod.',
-  cols:['Junior 1','Junior 2','Sport 3'],rows:['10:00','10:30','11:00'],b:[[0,1,1,'d','Kasia P.'],[1,0,1,'n','Bon B-120'],[2,2,1,'n','Jan B.']],f:['Bon B-120: −79 zł','<b>Do zapłaty na miejscu: 20 zł</b>']}
-];
-{const box=$('#cases');if(box)box.innerHTML=CASES.map(c=>{
- const g=`grid-template-columns:52px repeat(${c.cols.length},1fr)`;
- const cells=c.rows.map(r=>`<div class="t">${r}</div>`+c.cols.map(()=>'<div class="c"></div>').join('')).join('');
- const blocks=c.b.map(([col,row,n,cl,t])=>`<div class="b ${cl}" style="left:calc(52px + (100% - 52px) * ${col}/${c.cols.length} + 3px);width:calc((100% - 52px)/${c.cols.length} - 6px);top:${34+row*34+3}px;height:${n*34-6}px">${esc(t)}</div>`).join('');
- return `<article class="case"><div class="ctext"><h3>${esc(c.h)}</h3><p>${esc(c.p)}</p>${c.lim?`<p class="lim">${esc(c.lim)}</p>`:''}</div>
- <div class="mini" aria-hidden="true"><div class="mh">Kalendarz<span>dane przykładowe</span></div><div class="mg" style="${g}"><div class="hd"></div>${c.cols.map(x=>`<div class="hd">${x}</div>`).join('')}${cells}${blocks}</div><div class="mf"><span>${c.f[0]}</span><span>${c.f[1]}</span></div></div></article>`}).join('')}
-
 /* ---------- dokumenty w stopce ---------- */
 {const L=[['polityka','Polityka prywatności'],['regulamin','Regulamin']].filter(([k])=>KONFIG.prawne[k]);const f=$('#fLegal');
  if(f){f.hidden=!L.length;$('ul',f).innerHTML=L.map(([k,n])=>`<li><a href="${esc(KONFIG.prawne[k])}">${n}</a></li>`).join('')}}
@@ -190,7 +172,7 @@ function applyMode(s,keepForm){
  }
  if(keepForm)return;
  Form.init(m,s);
- if($('#oferta')){window.REZ_OFERTA={ceny:sales,formOff};const sc=document.createElement('script');sc.src='assets/oferta.js?v=2';document.body.appendChild(sc)}
+ if($('#oferta')){window.REZ_OFERTA={ceny:sales,formOff};const sc=document.createElement('script');sc.src='assets/oferta.js?v=3';document.body.appendChild(sc)}
  oldHash(m);
  // podgląd trybów, tylko poza produkcją
  if(s.preview&&!$('.modebar')){const d=document.createElement('nav');d.className='modebar';d.setAttribute('aria-label','Podgląd trybu (tylko poza produkcją)');
@@ -345,7 +327,7 @@ const Form=(()=>{
 (()=>{
  const nav=$('#nav');if(!nav)return;
  const tone=()=>{q=0;const y=nav.getBoundingClientRect().top+30;
-  const s=$$('main section[data-sec],footer[data-sec]').find(s=>{if(s.hidden)return false;const r=s.getBoundingClientRect();return r.top<=y&&r.bottom>y});
+  const s=$$('main section[data-sec],footer[data-sec]').filter(s=>{if(s.hidden)return false;const r=s.getBoundingClientRect();return r.top<=y&&r.bottom>y}).pop();
   nav.classList.toggle('dk',!!s&&s.classList.contains('on-dark'))};
  let q=0;
  addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(tone)},{passive:true});addEventListener('resize',tone);
